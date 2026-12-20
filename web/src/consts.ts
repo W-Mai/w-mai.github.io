@@ -27,6 +27,8 @@ export const NAV_LOADING_TEXT = '去求吧…… 网速真慢，加载中……'
 // Pinned projects displayed as featured cards on homepage
 // Format: 'owner/repo' or just 'repo' (defaults to USER_NAME as owner)
 export const PINNED_PROJECTS = [
+    'P0NIC',
+    'mirui',
     'icu',
     'vegravis',
     'uinspy',
