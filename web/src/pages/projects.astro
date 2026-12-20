@@ -1,14 +1,45 @@
 ---
 import WithSidebar from '~/layouts/WithSidebar.astro'
 import ProjectCard from '~/components/profile/ProjectCard.astro'
-import FeaturedProjectCard from '~/components/profile/FeaturedProjectCard.astro'
+import PinnedShowcase from '~/components/profile/PinnedShowcase.astro'
+import ProjectInteractions from '~/components/profile/ProjectInteractions.astro'
 import ProfileSidebar from '~/components/profile/ProfileSidebar.astro'
 import { fetchGitHubProfile, fetchGitHubRepos, fetchFeaturedProjects } from '~/lib/github'
-import { PINNED_PROJECTS } from '~/consts'
+import { getLanguageColor } from '~/lib/editor/lang-colors'
+import { PINNED_PROJECTS, PROJECTS_CONFIG } from '~/consts'
 
 const profile = await fetchGitHubProfile()
 const allRepos = await fetchGitHubRepos()
 const featured = await fetchFeaturedProjects(PINNED_PROJECTS)
+const pinnedNameSet = new Set(featured.map((p) => p.name.toLowerCase()))
+const otherRepos = PROJECTS_CONFIG.dedupeOtherRepos
+  ? allRepos.filter((r) => !pinnedNameSet.has(r.name.toLowerCase()))
+  : allRepos
+
+// Group rare languages below PROJECTS_CONFIG.minLangFilterCount under 'Other'
+const rawLangCounts = new Map<string, number>()
+for (const repo of otherRepos) {
+  const key = repo.language ?? 'Other'
+  rawLangCounts.set(key, (rawLangCounts.get(key) ?? 0) + 1)
+}
+const majorLangs = new Set(
+  Array.from(rawLangCounts.entries())
+    .filter(([lang, count]) => lang !== 'Other' && count >= PROJECTS_CONFIG.minLangFilterCount)
+    .map(([lang]) => lang),
+)
+const getFilterLang = (lang: string | null) => (lang && majorLangs.has(lang) ? lang : 'Other')
+
+const langCounts = new Map<string, number>()
+for (const repo of otherRepos) {
+  const key = getFilterLang(repo.language)
+  langCounts.set(key, (langCounts.get(key) ?? 0) + 1)
+}
+const sortedLangs = Array.from(langCounts.entries())
+  .sort((a, b) => {
+    if (a[0] === 'Other') return 1
+    if (b[0] === 'Other') return -1
+    return b[1] - a[1]
+  })
 ---
 
 <WithSidebar>
@@ -19,45 +50,89 @@ const featured = await fetchFeaturedProjects(PINNED_PROJECTS)
     <h1 class="page-title anim-fade" style="--delay:0">🧩 怼点项目</h1>
     <p class="page-subtitle anim-fade" style="--delay:1">俺搁 GitHub 上怼嘞项目，都搁这儿了</p>
 
-    <section class="board-container neu-board anim-fade" style="--delay:2">
-        <h2 class="neu-section-title mb-6">
+    {/* Pinned projects (hero count & marquee/grid layout driven by PROJECTS_CONFIG) */}
+    <section class="mb-12" aria-labelledby="projects-pinned-heading">
+        <h2 id="projects-pinned-heading" class="neu-section-title mb-6 anim-fade" style="--delay:1.5">
             📌 置顶项目
+            <span class="text-sm font-normal text-[var(--text-muted)] ml-1">{featured.length} 个</span>
             <span class="neu-section-divider"></span>
         </h2>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-            {featured.map((project) => (
-                <FeaturedProjectCard
-                    name={project.name}
-                    description={project.description}
-                    language={project.language}
-                    stars={project.stargazers_count}
-                    url={project.html_url}
-                    homepage={project.homepage}
-                    bannerUrl={project.bannerUrl}
-                    logoUrl={project.logoUrl}
-                    owner={project.owner}
-                    badges={project.badges}
-                />
-            ))}
-        </div>
+        <PinnedShowcase projects={featured} />
+    </section>
 
-        <h2 class="neu-section-title mb-6">
-            全部项目
-            <span class="text-sm font-normal text-[var(--text-muted)] ml-1">{allRepos.length} 个</span>
+    {/* Other repositories (deduplication & filter thresholds driven by PROJECTS_CONFIG) */}
+    <section aria-labelledby="projects-other-heading">
+        <h2 id="projects-other-heading" class="neu-section-title mb-4 anim-fade" style="--delay:1">
+            📦 {PROJECTS_CONFIG.dedupeOtherRepos ? '其他开源项目' : '全部项目'}
+            <span class="text-sm font-normal text-[var(--text-muted)] ml-1" data-other-project-count>{otherRepos.length} 个</span>
             <span class="neu-section-divider"></span>
         </h2>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {allRepos.map((repo) => (
+        {sortedLangs.length > 1 && (
+            <div class="mb-6 anim-fade" style="--delay:1.2">
+                <div class="neu-tag-filter-capsule" role="group" aria-label="按编程语言筛选项目" data-project-lang-filter>
+                    <button
+                        type="button"
+                        class="neu-tag-filter-item neu-filter-active"
+                        data-lang-btn="all"
+                        aria-pressed="true"
+                    >
+                        <span>全部</span>
+                        <span class="project-filter-count">{otherRepos.length}</span>
+                    </button>
+                    {sortedLangs.map(([lang, count]) => (
+                        <button
+                            type="button"
+                            class="neu-tag-filter-item"
+                            data-lang-btn={lang}
+                            aria-pressed="false"
+                        >
+                            {lang !== 'Other' && (
+                                <span
+                                    class="project-filter-dot"
+                                    style={`background-color: ${getLanguageColor(lang)}`}
+                                    aria-hidden="true"
+                                ></span>
+                            )}
+                            <span>{lang === 'Other' ? '其他' : lang}</span>
+                            <span class="project-filter-count">{count}</span>
+                        </button>
+                    ))}
+                </div>
+            </div>
+        )}
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+            {otherRepos.map((repo, idx) => (
                 <ProjectCard
                     name={repo.name}
                     description={repo.description}
                     language={repo.language}
+                    filterLang={getFilterLang(repo.language)}
                     stars={repo.stargazers_count}
                     url={repo.html_url}
+                    delay={Math.min(idx * 0.25, 2.0)}
                 />
             ))}
         </div>
     </section>
+
+    <ProjectInteractions />
 </WithSidebar>
+
+<style>
+  .project-filter-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 9999px;
+    margin-right: 0.35rem;
+    flex-shrink: 0;
+  }
+  .project-filter-count {
+    margin-left: 0.3rem;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+</style>

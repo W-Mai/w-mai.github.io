@@ -24,11 +24,39 @@ export const COPYRIGHT = `${NICK_ALIASES[0]}. All rights reserved.`;
 // Loading overlay text shown on slow network navigation
 export const NAV_LOADING_TEXT = '去求吧…… 网速真慢，加载中……';
 
-// Pinned projects displayed as featured cards on homepage
-// Format: 'owner/repo' or just 'repo' (defaults to USER_NAME as owner)
-export const PINNED_PROJECTS = [
-    'P0NIC',
-    'mirui',
+export interface PinnedProjectConfig {
+    /** Repository spec: 'owner/repo' or 'repo' (defaults to USER_NAME as owner) */
+    repo: string;
+    /** Optional badge shown beside title on hero cards (e.g. '可在线试玩', '核心引擎') */
+    badge?: string;
+    /** Optional custom label for the homepage link pill (defaults to PROJECTS_CONFIG.defaultHomepageLabel) */
+    homepageLabel?: string;
+    /** Optional explicit accent color hex (defaults to repository primary language color) */
+    accent?: string;
+    /** Optional logo override (repo-relative path like 'gallery/web/favicon.svg' or full URL) */
+    logo?: string;
+    /** Optional banner override (repo-relative path or full URL) */
+    banner?: string;
+    /** Optional dark-mode banner override (shown automatically when html.dark is active) */
+    bannerDark?: string;
+    /** Optional CSS object-position for the banner image (e.g. 'top', 'center 20%') */
+    bannerPosition?: string;
+}
+
+export type PinnedProjectEntry = string | PinnedProjectConfig;
+
+// Pinned projects displayed as featured showcase on homepage & /projects.
+// Each entry can be 'owner/repo', 'repo', or a PinnedProjectConfig object for per-project overrides.
+export const PINNED_PROJECTS: PinnedProjectEntry[] = [
+    { repo: 'P0NIC', badge: '可在线试玩', homepageLabel: '在线试玩' },
+    {
+        repo: 'mirui',
+        badge: '核心引擎',
+        logo: 'gallery/web/favicon.svg',
+        banner: 'docs/assets/readme-hero-light.svg',
+        bannerDark: 'docs/assets/readme-hero-dark.svg',
+        bannerPosition: 'top',
+    },
     'icu',
     'vegravis',
     'uinspy',
@@ -38,6 +66,26 @@ export const PINNED_PROJECTS = [
     'BuZhiYin',
     'macmemana',
 ];
+
+// Layout & behavior configuration for the projects showcase (homepage & /projects)
+export const PROJECTS_CONFIG = {
+    /** Number of leading pinned projects displayed as large hero cards (0 disables hero row) */
+    heroCount: 2,
+    /** Layout for remaining pinned projects after heroCount: 'marquee' (dual-row scrolling) or 'grid' */
+    restLayout: 'marquee' as 'marquee' | 'grid',
+    /** Number of counter-scrolling marquee rows when restLayout === 'marquee' (1 or 2) */
+    marqueeRows: 2,
+    /** Base duration (seconds) for one marquee loop; reverse row offsets automatically */
+    marqueeDurationSec: 42,
+    /** Default text on the homepage pill button when a project omits homepageLabel */
+    defaultHomepageLabel: '官网',
+    /** Hide pinned repos from the "Other Open Source Projects" list below */
+    dedupeOtherRepos: true,
+    /** Max non-pinned repos displayed on the homepage */
+    homeOtherLimit: 9,
+    /** Minimum repo count for a language to get its own filter chip on /projects */
+    minLangFilterCount: 2,
+} as const;
 
 // Google Analytics 4 Measurement ID (replace with your actual ID)
 export const GA4_MEASUREMENT_ID = 'G-J49CNGTJGN';

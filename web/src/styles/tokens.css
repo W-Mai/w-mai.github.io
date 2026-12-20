@@ -95,6 +95,13 @@
   --overlay-bg:     rgba(163, 177, 198, 0.45);
   --overlay-border: rgba(255, 255, 255, 0.5);
 
+  /* ---- Project card presentation ---- */
+  --proj-fallback-from:     #d4dce6;
+  --proj-fallback-to:       #e7ecf3;
+  --proj-logo-plate:        rgba(255, 255, 255, 0.94);
+  --proj-logo-plate-dark:   rgba(30, 41, 59, 0.92);
+  --proj-banner-brightness: 1;
+
   /* ---- Scrollbar ---- */
   --scrollbar-thumb:       #cbd5e0;
   --scrollbar-thumb-hover: #a0aec0;
@@ -265,6 +272,13 @@ html.dark {
   /* ---- Overlay ---- */
   --overlay-bg:     rgba(0, 0, 0, 0.5);
   --overlay-border: rgba(255, 255, 255, 0.1);
+
+  /* ---- Project card presentation ---- */
+  --proj-fallback-from:     #363f42;
+  --proj-fallback-to:       #252b2d;
+  --proj-logo-plate:        rgba(241, 245, 249, 0.92);
+  --proj-logo-plate-dark:   rgba(27, 32, 34, 0.92);
+  --proj-banner-brightness: 0.92;
 
   /* ---- Scrollbar ---- */
   --scrollbar-thumb:       #4a5568;

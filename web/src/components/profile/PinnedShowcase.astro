@@ -1,0 +1,258 @@
+---
+import FeaturedProjectCard from './FeaturedProjectCard.astro'
+import { PROJECTS_CONFIG } from '~/consts'
+import type { FeaturedProject } from '~/lib/github'
+
+interface Props {
+  projects: FeaturedProject[]
+}
+
+const { projects } = Astro.props
+
+const heroCount = Math.max(0, PROJECTS_CONFIG.heroCount)
+const heroProjects = projects.slice(0, heroCount)
+const restProjects = projects.slice(heroCount)
+const useMarquee = PROJECTS_CONFIG.restLayout === 'marquee' && restProjects.length > 0
+
+// Distribute remaining pinned projects evenly across 1 or 2 opposing marquee rows.
+// Repeat items inside a loop when a row has very few cards so the track always exceeds viewport width.
+function buildMarqueeRows(items: FeaturedProject[], rowCount: number) {
+  const count = items.length <= 2 ? 1 : Math.min(Math.max(1, rowCount), 2)
+  const buckets: FeaturedProject[][] = Array.from({ length: count }, () => [])
+  items.forEach((item, idx) => {
+    buckets[idx % count].push(item)
+  })
+  return buckets.map((bucket, idx) => {
+    let loopItems = [...bucket]
+    while (loopItems.length < 4 && bucket.length > 0) {
+      loopItems = [...loopItems, ...bucket]
+    }
+    const baseSec = Math.max(PROJECTS_CONFIG.marqueeDurationSec, loopItems.length * 9)
+    const reverse = idx % 2 === 1
+    return {
+      items: loopItems,
+      reverse,
+      durationSec: reverse ? baseSec + 6 : baseSec,
+    }
+  })
+}
+
+const marqueeRows = useMarquee ? buildMarqueeRows(restProjects, PROJECTS_CONFIG.marqueeRows) : []
+---
+
+{/* Leading hero projects (count driven by PROJECTS_CONFIG.heroCount) */}
+{heroProjects.length > 0 && (
+  <div class:list={[
+    'grid grid-cols-1 gap-5 md:gap-7',
+    heroProjects.length > 1 ? 'md:grid-cols-2' : '',
+    restProjects.length > 0 ? 'mb-6 md:mb-8' : '',
+  ]}>
+    {heroProjects.map((project, idx) => (
+      <FeaturedProjectCard
+        name={project.name}
+        description={project.description}
+        language={project.language}
+        stars={project.stargazers_count}
+        url={project.html_url}
+        homepage={project.homepage}
+        bannerUrl={project.bannerUrl}
+        bannerDarkUrl={project.bannerDarkUrl}
+        bannerPosition={project.bannerPosition}
+        logoUrl={project.logoUrl}
+        owner={project.owner}
+        variant="hero"
+        heroBadge={project.badge}
+        homepageLabel={project.homepageLabel}
+        accent={project.accent}
+        delay={idx * 0.5}
+      />
+    ))}
+  </div>
+)}
+
+{/* Remaining pinned projects: dual-row counter-scrolling marquee with compact banners, or static 3-col grid */}
+{restProjects.length > 0 && (
+  useMarquee ? (
+    <div class="pinned-marquee">
+      {marqueeRows.map((row) => (
+        <div class:list={['pinned-marquee-row', { 'is-reverse': row.reverse }]}>
+          <div class="pinned-marquee-track" style={`--marquee-duration: ${row.durationSec}s`}>
+            <div class="pinned-marquee-loop">
+              {row.items.map((project, idx) => (
+                <div class="pinned-marquee-slot">
+                  <FeaturedProjectCard
+                    name={project.name}
+                    description={project.description}
+                    language={project.language}
+                    stars={project.stargazers_count}
+                    url={project.html_url}
+                    homepage={project.homepage}
+                    bannerUrl={project.bannerUrl}
+                    bannerDarkUrl={project.bannerDarkUrl}
+                    bannerPosition={project.bannerPosition}
+                    logoUrl={project.logoUrl}
+                    owner={project.owner}
+                    variant="marquee"
+                    homepageLabel={project.homepageLabel}
+                    accent={project.accent}
+                    isClone={idx >= restProjects.length}
+                  />
+                </div>
+              ))}
+            </div>
+            <div class="pinned-marquee-loop pinned-marquee-mirror" aria-hidden="true">
+              {row.items.map((project) => (
+                <div class="pinned-marquee-slot">
+                  <FeaturedProjectCard
+                    name={project.name}
+                    description={project.description}
+                    language={project.language}
+                    stars={project.stargazers_count}
+                    url={project.html_url}
+                    homepage={project.homepage}
+                    bannerUrl={project.bannerUrl}
+                    bannerDarkUrl={project.bannerDarkUrl}
+                    bannerPosition={project.bannerPosition}
+                    logoUrl={project.logoUrl}
+                    owner={project.owner}
+                    variant="marquee"
+                    homepageLabel={project.homepageLabel}
+                    accent={project.accent}
+                    isClone={true}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+      {restProjects.map((project, idx) => (
+        <FeaturedProjectCard
+          name={project.name}
+          description={project.description}
+          language={project.language}
+          stars={project.stargazers_count}
+          url={project.html_url}
+          homepage={project.homepage}
+          bannerUrl={project.bannerUrl}
+          bannerDarkUrl={project.bannerDarkUrl}
+          bannerPosition={project.bannerPosition}
+          logoUrl={project.logoUrl}
+          owner={project.owner}
+          variant="compact"
+          homepageLabel={project.homepageLabel}
+          accent={project.accent}
+          delay={Math.min(idx * 0.4, 2.4)}
+        />
+      ))}
+    </div>
+  )
+)}
+
+<style>
+  .pinned-marquee {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 0.35rem 0;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  }
+
+  .pinned-marquee-row {
+    width: 100%;
+    min-width: 0;
+    padding: 0.9rem 0 1.2rem;
+  }
+
+  .pinned-marquee-track {
+    display: flex;
+    align-items: stretch;
+    width: max-content;
+    will-change: transform;
+    animation: pinned-marquee-left var(--marquee-duration, 42s) linear infinite;
+  }
+
+  .pinned-marquee-row.is-reverse .pinned-marquee-track {
+    animation-name: pinned-marquee-right;
+  }
+
+  .pinned-marquee-row:hover .pinned-marquee-track,
+  .pinned-marquee-row:focus-within .pinned-marquee-track {
+    animation-play-state: paused;
+  }
+
+  .pinned-marquee-loop {
+    display: flex;
+    align-items: stretch;
+    flex: none;
+    gap: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  .pinned-marquee-slot {
+    box-sizing: border-box;
+    flex: 0 0 20.5rem;
+    width: 20.5rem;
+  }
+
+  @keyframes pinned-marquee-left {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+
+  @keyframes pinned-marquee-right {
+    from { transform: translate3d(-50%, 0, 0); }
+    to { transform: translate3d(0, 0, 0); }
+  }
+
+  @media (max-width: 640px) {
+    .pinned-marquee {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+    }
+    .pinned-marquee-loop {
+      gap: 0.9rem;
+      padding-right: 0.9rem;
+    }
+    .pinned-marquee-slot {
+      flex: 0 0 min(18.5rem, 80vw);
+      width: min(18.5rem, 80vw);
+    }
+  }
+
+  /* Reduced motion fallback: static wrap grid, hide duplicate mirror loop */
+  @media (prefers-reduced-motion: reduce) {
+    .pinned-marquee {
+      -webkit-mask-image: none;
+      mask-image: none;
+      overflow: visible;
+    }
+    .pinned-marquee-row {
+      padding: 0.4rem 0;
+    }
+    .pinned-marquee-track {
+      animation: none;
+      width: 100%;
+    }
+    .pinned-marquee-mirror {
+      display: none;
+    }
+    .pinned-marquee-loop {
+      width: 100%;
+      flex-wrap: wrap;
+      padding-right: 0;
+    }
+    .pinned-marquee-slot {
+      flex: 1 1 17rem;
+      width: auto;
+    }
+  }
+</style>

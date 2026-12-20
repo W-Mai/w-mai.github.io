@@ -1,0 +1,113 @@
+---
+// Lightweight View-Transition-safe client interactions for project cards:
+// 1) Cursor-following radial spotlight + subtle 3D tilt (rAF-throttled, disabled on touch / reduced-motion)
+// 2) Smooth language filter capsule on /projects
+---
+
+<script>
+  function initProjectInteractions() {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches
+
+    // 1. Cursor spotlight & optional subtle 3D pointer tilt on cards
+    if (!prefersReducedMotion && !isCoarsePointer) {
+      document.querySelectorAll<HTMLElement>('[data-spotlight]').forEach((card) => {
+        if (card.dataset.spotlightBound === '1') return
+        card.dataset.spotlightBound = '1'
+
+        const enableTilt = card.hasAttribute('data-tilt')
+        let rafId = 0
+        let lastX = 0
+        let lastY = 0
+        let lastW = 1
+        let lastH = 1
+
+        card.addEventListener(
+          'pointermove',
+          (e) => {
+            if (e.pointerType === 'touch') return
+            const rect = card.getBoundingClientRect()
+            if (!rect.width || !rect.height) return
+            lastX = e.clientX - rect.left
+            lastY = e.clientY - rect.top
+            lastW = rect.width
+            lastH = rect.height
+            if (rafId) return
+            rafId = requestAnimationFrame(() => {
+              rafId = 0
+              card.style.setProperty('--mx', `${lastX.toFixed(1)}px`)
+              card.style.setProperty('--my', `${lastY.toFixed(1)}px`)
+              if (enableTilt) {
+                const px = lastX / lastW
+                const py = lastY / lastH
+                const tiltY = ((px - 0.5) * 3.8).toFixed(2)
+                const tiltX = ((0.5 - py) * 3.2).toFixed(2)
+                card.style.setProperty('--rx', `${tiltX}deg`)
+                card.style.setProperty('--ry', `${tiltY}deg`)
+              }
+            })
+          },
+          { passive: true },
+        )
+
+        if (enableTilt) {
+          const resetTilt = () => {
+            card.style.setProperty('--rx', '0deg')
+            card.style.setProperty('--ry', '0deg')
+          }
+          card.addEventListener('pointerleave', resetTilt, { passive: true })
+          card.addEventListener('pointercancel', resetTilt, { passive: true })
+        }
+      })
+    }
+
+    // 2. Language filter capsule on /projects
+    const filterRoot = document.querySelector<HTMLElement>('[data-project-lang-filter]')
+    if (filterRoot && filterRoot.dataset.filterBound !== '1') {
+      filterRoot.dataset.filterBound = '1'
+      const buttons = Array.from(filterRoot.querySelectorAll<HTMLButtonElement>('[data-lang-btn]'))
+      const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-project-card]'))
+      const countEl = document.querySelector<HTMLElement>('[data-other-project-count]')
+
+      const applyFilter = (lang: string) => {
+        let visibleCount = 0
+        cards.forEach((card) => {
+          const match = lang === 'all' || card.dataset.lang === lang
+          if (match) {
+            const wasHidden = card.classList.contains('is-filtered-out')
+            card.classList.remove('is-filtered-out')
+            card.classList.add('visible', 'anim-done')
+            if (wasHidden && !prefersReducedMotion) {
+              card.classList.remove('is-filtering-in')
+              void card.offsetWidth
+              card.classList.add('is-filtering-in')
+            }
+            visibleCount += 1
+          } else {
+            card.classList.remove('is-filtering-in')
+            card.classList.add('is-filtered-out')
+          }
+        })
+
+        buttons.forEach((btn) => {
+          const active = btn.dataset.langBtn === lang
+          btn.classList.toggle('neu-filter-active', active)
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false')
+        })
+
+        if (countEl) {
+          countEl.textContent = `${visibleCount} 个`
+        }
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const lang = btn.dataset.langBtn ?? 'all'
+          applyFilter(lang)
+        })
+      })
+    }
+  }
+
+  document.addEventListener('astro:page-load', initProjectInteractions)
+</script>

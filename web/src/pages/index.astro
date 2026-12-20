@@ -5,15 +5,21 @@ import BaseHead from '~/components/layout/BaseHead.astro'
 import Header from '~/components/layout/Header.astro'
 import Footer from '~/components/layout/Footer.astro'
 import ProjectCard from '~/components/profile/ProjectCard.astro'
-import FeaturedProjectCard from '~/components/profile/FeaturedProjectCard.astro'
+import PinnedShowcase from '~/components/profile/PinnedShowcase.astro'
+import ProjectInteractions from '~/components/profile/ProjectInteractions.astro'
 import RecentPostCard from '~/components/blog/RecentPostCard.astro'
 import RecentThoughts from '~/components/thought/RecentThoughts.astro'
 import { fetchGitHubProfile, fetchGitHubRepos, fetchFeaturedProjects } from '~/lib/github'
-import { PINNED_PROJECTS, USER_NAME, NICK_NAME, NICK_ALIASES, SITE_DOMAIN, SITE_TITLE_FULL, SITE_DESCRIPTION, SITE_LANG, SOCIALS } from '~/consts'
+import { PINNED_PROJECTS, PROJECTS_CONFIG, USER_NAME, NICK_NAME, NICK_ALIASES, SITE_DOMAIN, SITE_TITLE_FULL, SITE_DESCRIPTION, SITE_LANG, SOCIALS } from '~/consts'
 
 const profile = await fetchGitHubProfile()
-const repos = await fetchGitHubRepos(USER_NAME, 12)
 const featured = await fetchFeaturedProjects(PINNED_PROJECTS)
+const pinnedNameSet = new Set(featured.map((p) => p.name.toLowerCase()))
+const rawRepos = await fetchGitHubRepos(USER_NAME, Math.max(PROJECTS_CONFIG.homeOtherLimit + featured.length + 6, 24))
+const repos = (PROJECTS_CONFIG.dedupeOtherRepos
+  ? rawRepos.filter((r) => !pinnedNameSet.has(r.name.toLowerCase()))
+  : rawRepos
+).slice(0, PROJECTS_CONFIG.homeOtherLimit)
 
 const allPosts = (await getCollection('blog'))
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
@@ -170,56 +176,51 @@ const recentPosts = allPosts.slice(0, 4)
         </div>
       )}
 
-      <!-- Pinned + open source projects -->
-      <div class="board-container neu-board anim-fade" style="--delay:2">
-        <h2 class="neu-section-title mb-6">
+      <!-- Pinned projects (layout & hero count driven by PROJECTS_CONFIG) -->
+      <section class="mb-12" aria-labelledby="home-pinned-heading">
+        <h2 id="home-pinned-heading" class="neu-section-title mb-6 anim-fade" style="--delay:1.5">
           📌 置顶项目
+          <span class="text-sm font-normal text-[var(--text-muted)] ml-1">{featured.length} 个</span>
           <span class="neu-section-divider"></span>
         </h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 mb-12">
-          {featured.map((project) => (
-            <FeaturedProjectCard
-              name={project.name}
-              description={project.description}
-              language={project.language}
-              stars={project.stargazers_count}
-              url={project.html_url}
-              homepage={project.homepage}
-              bannerUrl={project.bannerUrl}
-              logoUrl={project.logoUrl}
-              owner={project.owner}
-              badges={project.badges}
-            />
-          ))}
-        </div>
 
-        <h2 class="neu-section-title mb-6">
-          开源项目
-          <a href="/projects" class="text-sm font-normal text-[var(--text-muted)] hover:text-[var(--text-link)] no-underline transition-colors">瞅瞅 →</a>
-          <span class="neu-section-divider"></span>
-        </h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6">
-          {repos.map((repo) => (
-            <ProjectCard
-              name={repo.name}
-              description={repo.description}
-              language={repo.language}
-              stars={repo.stargazers_count}
-              url={repo.html_url}
-            />
-          ))}
-        </div>
-        <div class="mt-6 text-center">
-          <a href="/projects" class="inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text-link)] no-underline transition-colors">
-            瞅瞅全部项目 →
-          </a>
-        </div>
-      </div>
+        <PinnedShowcase projects={featured} />
+      </section>
+
+      <!-- Other open source projects (deduplicated) -->
+      {repos.length > 0 && (
+        <section aria-labelledby="home-other-projects-heading">
+          <h2 id="home-other-projects-heading" class="neu-section-title mb-6 anim-fade" style="--delay:1">
+            📦 其他开源项目
+            <a href="/projects" class="text-sm font-normal text-[var(--text-muted)] hover:text-[var(--text-link)] no-underline transition-colors">瞅瞅全部 →</a>
+            <span class="neu-section-divider"></span>
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-5">
+            {repos.map((repo, idx) => (
+              <ProjectCard
+                name={repo.name}
+                description={repo.description}
+                language={repo.language}
+                stars={repo.stargazers_count}
+                url={repo.html_url}
+                delay={Math.min(idx * 0.35, 2.4)}
+              />
+            ))}
+          </div>
+          <div class="mt-7 text-center">
+            <a href="/projects" class="neu-btn inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs sm:text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-heading)] no-underline">
+              瞅瞅全部项目 →
+            </a>
+          </div>
+        </section>
+      )}
     </div>
   </section>
 
   <Footer />
 </div>
+
+<ProjectInteractions />
 
 </body>
 </html>

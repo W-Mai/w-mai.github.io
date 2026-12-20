@@ -1,4 +1,4 @@
-import { USER_NAME, NICK_NAME } from '../consts'
+import { USER_NAME, NICK_NAME, type PinnedProjectEntry, type PinnedProjectConfig } from '../consts'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -180,7 +180,7 @@ export async function fetchGitHubRepos(
 
 
 
-// Featured project with banner and logo extracted from README
+// Featured project with banner, logo, and optional per-project config overrides
 export interface FeaturedProject {
   name: string
   description: string | null
@@ -189,9 +189,21 @@ export interface FeaturedProject {
   language: string | null
   stargazers_count: number
   bannerUrl: string | null
+  bannerDarkUrl?: string | null
+  bannerPosition?: string
   logoUrl: string | null
   owner: string
   badges: string[]
+  /** Optional hero badge text configured in PINNED_PROJECTS */
+  badge?: string
+  /** Optional homepage button label configured in PINNED_PROJECTS */
+  homepageLabel?: string
+  /** Optional custom accent color configured in PINNED_PROJECTS */
+  accent?: string
+}
+
+export function normalizePinnedEntry(entry: PinnedProjectEntry): PinnedProjectConfig {
+  return typeof entry === 'string' ? { repo: entry } : entry
 }
 
 // Resolve a raw image URL to an absolute URL
@@ -221,6 +233,8 @@ function isLogoImage(alt: string, url: string): boolean {
 // Extract images from README, classifying them as banner or logo
 export interface ReadmeImages {
   bannerUrl: string | null
+  bannerDarkUrl?: string | null
+  bannerPosition?: string
   logoUrl: string | null
 }
 
@@ -293,14 +307,18 @@ export function extractBadgesFromReadme(readme: string, owner: string, repo: str
 
 // Fetch featured project details including banner from README
 export async function fetchFeaturedProjects(
-  pinnedRepos: string[],
+  pinnedRepos: PinnedProjectEntry[],
   username: string = USER_NAME,
 ): Promise<FeaturedProject[]> {
-  return cachedFetch(`featured:${pinnedRepos.join(',')}`, async () => {
+  const normalized = pinnedRepos.map(normalizePinnedEntry)
+  const cacheKey = `featured:${normalized.map((e) => [e.repo, e.badge, e.homepageLabel, e.accent, e.logo, e.banner, e.bannerDark, e.bannerPosition].map((v) => v ?? '').join('|')).join(',')}`
+
+  return cachedFetch(cacheKey, async () => {
     const headers = githubHeaders(username)
 
     const projects = await Promise.all(
-      pinnedRepos.map(async (repoSpec): Promise<FeaturedProject | null> => {
+      normalized.map(async (entry): Promise<FeaturedProject | null> => {
+        const repoSpec = entry.repo
         try {
           const [owner, repo] = repoSpec.includes('/')
             ? repoSpec.split('/')
@@ -334,6 +352,17 @@ export async function fetchFeaturedProjects(
             // README fetch failure is non-critical
           }
 
+          // Apply explicit per-project visual overrides from PINNED_PROJECTS config
+          if (entry.banner) {
+            bannerUrl = resolveImageUrl(entry.banner, owner, repo)
+          }
+          const bannerDarkUrl = entry.bannerDark
+            ? resolveImageUrl(entry.bannerDark, owner, repo)
+            : null
+          if (entry.logo) {
+            logoUrl = resolveImageUrl(entry.logo, owner, repo)
+          }
+
           return {
             name: repoData.name,
             description: repoData.description,
@@ -342,9 +371,14 @@ export async function fetchFeaturedProjects(
             language: repoData.language,
             stargazers_count: repoData.stargazers_count,
             bannerUrl,
+            bannerDarkUrl,
+            bannerPosition: entry.bannerPosition,
             logoUrl,
             owner,
             badges,
+            badge: entry.badge,
+            homepageLabel: entry.homepageLabel,
+            accent: entry.accent,
           }
         } catch (error) {
           console.warn(`Failed to fetch featured project ${repoSpec}:`, error)
