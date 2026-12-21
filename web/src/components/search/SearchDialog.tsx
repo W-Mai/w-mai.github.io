@@ -1,22 +1,39 @@
 /**
- * Search dialog component for blog full-text search.
- * Renders a modal overlay with search input, result list,
- * keyboard navigation, and neumorphism styling.
+ * Search dialog component for blog full-text search & Spotlight quick commands.
+ * Renders a Liquid Glass modal overlay with search input, sliding glass selection lens,
+ * Spotlight quick actions (random post, theme iris toggle, micro-acoustics toggle, routes),
+ * keyboard navigation, and Apple G2 concentric geometry.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SearchResult } from '~/lib/search/engine';
 import { highlightMatches } from '~/lib/search/highlight';
+import { isMicroAcousticsEnabled, playMicroSfx, toggleMicroAcoustics } from '~/lib/micro-acoustics';
 
 export interface SearchDialogProps {
   open: boolean;
   onClose: () => void;
 }
 
+interface QuickCommand {
+  id: string;
+  icon: string;
+  label: string;
+  desc: string;
+  keywords: string;
+  kbd?: string;
+  run: () => void;
+}
+
+interface RawSearchEntry {
+  slug?: string;
+  type?: string;
+}
+
 const MAX_QUERY_LENGTH = 100;
 
-// Singleton cache for search engine instance
-type CachedEngine = { search: (query: string) => SearchResult[] };
+// Singleton cache for search engine instance + raw entries (for "I'm Feeling Lucky")
+type CachedEngine = { search: (query: string) => SearchResult[]; postSlugs: string[] };
 let cachedEngine: CachedEngine | null = null;
 let loadPromise: Promise<CachedEngine> | null = null;
 
@@ -31,10 +48,14 @@ function loadSearchEngine(): Promise<CachedEngine> {
       import('~/lib/search/engine'),
     ]);
     if (!indexRes.ok) throw new Error('Failed to load search index');
-    const entries = await indexRes.json();
-    const engine = engineMod.createSearchEngine(entries);
+    const entries = (await indexRes.json()) as RawSearchEntry[];
+    const engine = engineMod.createSearchEngine(entries as any);
+    const postSlugs = entries
+      .filter((e) => (!e.type || e.type === 'post') && typeof e.slug === 'string' && e.slug.length > 0)
+      .map((e) => e.slug as string);
     cachedEngine = {
       search: (query: string) => engineMod.search(engine, query),
+      postSlugs,
     };
     return cachedEngine;
   })();
@@ -49,9 +70,15 @@ function loadSearchEngine(): Promise<CachedEngine> {
 export default function SearchDialog({ open, onClose }: SearchDialogProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
-  const [activeIndex, setActiveIndex] = useState(-1);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [acousticsOn, setAcousticsOn] = useState(false);
+  const [lensStyle, setLensStyle] = useState<{ top: number; height: number; visible: boolean }>({
+    top: 0,
+    height: 0,
+    visible: false,
+  });
 
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -65,10 +92,20 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
       setClosing(false);
       setQuery('');
       setResults([]);
-      setActiveIndex(-1);
+      setActiveIndex(0);
+      setLensStyle({ top: 0, height: 0, visible: false });
       onClose();
     }, 200);
   }, [onClose]);
+
+  // Sync micro-acoustics toggle state when dialog opens
+  useEffect(() => {
+    if (!open) return;
+    setAcousticsOn(isMicroAcousticsEnabled());
+    const onChange = () => setAcousticsOn(isMicroAcousticsEnabled());
+    window.addEventListener('micro-acoustics-change', onChange);
+    return () => window.removeEventListener('micro-acoustics-change', onChange);
+  }, [open]);
 
   // Load engine on first open
   useEffect(() => {
@@ -90,21 +127,134 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
     }
   }, [open, closing]);
 
-  // Search on query change
+  const trimmed = query.trim();
+  const isCommandMode = trimmed === '' || trimmed.startsWith('>');
+  const cmdNeedle = trimmed.startsWith('>') ? trimmed.slice(1).trim().toLowerCase() : '';
+
+  const quickCommands = useMemo<QuickCommand[]>(() => {
+    const all: QuickCommand[] = [
+      {
+        id: 'cmd-random-post',
+        icon: '🎲',
+        label: '手气不错 · 随机逛一篇文章',
+        desc: '从已发布博文中随机挑一篇打开',
+        keywords: 'random lucky suiji 随机 逛 文章',
+        kbd: 'R',
+        run: async () => {
+          playMicroSfx('glass');
+          try {
+            const eng = await loadSearchEngine();
+            if (eng.postSlugs.length > 0) {
+              const pick = eng.postSlugs[Math.floor(Math.random() * eng.postSlugs.length)];
+              handleClose();
+              window.location.assign(`/blog/${pick}`);
+              return;
+            }
+          } catch { /* fallback below */ }
+          handleClose();
+          window.location.assign('/blog');
+        },
+      },
+      {
+        id: 'cmd-theme',
+        icon: '🌓',
+        label: '切换暗色 / 亮色光幕',
+        desc: '触发全屏圆形光幕过渡切换外观主题',
+        keywords: 'theme dark light 主题 暗色 亮色 换肤',
+        kbd: 'T',
+        run: () => {
+          const rect = dialogRef.current?.getBoundingClientRect();
+          handleClose();
+          setTimeout(() => {
+            if (typeof (window as any).__toggleTheme === 'function') {
+              (window as any).__toggleTheme(
+                rect ? { x: rect.left + rect.width / 2, y: rect.top + 48 } : undefined,
+              );
+            }
+          }, 120);
+        },
+      },
+      {
+        id: 'cmd-acoustics',
+        icon: acousticsOn ? '🔊' : '🔇',
+        label: `陶瓷微声学反馈：${acousticsOn ? '已开启' : '已静音'}`,
+        desc: '纯 WebAudio 合成的玻璃轻滴与陶瓷触感声（点击切换）',
+        keywords: 'sound audio sfx 声学 声音 音效 静音',
+        kbd: 'S',
+        run: () => {
+          const next = toggleMicroAcoustics();
+          setAcousticsOn(next);
+        },
+      },
+      {
+        id: 'cmd-stats',
+        icon: '📊',
+        label: '前往数据统计天文台',
+        desc: '查看字数节律、年度曲线、标签权重与深度排行',
+        keywords: 'stats analytics 统计 数据 天文台',
+        run: () => {
+          playMicroSfx('glass');
+          handleClose();
+          window.location.assign('/stats');
+        },
+      },
+      {
+        id: 'cmd-arch',
+        icon: '🏗️',
+        label: '查看站点架构图',
+        desc: '交互式查看模块结构、页面与数据流',
+        keywords: 'architecture diagram 架构图 拓扑',
+        run: () => {
+          playMicroSfx('glass');
+          handleClose();
+          window.location.assign('/architecture');
+        },
+      },
+      {
+        id: 'cmd-game',
+        icon: '🎮',
+        label: '启动页脚隐藏小游戏',
+        desc: '打开不大点儿游戏歇会儿手',
+        keywords: 'game 小游戏 摸鱼',
+        run: () => {
+          playMicroSfx('glass');
+          handleClose();
+          window.location.assign('/gamev1.8');
+        },
+      },
+    ];
+
+    if (!cmdNeedle) return all;
+    return all.filter(
+      (c) =>
+        c.label.toLowerCase().includes(cmdNeedle) ||
+        c.desc.toLowerCase().includes(cmdNeedle) ||
+        c.keywords.toLowerCase().includes(cmdNeedle),
+    );
+  }, [acousticsOn, cmdNeedle, handleClose]);
+
+  // Search on query change (skip MiniSearch in command mode)
   useEffect(() => {
-    if (!cachedEngine || !query.trim()) {
+    if (isCommandMode || !cachedEngine || !trimmed) {
       setResults([]);
-      setActiveIndex(-1);
+      setActiveIndex(0);
       return;
     }
     try {
-      const res = cachedEngine.search(query);
+      const res = cachedEngine.search(trimmed);
       setResults(res);
-      setActiveIndex(-1);
+      setActiveIndex(res.length > 0 ? 0 : -1);
     } catch {
       setResults([]);
+      setActiveIndex(-1);
     }
-  }, [query]);
+  }, [trimmed, isCommandMode]);
+
+  // Keep activeIndex in bounds when command list filters
+  useEffect(() => {
+    if (!isCommandMode) return;
+    setActiveIndex(quickCommands.length > 0 ? 0 : -1);
+  }, [isCommandMode, quickCommands.length]);
 
   // Focus trap
   useEffect(() => {
@@ -115,7 +265,7 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
     const handleTab = (e: KeyboardEvent) => {
       if (e.key !== 'Tab') return;
       const focusable = dialog.querySelectorAll<HTMLElement>(
-        'input, a[href], button, [tabindex]:not([tabindex="-1"])'
+        'input, a[href], button, [tabindex]:not([tabindex="-1"])',
       );
       if (focusable.length === 0) return;
       const first = focusable[0];
@@ -135,18 +285,17 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
 
   const navigateToResult = useCallback(
     (result: SearchResult) => {
+      playMicroSfx('glass');
       handleClose();
       if (result.type === 'thought') {
         const anchorId = `thought-${result.slug}`;
         const onThoughtsPage = window.location.pathname.replace(/\/$/, '') === '/thoughts';
         if (onThoughtsPage) {
-          // Already on thoughts page — dispatch custom event to trigger load-all + scroll
           window.dispatchEvent(
-            new CustomEvent('search:scroll-to-thought', { detail: { anchorId } })
+            new CustomEvent('search:scroll-to-thought', { detail: { anchorId } }),
           );
           return;
         }
-        // Cross-page: navigate with hash, thoughts page will handle it on load
         window.location.assign(`/thoughts/#${anchorId}`);
       } else if (result.type === 'friend') {
         window.location.assign(`/friends/#friend-${result.slug}`);
@@ -156,8 +305,10 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
         window.location.assign(`/blog/${result.slug}`);
       }
     },
-    [handleClose]
+    [handleClose],
   );
+
+  const visibleCount = isCommandMode ? quickCommands.length : results.length;
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setQuery(e.target.value.slice(0, MAX_QUERY_LENGTH));
@@ -166,25 +317,44 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setActiveIndex((prev) => (prev < results.length - 1 ? prev + 1 : 0));
+      if (visibleCount > 0) {
+        setActiveIndex((prev) => (prev < visibleCount - 1 ? prev + 1 : 0));
+      }
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setActiveIndex((prev) => (prev > 0 ? prev - 1 : results.length - 1));
-    } else if (e.key === 'Enter' && activeIndex >= 0 && results[activeIndex]) {
-      e.preventDefault();
-      navigateToResult(results[activeIndex]);
+      if (visibleCount > 0) {
+        setActiveIndex((prev) => (prev > 0 ? prev - 1 : visibleCount - 1));
+      }
+    } else if (e.key === 'Enter' && activeIndex >= 0) {
+      if (isCommandMode && quickCommands[activeIndex]) {
+        e.preventDefault();
+        quickCommands[activeIndex].run();
+      } else if (!isCommandMode && results[activeIndex]) {
+        e.preventDefault();
+        navigateToResult(results[activeIndex]);
+      }
     } else if (e.key === 'Escape') {
       e.preventDefault();
       handleClose();
     }
   };
 
-  // Scroll active item into view
+  // Sync sliding Liquid Glass lens geometry with the active option
   useEffect(() => {
-    if (activeIndex < 0 || !listRef.current) return;
-    const items = listRef.current.querySelectorAll('[role="option"]');
-    items[activeIndex]?.scrollIntoView({ block: 'nearest' });
-  }, [activeIndex]);
+    const listEl = listRef.current;
+    if (!listEl || activeIndex < 0) {
+      setLensStyle((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+    const items = listEl.querySelectorAll<HTMLElement>('[role="option"]');
+    const el = items[activeIndex];
+    if (!el) {
+      setLensStyle((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+    el.scrollIntoView({ block: 'nearest' });
+    setLensStyle({ top: el.offsetTop, height: el.offsetHeight, visible: true });
+  }, [activeIndex, results, quickCommands, isCommandMode, open]);
 
   if (!open && !closing) return null;
 
@@ -220,8 +390,8 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
           to { opacity: 0; transform: scale(0.92) translateY(12px); }
         }
         .search-overlay {
-          backdrop-filter: blur(6px);
-          -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
           animation: ${isOpen ? 'searchOverlayIn' : 'searchOverlayOut'} 0.2s ease both;
         }
         .search-panel {
@@ -240,22 +410,36 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
         html.has-lg-refraction .search-panel {
           backdrop-filter: url(#lg-panel-filter) blur(8px) saturate(195%);
         }
-        .search-result-item {
-          transition: background 180ms ease, box-shadow 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .search-result-item:hover {
-          background: color-mix(in srgb, var(--lg-pill-mid) 62%, transparent);
-          transform: translateY(-1px);
-        }
-        .search-result-item.active {
+        .search-glass-lens {
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 0;
+          border-radius: 1.25rem;
+          corner-shape: var(--corner-shape-g2);
+          pointer-events: none;
+          z-index: 0;
           background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid) 58%, var(--lg-pill-bottom));
           backdrop-filter: blur(12px) saturate(185%);
           -webkit-backdrop-filter: blur(12px) saturate(185%);
           box-shadow:
-            0 6px 16px -6px var(--lg-shadow),
+            0 8px 18px -6px var(--lg-shadow),
             inset 0 1.25px 0.5px var(--lg-rim-top),
             inset 0 -1px 0.75px var(--lg-rim-bottom);
-          transform: translateY(0);
+          transition:
+            transform 240ms cubic-bezier(0.34, 1.24, 0.64, 1),
+            height 200ms cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 160ms ease;
+        }
+        .search-result-item {
+          position: relative;
+          z-index: 1;
+          background: transparent;
+          border: none;
+          text-align: left;
+          width: 100%;
+          box-sizing: border-box;
+          transition: color 160ms ease;
         }
       `}</style>
 
@@ -297,7 +481,7 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
                 type="text"
                 value={query}
                 onChange={handleInputChange}
-                placeholder="搜索..."
+                placeholder="搜索文章、想法… 或输入 > 执行快捷指令"
                 aria-label="全站搜索"
                 aria-controls="search-results"
                 aria-activedescendant={
@@ -331,106 +515,166 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
             </div>
           </div>
 
-          {/* Results area */}
-          <div className="p-4 overflow-y-auto max-h-[50vh]">
-            {loading && (
-              <p
-                className="text-center text-sm py-6"
-                style={{ color: 'var(--text-muted)' }}
-              >
+          {/* Results or Spotlight Quick Commands area */}
+          <div className="p-4 overflow-y-auto max-h-[52vh]">
+            {!isCommandMode && loading && (
+              <p className="text-center text-sm py-6" style={{ color: 'var(--text-muted)' }}>
                 加载搜索索引...
               </p>
             )}
 
-            {error && (
-              <p
-                className="text-center text-sm py-6"
-                style={{ color: 'var(--text-muted)' }}
-              >
+            {!isCommandMode && error && (
+              <p className="text-center text-sm py-6" style={{ color: 'var(--text-muted)' }}>
                 搜索暂不可用
               </p>
             )}
 
-            {!loading && !error && query.trim() && results.length === 0 && (
-              <p
-                className="text-center text-sm py-6"
-                style={{ color: 'var(--text-muted)' }}
-              >
+            {!isCommandMode && !loading && !error && trimmed && results.length === 0 && (
+              <p className="text-center text-sm py-6" style={{ color: 'var(--text-muted)' }}>
                 未找到相关内容
               </p>
             )}
 
-            {results.length > 0 && (
-              <div
-                ref={listRef}
-                id="search-results"
-                role="listbox"
-                className="flex flex-col gap-1"
-              >
-                {results.map((result, i) => (
-                  <a
-                    key={result.id}
-                    id={`search-result-${i}`}
-                    role="option"
-                    aria-selected={i === activeIndex}
-                    href={
-                      result.type === 'thought' ? `/thoughts/#thought-${result.slug}`
-                      : result.type === 'friend' ? `/friends/#friend-${result.slug}`
-                      : result.type === 'wish' ? `/wishes/#wish-${result.slug}`
-                      : `/blog/${result.slug}`
-                    }
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigateToResult(result);
-                    }}
-                    className={`search-result-item block p-3 rounded-[1.25rem] no-underline cursor-pointer ${
-                      i === activeIndex ? 'active' : ''
-                    }`}
+            {isCommandMode && quickCommands.length === 0 && (
+              <p className="text-center text-sm py-6" style={{ color: 'var(--text-muted)' }}>
+                没有匹配的快捷指令
+              </p>
+            )}
+
+            {((isCommandMode && quickCommands.length > 0) || (!isCommandMode && results.length > 0)) && (
+              <>
+                {isCommandMode && (
+                  <div
+                    className="px-2 pb-2 text-[0.7rem] font-semibold tracking-wider uppercase"
+                    style={{ color: 'var(--text-muted)' }}
                   >
-                    <div
-                      className="flex items-center gap-1.5 text-sm font-medium mb-0.5"
-                      style={{ color: 'var(--text-heading)' }}
-                    >
-                      <span className="flex-shrink-0 text-xs">
-                        {result.type === 'thought' ? '🧠' : result.type === 'friend' ? '🤝' : result.type === 'wish' ? '✨' : '✍️'}
-                      </span>
-                      <span className="min-w-0">
-                        <HighlightedText text={result.title} query={query} />
-                      </span>
-                    </div>
-                    {result.description && result.type !== 'thought' && (
-                      <div
-                        className="text-xs leading-relaxed line-clamp-2"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        <HighlightedText
-                          text={result.description}
-                          query={query}
-                        />
-                      </div>
-                    )}
-                  </a>
-                ))}
-              </div>
+                    快捷指令
+                  </div>
+                )}
+                <div
+                  ref={listRef}
+                  id="search-results"
+                  role="listbox"
+                  className="relative flex flex-col gap-1"
+                >
+                  <div
+                    className="search-glass-lens"
+                    aria-hidden="true"
+                    style={{
+                      transform: `translate3d(0, ${lensStyle.top}px, 0)`,
+                      height: `${lensStyle.height}px`,
+                      opacity: lensStyle.visible ? 1 : 0,
+                    }}
+                  />
+                  {isCommandMode
+                    ? quickCommands.map((cmd, i) => (
+                        <button
+                          key={cmd.id}
+                          type="button"
+                          id={`search-result-${i}`}
+                          role="option"
+                          aria-selected={i === activeIndex}
+                          onMouseEnter={() => setActiveIndex(i)}
+                          onClick={cmd.run}
+                          className={`search-result-item flex items-center justify-between gap-3 px-3 py-2.5 rounded-[1.25rem] cursor-pointer ${
+                            i === activeIndex ? 'active' : ''
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div
+                              className="flex items-center gap-2 text-sm font-medium"
+                              style={{ color: 'var(--text-heading)' }}
+                            >
+                              <span className="flex-shrink-0 text-sm">{cmd.icon}</span>
+                              <span className="truncate">{cmd.label}</span>
+                            </div>
+                            <div
+                              className="text-xs mt-0.5 truncate"
+                              style={{ color: 'var(--text-muted)' }}
+                            >
+                              {cmd.desc}
+                            </div>
+                          </div>
+                          {cmd.kbd && <kbd className="neu-kbd flex-shrink-0">{cmd.kbd}</kbd>}
+                        </button>
+                      ))
+                    : results.map((result, i) => (
+                        <a
+                          key={result.id}
+                          id={`search-result-${i}`}
+                          role="option"
+                          aria-selected={i === activeIndex}
+                          href={
+                            result.type === 'thought'
+                              ? `/thoughts/#thought-${result.slug}`
+                              : result.type === 'friend'
+                                ? `/friends/#friend-${result.slug}`
+                                : result.type === 'wish'
+                                  ? `/wishes/#wish-${result.slug}`
+                                  : `/blog/${result.slug}`
+                          }
+                          onMouseEnter={() => setActiveIndex(i)}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            navigateToResult(result);
+                          }}
+                          className={`search-result-item block p-3 rounded-[1.25rem] no-underline cursor-pointer ${
+                            i === activeIndex ? 'active' : ''
+                          }`}
+                        >
+                          <div
+                            className="flex items-center gap-1.5 text-sm font-medium mb-0.5"
+                            style={{ color: 'var(--text-heading)' }}
+                          >
+                            <span className="flex-shrink-0 text-xs">
+                              {result.type === 'thought'
+                                ? '🧠'
+                                : result.type === 'friend'
+                                  ? '🤝'
+                                  : result.type === 'wish'
+                                    ? '✨'
+                                    : '✍️'}
+                            </span>
+                            <span className="min-w-0">
+                              <HighlightedText text={result.title} query={trimmed} />
+                            </span>
+                          </div>
+                          {result.description && result.type !== 'thought' && (
+                            <div
+                              className="text-xs leading-relaxed line-clamp-2"
+                              style={{ color: 'var(--text-secondary)' }}
+                            >
+                              <HighlightedText text={result.description} query={trimmed} />
+                            </div>
+                          )}
+                        </a>
+                      ))}
+                </div>
+              </>
             )}
           </div>
 
           {/* Shortcut hints footer */}
           <div
-            className="flex items-center gap-3 px-4 py-2 text-xs border-t"
+            className="flex items-center justify-between gap-3 px-4 py-2 text-xs border-t"
             style={{
               color: 'var(--text-muted)',
               borderColor: 'var(--border-subtle)',
             }}
           >
+            <div className="flex items-center gap-3">
+              <span>
+                <kbd className="neu-kbd">↑↓</kbd> 导航
+              </span>
+              <span>
+                <kbd className="neu-kbd">Enter</kbd> 执行
+              </span>
+              <span>
+                <kbd className="neu-kbd">Esc</kbd> 关闭
+              </span>
+            </div>
             <span>
-              <kbd className="neu-kbd">↑↓</kbd> 导航
-            </span>
-            <span>
-              <kbd className="neu-kbd">Enter</kbd> 打开
-            </span>
-            <span>
-              <kbd className="neu-kbd">Esc</kbd> 关闭
+              <kbd className="neu-kbd">&gt;</kbd> 指令
             </span>
           </div>
         </div>
@@ -455,7 +699,7 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
           </mark>
         ) : (
           <span key={i}>{seg.text}</span>
-        )
+        ),
       )}
     </>
   );
