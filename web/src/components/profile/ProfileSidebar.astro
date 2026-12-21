@@ -11,7 +11,7 @@ interface Props {
 const { profile, showBio = false } = Astro.props
 ---
 
-<aside class="neu-card relative z-[1] rounded-[2rem] p-6 md:p-8
+<aside class="neu-card relative z-[1] rounded-[2.5rem] md:rounded-[3rem] p-6 md:p-8
   flex flex-row md:flex-col gap-3 md:gap-5 text-sm text-[var(--text-primary)]
   items-center md:items-stretch
   bg-gradient-to-br from-[var(--bg-surface-gradient-from)] to-[var(--bg-surface-gradient-to)]">
@@ -42,12 +42,12 @@ const { profile, showBio = false } = Astro.props
     <!-- Followers / Following -->
     <div class="neu-btn profile-stat-btn">
       <div class="flex flex-col items-center leading-tight">
-        <span class="font-bold text-[var(--text-primary)]">{profile.followers}</span>
+        <span class="font-bold tabular-nums text-[var(--text-primary)]">{profile.followers}</span>
         <span class="text-[0.6rem] text-[var(--text-secondary)]">followers</span>
       </div>
       <div class="w-px h-6 bg-[var(--border-subtle)]"></div>
       <div class="flex flex-col items-center leading-tight">
-        <span class="font-bold text-[var(--text-primary)]">{profile.following}</span>
+        <span class="font-bold tabular-nums text-[var(--text-primary)]">{profile.following}</span>
         <span class="text-[0.6rem] text-[var(--text-secondary)]">following</span>
       </div>
     </div>

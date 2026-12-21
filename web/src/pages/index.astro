@@ -367,20 +367,26 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     position: relative;
   }
 
-  /* Main Hero Neomorphic Card — smoothly recedes into depth as --hero-p grows 0 -> 1 */
+  /* Main Hero Neomorphic Card — Precision Ceramic + large concentric Apple G2 corners */
   .hero-card-shell {
     position: relative;
     z-index: 1;
     width: 100%;
-    border-radius: 3rem;
+    border-radius: 3.25rem;
+    corner-shape: var(--corner-shape-g2);
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    align-items: center;
+    gap: 1.25rem;
+    align-items: stretch;
     font-size: 0.875rem;
     color: var(--text-primary);
     background: linear-gradient(135deg, var(--bg-surface-gradient-from), var(--bg-surface-gradient-to));
+    box-shadow:
+      10px 12px 24px -2px var(--neu-shadow-dark),
+      -9px -9px 18px var(--neu-shadow-light),
+      inset 1.5px 1.5px 0 var(--neu-rim-top),
+      inset -1px -1px 0 var(--neu-rim-bottom);
     transform-origin: center 46%;
     will-change: transform, opacity, filter;
     transform:
@@ -392,8 +398,10 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
   @media (min-width: 768px) {
     .hero-card-shell {
       flex-direction: row;
-      gap: 3rem;
-      padding: 2rem;
+      align-items: stretch;
+      gap: 2.5rem;
+      padding: 2.25rem;
+      border-radius: 4.5rem;
     }
   }
 
@@ -402,6 +410,7 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     flex-direction: row;
     gap: 0.75rem;
     align-items: center;
+    justify-content: center;
     flex-shrink: 0;
     transform: translate3d(0, calc(var(--hero-p, 0) * -12px), 0);
   }
@@ -410,6 +419,8 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
       flex-direction: column;
       gap: 1.25rem;
       align-items: stretch;
+      justify-content: center;
+      padding-block: 0.25rem;
     }
   }
 
@@ -421,17 +432,22 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
   }
   .hero-avatar-ring {
     border-radius: 9999px;
+    corner-shape: round;
     padding: 0.25rem;
     aspect-ratio: 1;
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
     box-shadow:
       8px 8px 16px var(--neu-shadow-dark),
       -8px -8px 16px var(--neu-shadow-light);
   }
   .hero-avatar-img {
+    display: block;
     width: 6rem;
     height: 6rem;
     border-radius: 9999px;
+    corner-shape: round;
     aspect-ratio: 1;
     object-fit: cover;
   }
@@ -507,21 +523,27 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
   .hero-thoughts-col {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
     transform: translate3d(0, calc(var(--hero-p, 0) * 10px), 0);
   }
+  /* Concentric nested inset well: R_outer (3.25rem mobile / 4.5rem desktop) = R_inner (1.75rem / 2.25rem) + padding (1.5rem / 2.25rem) */
   .hero-thoughts-col :global(> div) {
-    border-radius: 1.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-radius: 1.75rem;
+    corner-shape: var(--corner-shape-g2);
     margin-top: 0 !important;
     margin-inline: 0 !important;
     max-width: none !important;
-    padding-bottom: 0.5rem !important;
+    padding: 1.25rem 1.35rem !important;
   }
   @media (min-width: 768px) {
-    .hero-thoughts-col {
-      margin-right: 1rem;
-    }
     .hero-thoughts-col :global(> div) {
-      border-radius: 1rem;
+      border-radius: 2.25rem;
+      padding: 1.5rem 1.65rem !important;
     }
   }
 
@@ -542,26 +564,36 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
   .greeting-bubble {
     position: relative;
     padding: 0.75rem 1.5rem;
-    border-radius: 1.5rem;
+    border-radius: 2rem;
+    corner-shape: var(--corner-shape-g2);
     font-size: 1.4rem;
     font-weight: 700;
     white-space: nowrap;
     color: var(--text-heading);
-    background: var(--neu-bg);
+    background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-surface));
+    backdrop-filter: blur(18px) saturate(190%) brightness(1.04);
+    -webkit-backdrop-filter: blur(18px) saturate(190%) brightness(1.04);
     box-shadow:
-      4px 4px 8px var(--neu-shadow-dark),
-      -4px -4px 8px var(--neu-shadow-light);
+      0 14px 30px -8px var(--lg-shadow),
+      inset 0 1.5px 1px var(--lg-rim-top),
+      inset 0 -1.5px 1.5px var(--lg-rim-bottom),
+      inset 1.5px 0 1px var(--lg-rim-side);
     cursor: default;
+  }
+  :global(html.has-lg-refraction) .greeting-bubble {
+    backdrop-filter: url(#lg-bubble-filter) blur(1.4px) saturate(190%) brightness(1.04);
   }
   .greeting-bubble-desktop {
     transform: rotate(6deg);
     animation: bubble-enter 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s both;
-    transition: box-shadow 200ms ease;
+    transition: box-shadow 240ms ease, transform 240ms ease;
   }
   .greeting-bubble-desktop:hover {
     box-shadow:
-      8px 8px 16px var(--neu-shadow-dark),
-      -8px -8px 16px var(--neu-shadow-light);
+      0 18px 36px -8px var(--lg-shadow),
+      inset 0 1.5px 1px var(--lg-rim-top),
+      inset 0 -1.5px 1.5px var(--lg-rim-bottom),
+      inset 1.5px 0 1px var(--lg-rim-side);
   }
   .greeting-bubble-mobile {
     position: absolute;
@@ -572,7 +604,7 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     z-index: 2;
     font-size: 0.9rem;
     padding: 0.5rem 1rem;
-    border-radius: 1.25rem;
+    border-radius: 1.5rem;
     transform: rotate(3deg);
     animation: bubble-enter-mobile 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s both;
   }
@@ -606,20 +638,26 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
   }
   .bubble-tail {
     position: absolute;
-    bottom: -10px;
-    right: 0.8rem;
-    width: 20px;
-    height: 20px;
-    background: var(--neu-bg);
-    clip-path: polygon(0 0, 100% 20%, 80% 100%);
-    transform: rotate(-10deg);
+    bottom: -14px;
+    right: 1.05rem;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    corner-shape: round;
+    background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-surface));
+    backdrop-filter: blur(12px) saturate(185%);
+    -webkit-backdrop-filter: blur(12px) saturate(185%);
+    box-shadow:
+      0 6px 14px -2px var(--lg-shadow),
+      inset 0 1px 0.5px var(--lg-rim-top),
+      inset 0 -1px 1px var(--lg-rim-bottom);
   }
   .greeting-bubble-mobile .bubble-tail {
-    bottom: -8px;
+    bottom: -11px;
     right: auto;
-    left: 1rem;
-    clip-path: polygon(20% 0, 100% 0, 0 100%);
-    transform: none;
+    left: 1.15rem;
+    width: 9px;
+    height: 9px;
   }
 
   /* Scroll hint pill below Hero */
@@ -642,14 +680,21 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     gap: 0.5rem;
     padding: 0.5rem 1.25rem 0.5rem 0.75rem;
     border-radius: 9999px;
+    corner-shape: round;
     border: none;
     font-family: inherit;
-    background: var(--neu-bg);
+    background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-surface));
+    backdrop-filter: blur(16px) saturate(185%);
+    -webkit-backdrop-filter: blur(16px) saturate(185%);
     box-shadow:
-      3px 3px 6px var(--neu-shadow-dark),
-      -3px -3px 6px var(--neu-shadow-light);
+      0 10px 24px -8px var(--lg-shadow),
+      inset 0 1.2px 0 var(--lg-rim-top),
+      inset 0 -1px 0 var(--lg-rim-bottom);
     cursor: pointer;
     transition: box-shadow 200ms ease, transform 200ms ease;
+  }
+  :global(html.has-lg-refraction) .scroll-hint-inner {
+    backdrop-filter: url(#lg-bubble-filter) blur(1.2px) saturate(185%);
   }
   .scroll-hint-label {
     font-size: 0.75rem;
@@ -692,10 +737,17 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
   .content-sheet {
     position: relative;
     z-index: 2;
-    background: var(--home-sheet-bg);
+    background-color: var(--home-sheet-bg);
+    background-image:
+      radial-gradient(46rem 34rem at 14% 12%, var(--lg-caustic-1), transparent 72%),
+      radial-gradient(42rem 32rem at 86% 16%, var(--lg-caustic-2), transparent 72%),
+      radial-gradient(44rem 30rem at 50% 92%, var(--lg-caustic-3), transparent 74%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
     border-top: 1px solid var(--home-sheet-lip);
-    border-top-left-radius: calc((1 - var(--sheet-dock, 0)) * 34px);
-    border-top-right-radius: calc((1 - var(--sheet-dock, 0)) * 34px);
+    border-top-left-radius: calc((1 - var(--sheet-dock, 0)) * 48px);
+    border-top-right-radius: calc((1 - var(--sheet-dock, 0)) * 48px);
+    corner-shape: var(--corner-shape-g2);
     box-shadow: 0 -20px 52px -12px var(--home-sheet-shadow);
   }
   .sheet-lip {
@@ -765,6 +817,7 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     gap: 0.5rem;
     padding: 0.55rem 1.05rem;
     border-radius: 9999px;
+    corner-shape: round;
     text-decoration: none;
     color: var(--text-primary);
     transform: translate3d(0, var(--card-ty, 0px), 0) scale(var(--card-scale, 1));
@@ -897,6 +950,7 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     gap: 0.4rem;
     padding: 0.55rem 1.35rem;
     border-radius: 9999px;
+    corner-shape: round;
     font-size: 0.85rem;
     font-weight: 600;
     text-decoration: none;
@@ -949,11 +1003,16 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     font-size: 0.7rem;
     font-weight: 600;
     color: var(--text-secondary);
-    padding: 0.15rem 0.5rem;
+    padding: 0.18rem 0.55rem;
     border-radius: 9999px;
-    background: var(--bg-surface-glass);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    corner-shape: round;
+    background: var(--lg-surface-strong);
+    backdrop-filter: blur(14px) saturate(185%);
+    -webkit-backdrop-filter: blur(14px) saturate(185%);
+    box-shadow:
+      0 6px 16px -4px var(--lg-shadow),
+      inset 0 1px 0 var(--lg-rim-top),
+      inset 0 -1px 0 var(--lg-rim-bottom);
     opacity: 0;
     transform: translateX(4px);
     transition: opacity 220ms ease, transform 240ms ease, color 200ms ease;

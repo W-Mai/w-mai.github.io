@@ -1,5 +1,5 @@
 ---
-// Category filter sidebar widget — toggleable buttons with count badges
+// Category filter sidebar widget — sculpted G2 inset panel with Liquid Glass active state
 interface Props {
   categories: Array<{ category: string; count: number }>
 }
@@ -9,80 +9,138 @@ if (categories.length === 0) return
 ---
 
 <nav aria-label="Categories">
-  <h3 class="neu-section-title mb-5">
+  <h3 class="neu-section-title mb-3">
     分类
     <span class="neu-section-divider"></span>
   </h3>
 
-  <div class="flex flex-col gap-2">
+  <div class="cat-panel neu-inset-subtle">
     {categories.map(({ category, count }) => (
       <button
         type="button"
         data-filter-type="category"
         data-filter-value={category}
-        class="cat-card flex items-center gap-2 p-1.5 rounded-full text-sm cursor-pointer"
+        class="cat-card"
       >
+        <span class="cat-name">{category}</span>
         <span class="cat-badge">{count}</span>
-        <span class="text-[var(--text-primary)] flex-1 truncate text-sm font-medium text-left">
-          {category}
-        </span>
       </button>
     ))}
   </div>
 </nav>
 
 <style>
-  /* Raised button — self-contained, no neu-btn dependency (avoids specificity conflicts) */
+  /* Sculpted Z0 inset panel with concentric large G2 corners (1.75rem outer = 1.25rem inner + 0.5rem padding) */
+  .cat-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+    padding: 0.5rem;
+    border-radius: 1.75rem;
+    corner-shape: var(--corner-shape-g2);
+    background: color-mix(in srgb, var(--neu-bg) 72%, transparent);
+    box-shadow:
+      inset 3px 3px 7px var(--neu-shadow-dark-strong),
+      inset -3px -3px 7px var(--neu-shadow-light-strong),
+      0 1px 0 var(--neu-rim-top);
+  }
+
   .cat-card {
-    background: var(--neu-bg);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.48rem 0.72rem;
     border: none;
-    box-shadow: 5px 5px 10px var(--neu-shadow-dark),
-                -5px -5px 10px var(--neu-shadow-light);
-    transition: background 200ms ease, box-shadow 200ms ease, color 200ms ease, transform 200ms ease;
+    border-radius: 1.25rem;
+    corner-shape: var(--corner-shape-g2);
+    overflow: hidden;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: none;
+    transition:
+      background 200ms ease,
+      box-shadow 200ms ease,
+      color 180ms ease,
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .cat-card:hover {
-    box-shadow: 2px 2px 5px var(--neu-shadow-dark),
-                -2px -2px 5px var(--neu-shadow-light);
-    transform: translateY(-1px);
+    color: var(--text-heading);
+    background: color-mix(in srgb, var(--lg-pill-mid) 65%, transparent);
+  }
+  .cat-card:active {
+    transform: scale(0.985);
+  }
+
+  /* Active category — pure Apple Liquid Glass lens with natural specular rim, zero painted vertical bar */
+  .cat-card.active {
+    color: var(--text-heading);
+    font-weight: 700;
+    background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid) 58%, var(--lg-pill-bottom));
+    backdrop-filter: blur(12px) saturate(185%);
+    -webkit-backdrop-filter: blur(12px) saturate(185%);
+    box-shadow:
+      0 8px 20px -6px var(--lg-shadow),
+      0 1px 3px rgba(0, 0, 0, 0.05),
+      inset 0 1.5px 0.75px var(--lg-rim-top),
+      inset 0 -1px 1px var(--lg-rim-bottom),
+      inset 1px 0 1px var(--lg-rim-side);
+  }
+  .cat-card.active::before {
+    content: '';
+    position: absolute;
+    inset: 2px 10px auto 10px;
+    height: 36%;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, var(--lg-pill-glint), transparent);
+    pointer-events: none;
+    opacity: 0.72;
+  }
+  .cat-card.active:hover {
+    transform: none;
+  }
+
+  .cat-name {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .cat-badge {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 50%;
-    font-size: 0.625rem;
+    min-width: 1.55rem;
+    height: 1.35rem;
+    padding: 0 0.4rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    font-size: 0.68rem;
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
     color: var(--text-muted);
-    background: var(--neu-bg);
-    box-shadow: inset 1.5px 1.5px 3px var(--neu-shadow-dark-strong),
-                inset -1.5px -1.5px 3px var(--neu-shadow-light-strong);
+    background: color-mix(in srgb, var(--neu-bg) 80%, transparent);
+    box-shadow:
+      inset 1.5px 1.5px 3px var(--neu-shadow-dark-strong),
+      inset -1.5px -1.5px 3px var(--neu-shadow-light-strong);
     flex-shrink: 0;
-    transition: background 200ms ease, box-shadow 200ms ease, color 200ms ease, transform 200ms ease;
+    transition: background 200ms ease, color 200ms ease, box-shadow 200ms ease;
   }
-
   .cat-card:hover .cat-badge {
-    background: linear-gradient(145deg, var(--neu-gradient-light), var(--neu-gradient-dark));
-    box-shadow: 2px 2px 4px var(--neu-shadow-dark),
-                -2px -2px 4px var(--neu-shadow-light);
-    color: var(--text-heading);
-    transform: scale(1.1);
-  }
-
-  /* Active/pressed — pure inset, no gradient */
-  .cat-card.active {
-    background: var(--neu-bg);
-    box-shadow: inset 3px 3px 6px var(--neu-shadow-dark-strong),
-                inset -3px -3px 6px var(--neu-shadow-light-strong);
-  }
-  .cat-card.active:hover {
-    transform: none;
+    color: var(--text-primary);
   }
   .cat-card.active .cat-badge {
-    box-shadow: inset 1.5px 1.5px 3px var(--neu-shadow-dark-strong),
-                inset -1.5px -1.5px 3px var(--neu-shadow-light-strong);
-    color: var(--text-heading);
+    color: var(--scroll-accent);
+    background: color-mix(in srgb, var(--scroll-accent) 12%, var(--neu-bg));
+    box-shadow: inset 0 1px 0 var(--lg-rim-top);
   }
 </style>

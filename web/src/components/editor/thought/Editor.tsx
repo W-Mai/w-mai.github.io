@@ -28,12 +28,12 @@ interface ThoughtEditorProps {
 
 const MOOD_OPTIONS = ['🎉', '🤔', '✨', '😤', '🐛', '💡', '🔥', '😂', '🥲', '👀'];
 
-/** Inset input style — sunken into the raised card */
+/** Inset input style — sunken into the raised G2 card with concentric curvature */
 const insetInput: React.CSSProperties = {
   width: '100%',
-  padding: `${T.spacingMd} ${T.spacingLg}`,
+  padding: `${T.spacingLg} ${T.spacingXl}`,
   border: 'none',
-  borderRadius: T.radiusMd,
+  borderRadius: '1.35rem',
   fontSize: T.fontSizeSm,
   background: T.colorBg,
   color: T.colorText,
@@ -115,7 +115,7 @@ const ThoughtEditor: FC<ThoughtEditorProps> = ({ onSaved, allTags = [] }) => {
   const hasContent = !!draft.content.trim();
 
   return (
-    <div style={{
+    <div className="neu-card" style={{
       boxShadow: T.shadowRaised,
       borderRadius: T.radiusXl,
       padding: T.spacing3xl,

@@ -30,15 +30,17 @@ const lightboxImages = images.map((img) => ({
   <h1 class="page-title anim-fade" style="--delay:0">📷 怼点照片</h1>
   <p class="page-subtitle anim-fade" style="--delay:1">随手拍的，看看就中</p>
 
-  <!-- Filter bar -->
-  <div class="flex flex-wrap gap-2 mb-6 anim-fade" style="--delay:2">
-    <button class="neu-btn neu-filter-btn" data-filter="all">全部</button>
-    {albums.map((album) => (
-      <button class="neu-btn neu-filter-btn" data-album={album}>{album}</button>
-    ))}
-    {tags.map((tag) => (
-      <button class="neu-btn neu-filter-btn" data-tag={tag}>{tag}</button>
-    ))}
+  <!-- Filter bar in sculpted G2 Liquid Glass capsule -->
+  <div class="mb-6 anim-fade" style="--delay:2">
+    <div class="neu-tag-filter-capsule" role="group" aria-label="按相册与标签筛选照片">
+      <button type="button" class="neu-tag-filter-item neu-filter-active" data-filter="all">全部</button>
+      {albums.map((album) => (
+        <button type="button" class="neu-tag-filter-item" data-album={album}>{album}</button>
+      ))}
+      {tags.map((tag) => (
+        <button type="button" class="neu-tag-filter-item" data-tag={tag}>{tag}</button>
+      ))}
+    </div>
   </div>
 
   {images.length > 0 ? (
@@ -46,7 +48,7 @@ const lightboxImages = images.map((img) => ({
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {images.map((img, i) => (
           <div
-            class="gallery-card neu-card rounded-2xl overflow-hidden cursor-pointer
+            class="gallery-card neu-card rounded-[2rem] overflow-hidden cursor-pointer
                    transition-all duration-200 ease-out"
             data-album={img.album ?? ''}
             data-tags={img.tags?.join(',') ?? ''}
@@ -59,19 +61,16 @@ const lightboxImages = images.map((img) => ({
                 width={img.variants.find((v) => v.name === 'thumb')?.width ?? img.width}
                 height={img.variants.find((v) => v.name === 'thumb')?.height ?? img.height}
                 loading="lazy"
-                class="w-full h-full object-cover transition-transform duration-300 ease-out hover:scale-105"
+                class="w-full h-full object-cover rounded-none transition-transform duration-500 ease-out hover:scale-105"
               />
               {img.title && (
-                <div class="absolute inset-x-0 bottom-0 p-3
-                            bg-gradient-to-t from-black/50 to-transparent">
-                  <span class="text-sm font-semibold text-white">{img.title}</span>
-                </div>
+                <span class="gallery-title-pill">{img.title}</span>
               )}
             </div>
             {img.tags && img.tags.length > 0 && (
-              <div class="flex flex-wrap gap-1.5 p-3">
+              <div class="flex flex-wrap gap-1.5 p-3.5">
                 {img.tags.map((tag) => (
-                  <span class="neu-tags-capsule px-2 py-0.5 text-xs text-[var(--text-muted)]">
+                  <span class="neu-tags-capsule px-2.5 py-0.5 text-xs text-[var(--text-muted)]">
                     {tag}
                   </span>
                 ))}
@@ -102,15 +101,41 @@ const lightboxImages = images.map((img) => ({
   }
   .gallery-card:hover {
     box-shadow:
-      2px 2px 5px var(--neu-shadow-dark),
-      -2px -2px 5px var(--neu-shadow-light);
-    transform: translateY(-4px);
+      6px 6px 12px var(--neu-shadow-dark),
+      -6px -6px 12px var(--neu-shadow-light),
+      inset 1px 1px 0 var(--neu-rim-top),
+      inset -1px -1px 0 var(--neu-rim-bottom);
+    transform: translateY(-3px);
   }
   .gallery-card:active {
     box-shadow:
       inset 2px 2px 5px var(--neu-shadow-dark-strong),
       inset -2px -2px 5px var(--neu-shadow-light-strong);
     transform: translateY(0);
+  }
+  .gallery-title-pill {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    max-width: calc(100% - 1.5rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0.28rem 0.78rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.46), rgba(15, 23, 42, 0.64));
+    backdrop-filter: blur(14px) saturate(190%);
+    -webkit-backdrop-filter: blur(14px) saturate(190%);
+    box-shadow:
+      0 8px 18px -6px rgba(0, 0, 0, 0.44),
+      inset 0 1.2px 0.5px rgba(255, 255, 255, 0.58),
+      inset 0 -1px 0.5px rgba(255, 255, 255, 0.14);
+    pointer-events: none;
   }
 </style>
 

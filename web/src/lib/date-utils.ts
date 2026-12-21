@@ -38,6 +38,11 @@ export function siteDay(date: Date): number {
   return shifted(date).getUTCDate();
 }
 
+/** Hour (0-23) in site timezone */
+export function siteHour(date: Date): number {
+  return shifted(date).getUTCHours();
+}
+
 /** Day of week (0=Sun, 6=Sat) in site timezone */
 export function siteDayOfWeek(date: Date): number {
   return shifted(date).getUTCDay();

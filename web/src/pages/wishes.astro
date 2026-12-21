@@ -18,15 +18,17 @@ const categories = [...new Set(wishes.map((w) => w.category))]
   <h1 class="page-title anim-fade" style="--delay:0">✅ 怼点想怼嘞</h1>
   <p class="page-subtitle anim-fade" style="--delay:1">想做的、在搞的、搞定了的，都搁这儿</p>
 
-  <!-- Status filter -->
-  <div class="flex flex-wrap gap-2 mb-6 anim-fade" style="--delay:2">
-    <button class="neu-btn neu-filter-btn" data-filter="all">全部</button>
-    <button class="neu-btn neu-filter-btn" data-filter="doing">🔨 在搞</button>
-    <button class="neu-btn neu-filter-btn" data-filter="wish">✨ 想做</button>
-    <button class="neu-btn neu-filter-btn" data-filter="done">✅ 搞定了</button>
-    {categories.map((cat) => (
-      <button class="neu-btn neu-filter-btn" data-cat={cat}>{cat}</button>
-    ))}
+  <!-- Status & category filter in sculpted G2 Liquid Glass capsule -->
+  <div class="mb-6 anim-fade" style="--delay:2">
+    <div class="neu-tag-filter-capsule" role="group" aria-label="按状态和分类筛选">
+      <button type="button" class="neu-tag-filter-item neu-filter-active" data-filter="all">全部</button>
+      <button type="button" class="neu-tag-filter-item" data-filter="doing">🔨 在搞</button>
+      <button type="button" class="neu-tag-filter-item" data-filter="wish">✨ 想做</button>
+      <button type="button" class="neu-tag-filter-item" data-filter="done">✅ 搞定了</button>
+      {categories.map((cat) => (
+        <button type="button" class="neu-tag-filter-item" data-cat={cat}>{cat}</button>
+      ))}
+    </div>
   </div>
 
   {wishes.length > 0 ? (
@@ -43,14 +45,14 @@ const categories = [...new Set(wishes.map((w) => w.category))]
     const filterBtns = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
     const catBtns = document.querySelectorAll<HTMLButtonElement>('[data-cat]');
     const items = document.querySelectorAll<HTMLElement>('.wish-item');
-    let activeFilter: string | null = null;
+    let activeFilter: string = 'all';
     let activeCat: string | null = null;
 
     function applyFilters() {
       items.forEach((item) => {
         const status = item.dataset.status;
         const cat = item.dataset.category;
-        const matchStatus = !activeFilter || activeFilter === 'all' || status === activeFilter;
+        const matchStatus = activeFilter === 'all' || status === activeFilter;
         const matchCat = !activeCat || cat === activeCat;
         item.style.display = matchStatus && matchCat ? '' : 'none';
       });
@@ -59,7 +61,7 @@ const categories = [...new Set(wishes.map((w) => w.category))]
     filterBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const f = btn.dataset.filter!;
-        activeFilter = activeFilter === f ? null : f;
+        activeFilter = activeFilter === f ? 'all' : f;
         filterBtns.forEach((b) => b.classList.toggle('neu-filter-active', b.dataset.filter === activeFilter));
         applyFilters();
       });

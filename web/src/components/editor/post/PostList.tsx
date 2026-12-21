@@ -74,7 +74,7 @@ const PostList: FC<PostListProps> = ({ posts, selectedSlug, onSelect, onDelete }
               onClick={cycleSortField}
               title={`Sort by ${filter.sortField}`}
               style={{
-                background: T.colorBg, border: 'none', borderRadius: T.radiusSm,
+                background: T.colorBg, border: 'none', borderRadius: T.radiusPill,
                 width: '2rem', height: '2rem',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 cursor: 'pointer', color: T.colorTextSecondary,
@@ -89,7 +89,7 @@ const PostList: FC<PostListProps> = ({ posts, selectedSlug, onSelect, onDelete }
               onClick={toggleSortDir}
               title={filter.sortDirection === 'asc' ? 'Ascending' : 'Descending'}
               style={{
-                background: T.colorBg, border: 'none', borderRadius: T.radiusSm,
+                background: T.colorBg, border: 'none', borderRadius: T.radiusPill,
                 width: '2rem', height: '2rem',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 cursor: 'pointer', color: T.colorTextSecondary,
@@ -114,11 +114,11 @@ const PostList: FC<PostListProps> = ({ posts, selectedSlug, onSelect, onDelete }
                       className={!active ? 'editor-btn' : ''}
                       onClick={() => toggleTag(tag)}
                       style={{
-                        background: T.colorBg, border: 'none', borderRadius: T.radiusSm,
+                        background: active ? T.lgPillBg : T.colorBg, border: 'none', borderRadius: T.radiusPill,
                         padding: '4px 12px', fontSize: T.fontSizeXs, cursor: 'pointer',
-                        color: active ? T.colorText : T.colorTextMuted,
-                        fontWeight: active ? 600 : 400,
-                        boxShadow: active ? T.shadowInset : T.shadowBtn,
+                        color: active ? T.colorAccent : T.colorTextMuted,
+                        fontWeight: active ? 700 : 400,
+                        boxShadow: active ? T.lgPillShadow : T.shadowBtn,
                         transition: 'all 0.2s ease',
                       }}
                     >
@@ -143,11 +143,11 @@ const PostList: FC<PostListProps> = ({ posts, selectedSlug, onSelect, onDelete }
                       className={!active ? 'editor-btn' : ''}
                       onClick={() => setCategory(cat)}
                       style={{
-                        background: T.colorBg, border: 'none', borderRadius: T.radiusSm,
+                        background: active ? T.lgPillBg : T.colorBg, border: 'none', borderRadius: T.radiusPill,
                         padding: '4px 12px', fontSize: T.fontSizeXs, cursor: 'pointer',
-                        color: active ? T.colorText : T.colorTextMuted,
-                        fontWeight: active ? 600 : 400,
-                        boxShadow: active ? T.shadowInset : T.shadowBtn,
+                        color: active ? T.colorAccent : T.colorTextMuted,
+                        fontWeight: active ? 700 : 400,
+                        boxShadow: active ? T.lgPillShadow : T.shadowBtn,
                         transition: 'all 0.2s ease',
                       }}
                     >

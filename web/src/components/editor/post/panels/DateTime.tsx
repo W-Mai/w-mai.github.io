@@ -118,10 +118,10 @@ const DateTimePicker: FC<DateTimePickerProps> = ({ value, onChange, placeholder 
     background: 'none',
     border: 'none',
     cursor: 'pointer',
-    padding: '2px 6px',
+    padding: '2px 8px',
     fontSize: T.fontSizeSm,
     color: T.colorTextSecondary,
-    borderRadius: T.radiusSm,
+    borderRadius: T.radiusPill,
     transition: `background ${T.transitionFast}`,
   };
 
@@ -148,10 +148,10 @@ const DateTimePicker: FC<DateTimePickerProps> = ({ value, onChange, placeholder 
         style={{
           width: '100%',
           boxSizing: 'border-box',
-          padding: `${T.spacingXs} ${T.spacingSm}`,
-          background: T.colorBg,
-          border: `1px solid ${T.colorBorderLight}`,
-          borderRadius: T.radiusSm,
+          padding: `${T.spacingMd} ${T.spacingLg}`,
+          background: 'color-mix(in srgb, var(--neu-bg) 78%, transparent)',
+          border: 'none',
+          borderRadius: '1rem',
           fontSize: T.fontSizeSm,
           fontFamily: T.fontSans,
           color: value ? T.colorText : T.colorTextMuted,
@@ -159,7 +159,7 @@ const DateTimePicker: FC<DateTimePickerProps> = ({ value, onChange, placeholder 
           outline: 'none',
           cursor: 'pointer',
           textAlign: 'left',
-          transition: `border-color ${T.transitionFast}`,
+          transition: `box-shadow ${T.transitionFast}`,
           display: 'flex',
           alignItems: 'center',
           gap: '6px',
@@ -169,20 +169,22 @@ const DateTimePicker: FC<DateTimePickerProps> = ({ value, onChange, placeholder 
         <span>{value ? displayDate(value) : placeholder}</span>
       </button>
 
-      {/* Dropdown calendar */}
+      {/* Dropdown calendar — Apple Liquid Glass G2 */}
       {open && (
-        <div style={{
+        <div className="rounded-[1.75rem]" style={{
           position: 'absolute',
           top: '100%',
           left: 0,
           zIndex: 200,
-          marginTop: '4px',
-          background: T.colorBg,
-          border: `1px solid ${T.colorBorder}`,
-          borderRadius: T.radiusMd,
-          boxShadow: T.shadowRaised,
-          padding: '10px',
-          width: '240px',
+          marginTop: '6px',
+          background: T.lgSurfaceStrong,
+          backdropFilter: 'blur(22px) saturate(190%)',
+          WebkitBackdropFilter: 'blur(22px) saturate(190%)',
+          border: 'none',
+          borderRadius: T.radiusLg,
+          boxShadow: T.lgModalShadow,
+          padding: '12px',
+          width: '248px',
           fontFamily: T.fontSans,
         }}>
           {/* Month/Year nav */}
@@ -251,11 +253,11 @@ const DateTimePicker: FC<DateTimePickerProps> = ({ value, onChange, placeholder 
               value={hour}
               onChange={(e) => changeTime(Math.max(0, Math.min(23, parseInt(e.target.value) || 0)), minute)}
               style={{
-                width: '40px',
-                padding: '2px 4px',
-                background: T.colorBg,
-                border: `1px solid ${T.colorBorderLight}`,
-                borderRadius: T.radiusSm,
+                width: '42px',
+                padding: '3px 6px',
+                background: 'color-mix(in srgb, var(--neu-bg) 78%, transparent)',
+                border: 'none',
+                borderRadius: '0.75rem',
                 fontSize: T.fontSizeSm,
                 fontFamily: T.fontMono,
                 color: T.colorText,
@@ -272,11 +274,11 @@ const DateTimePicker: FC<DateTimePickerProps> = ({ value, onChange, placeholder 
               value={minute}
               onChange={(e) => changeTime(hour, Math.max(0, Math.min(59, parseInt(e.target.value) || 0)))}
               style={{
-                width: '40px',
-                padding: '2px 4px',
-                background: T.colorBg,
-                border: `1px solid ${T.colorBorderLight}`,
-                borderRadius: T.radiusSm,
+                width: '42px',
+                padding: '3px 6px',
+                background: 'color-mix(in srgb, var(--neu-bg) 78%, transparent)',
+                border: 'none',
+                borderRadius: '0.75rem',
                 fontSize: T.fontSizeSm,
                 fontFamily: T.fontMono,
                 color: T.colorText,
@@ -298,10 +300,10 @@ const DateTimePicker: FC<DateTimePickerProps> = ({ value, onChange, placeholder 
               }}
               style={{
                 marginLeft: 'auto',
-                padding: '2px 8px',
+                padding: '3px 10px',
                 background: T.colorBg,
-                border: `1px solid ${T.colorBorderLight}`,
-                borderRadius: T.radiusSm,
+                border: 'none',
+                borderRadius: T.radiusPill,
                 fontSize: T.fontSizeXs,
                 color: T.colorTextSecondary,
                 cursor: 'pointer',

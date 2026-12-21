@@ -1,6 +1,7 @@
 ---
 import { AVATAR_URL, HOME_CONFIG, SITE_TITLE, SOCIALS } from '~/consts';
 import HeaderLink from './HeaderLink.astro';
+import LiquidGlassRig from './LiquidGlassRig.astro';
 import SearchTrigger from '~/components/search/SearchTrigger';
 import ThemeToggle from './ThemeToggle.astro';
 
@@ -52,6 +53,7 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 	data-site-header
 	class:list={[{ 'has-scroll-chrome': showScrollChrome }]}
 >
+	<LiquidGlassRig />
 	<nav>
 		<h2>
 			<a href="/" class="brand-link" data-astro-prefetch="hover">
@@ -190,6 +192,16 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 			return this.rafId !== null;
 		}
 
+		get currentBounds(): RectMetrics {
+			return { x: this.x, y: this.y, w: this.w, h: this.h };
+		}
+
+		setScaleBoost(scale: number) {
+			this.scaleBoost = scale;
+		}
+
+		private scaleBoost = 1;
+
 		attach(el: HTMLElement) {
 			this.el = el;
 		}
@@ -305,12 +317,12 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 				}
 
 				// Ultra-subtle velocity-coupled cushion stretch (organic without wobbling)
-				let sx = 1;
-				let sy = 1;
+				let sx = this.scaleBoost;
+				let sy = this.scaleBoost;
 				if (this.enableStretch) {
 					const speed = Math.abs(this.vx);
-					sx = 1 + Math.min(speed / 28000, 0.022);
-					sy = 1 - Math.min(speed / 42000, 0.015);
+					sx = (1 + Math.min(speed / 28000, 0.024)) * this.scaleBoost;
+					sy = (1 - Math.min(speed / 42000, 0.016)) * this.scaleBoost;
 				}
 
 				this.applyDom(sx, sy);
@@ -500,8 +512,107 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 			dropdown.classList.toggle('show', !expanded);
 		});
 
+		// iOS 26 style direct droplet drag across tab-bar: grab active lens & slide across tabs!
+		let dragState: {
+			pointerId: number;
+			startX: number;
+			offsetX: number;
+			moved: boolean;
+			previewLink: HTMLAnchorElement | null;
+		} | null = null;
+		let suppressNextClick = false;
+
+		tabBar.addEventListener('pointerdown', (e) => {
+			if (e.button !== 0 || e.pointerType === 'touch') return;
+			if (!currentActiveTarget || !indicator.classList.contains('is-visible')) return;
+			const barRect = tabBar.getBoundingClientRect();
+			const px = e.clientX - barRect.left;
+			const bounds = activeSpring.currentBounds;
+			if (px < bounds.x - 4 || px > bounds.x + bounds.w + 4) return;
+
+			dragState = {
+				pointerId: e.pointerId,
+				startX: e.clientX,
+				offsetX: px - bounds.x,
+				moved: false,
+				previewLink: null,
+			};
+		});
+
+		tabBar.addEventListener('pointermove', (e) => {
+			if (!dragState || e.pointerId !== dragState.pointerId) return;
+			if (!dragState.moved) {
+				if (Math.abs(e.clientX - dragState.startX) < 6) return;
+				dragState.moved = true;
+				try { tabBar.setPointerCapture(e.pointerId); } catch {}
+				hoverVisible = false;
+				hoverSpring.hide();
+				indicator.classList.add('is-dragging');
+				activeSpring.setScaleBoost(1.045);
+			}
+
+			const barRect = tabBar.getBoundingClientRect();
+			const cur = activeSpring.currentBounds;
+			const rawX = e.clientX - barRect.left - dragState.offsetX;
+			const clampedX = Math.max(4, Math.min(barRect.width - cur.w - 4, rawX));
+			const center = clampedX + cur.w * 0.5;
+
+			const visibleLinks = Array.from(tabBar.querySelectorAll<HTMLAnchorElement>('a[data-nav-tab]')).filter(
+				(a) => a.getBoundingClientRect().width > 0,
+			);
+			let nearest: HTMLAnchorElement | null = null;
+			let bestDist = Infinity;
+			for (const a of visibleLinks) {
+				const r = measureInBar(tabBar, a);
+				if (!r) continue;
+				const dist = Math.abs(r.x + r.w * 0.5 - center);
+				if (dist < bestDist) {
+					bestDist = dist;
+					nearest = a;
+				}
+			}
+
+			dragState.previewLink = nearest;
+			const targetRect = nearest ? measureInBar(tabBar, nearest) : null;
+			activeSpring.animateTo({
+				x: clampedX,
+				y: targetRect?.y ?? cur.y,
+				w: targetRect?.w ?? cur.w,
+				h: targetRect?.h ?? cur.h,
+			});
+		});
+
+		const finishDropletDrag = (e: PointerEvent) => {
+			if (!dragState || e.pointerId !== dragState.pointerId) return;
+			const { moved, previewLink } = dragState;
+			dragState = null;
+			indicator.classList.remove('is-dragging');
+			activeSpring.setScaleBoost(1);
+			if (!moved) return;
+
+			try { tabBar.releasePointerCapture(e.pointerId); } catch {}
+			suppressNextClick = true;
+			setTimeout(() => { suppressNextClick = false; }, 120);
+
+			const nextHref = previewLink?.dataset.navHref;
+			if (previewLink && nextHref && normalizePathname(nextHref) !== activePathname) {
+				syncActiveNav(nextHref, 'animate');
+				previewLink.click();
+			} else {
+				syncActiveNav(activePathname, 'animate');
+			}
+		};
+
+		tabBar.addEventListener('pointerup', finishDropletDrag);
+		tabBar.addEventListener('pointercancel', finishDropletDrag);
+
 		// Launch spring on the exact frame a nav link is clicked (zero latency)
 		tabBar.addEventListener('click', (e) => {
+			if (suppressNextClick && e.isTrusted) {
+				e.preventDefault();
+				e.stopPropagation();
+				return;
+			}
 			if ((e as MouseEvent).metaKey || (e as MouseEvent).ctrlKey || (e as MouseEvent).shiftKey || (e as MouseEvent).altKey) {
 				return;
 			}
@@ -643,9 +754,11 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 	header {
 		margin: 0;
 		padding: 1em 2em;
-		background: var(--bg-surface-glass);
-		backdrop-filter: blur(12px);
-		-webkit-backdrop-filter: blur(12px);
+		background: var(--lg-surface);
+		backdrop-filter: blur(20px) saturate(185%);
+		-webkit-backdrop-filter: blur(20px) saturate(185%);
+		border-bottom: 1px solid var(--lg-rim-bottom);
+		box-shadow: inset 0 -1px 0 var(--lg-rim-bottom);
 		position: sticky;
 		top: 0;
 		z-index: 100;
@@ -657,7 +770,7 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 		left: 5%;
 		right: 5%;
 		height: 12px;
-		background: radial-gradient(ellipse at top center, rgba(163, 177, 198, 0.3) 0%, transparent 70%);
+		background: radial-gradient(ellipse at top center, rgba(163, 177, 198, 0.28) 0%, transparent 70%);
 		z-index: -1;
 		pointer-events: none;
 	}
@@ -682,6 +795,7 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 		width: 0;
 		height: 26px;
 		border-radius: 9999px;
+		corner-shape: round;
 		object-fit: cover;
 		opacity: 0;
 		transform: scale(0.45) translateX(-8px);
@@ -709,7 +823,7 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 		gap: 1em;
 	}
 
-	/* Tab bar — inset capsule container */
+	/* Tab bar — inset sculpted groove with glass top lip */
 	.tab-bar {
 		position: relative;
 		display: inline-flex;
@@ -717,10 +831,14 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 		gap: 0.25em;
 		padding: 0.4em;
 		border-radius: 9999px;
+		corner-shape: round;
+		background: color-mix(in srgb, var(--neu-bg) 52%, transparent);
 		box-shadow:
 			inset 2px 2px 5px var(--neu-shadow-dark-strong),
-			inset -2px -2px 5px var(--neu-shadow-light-strong);
+			inset -2px -2px 5px var(--neu-shadow-light-strong),
+			0 1px 0 var(--lg-rim-top);
 		flex-wrap: nowrap;
+		user-select: none;
 	}
 
 	/* Liquid hover pill (rAF spring-driven, layout-contained) */
@@ -731,23 +849,24 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 		width: 0;
 		height: 0;
 		border-radius: 9999px;
+		corner-shape: round;
 		pointer-events: none;
 		z-index: 0;
 		opacity: 0;
 		contain: layout style;
 		transform-origin: center center;
-		background: linear-gradient(145deg, var(--neu-gradient-light), var(--neu-gradient-dark));
+		background: linear-gradient(180deg, var(--lg-pill-mid), transparent);
 		box-shadow:
-			2px 2px 5px var(--neu-shadow-dark),
-			-2px -2px 5px var(--neu-shadow-light);
+			inset 0 1px 0 var(--lg-rim-side),
+			0 2px 8px -2px var(--lg-shadow);
 		transition: opacity 150ms ease;
 		will-change: transform, width, opacity;
 	}
 	.tab-hover-pill.is-visible {
-		opacity: 0.92;
+		opacity: 0.9;
 	}
 
-	/* Sliding active neumorphic capsule indicator (rAF spring-driven, layout-contained) */
+	/* Apple Liquid Glass active water-drop lens (rAF spring-driven + Snell refraction on Chromium) */
 	.tab-indicator {
 		position: absolute;
 		top: 0;
@@ -755,17 +874,50 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 		width: 0;
 		height: 0;
 		border-radius: 9999px;
+		corner-shape: round;
 		pointer-events: none;
 		z-index: 1;
 		opacity: 0;
 		contain: layout style;
 		transform-origin: center center;
-		background: linear-gradient(145deg, var(--neu-gradient-dark), var(--neu-gradient-light));
+		background: linear-gradient(
+			180deg,
+			var(--lg-pill-top) 0%,
+			var(--lg-pill-mid) 56%,
+			var(--lg-pill-bottom) 100%
+		);
+		backdrop-filter: blur(10px) saturate(185%) brightness(1.04);
+		-webkit-backdrop-filter: blur(10px) saturate(185%) brightness(1.04);
 		box-shadow:
-			inset 2px 2px 4px var(--neu-shadow-dark-strong),
-			inset -2px -2px 4px var(--neu-shadow-light-strong);
-		transition: opacity 200ms ease;
+			0 8px 20px -6px var(--lg-shadow),
+			0 1px 3px rgba(0, 0, 0, 0.06),
+			inset 0 1.5px 1px var(--lg-rim-top),
+			inset 0 -1.5px 2px var(--lg-rim-bottom),
+			inset 1.5px 0 1.5px var(--lg-rim-side);
+		transition: opacity 200ms ease, background 220ms ease, box-shadow 220ms ease;
 		will-change: transform, width, opacity;
+	}
+	.tab-indicator::before {
+		content: '';
+		position: absolute;
+		inset: 2px 10px auto 10px;
+		height: 36%;
+		border-radius: 9999px;
+		background: linear-gradient(180deg, var(--lg-pill-glint), transparent);
+		pointer-events: none;
+		opacity: 0.78;
+	}
+	:global(html.has-lg-refraction) .tab-indicator {
+		backdrop-filter: url(#lg-pill-filter) blur(0.8px) saturate(180%) brightness(1.05);
+	}
+	.tab-indicator.is-dragging {
+		z-index: 5;
+		background: linear-gradient(
+			180deg,
+			color-mix(in srgb, var(--lg-pill-top) 45%, transparent) 0%,
+			color-mix(in srgb, var(--lg-pill-mid) 22%, transparent) 55%,
+			color-mix(in srgb, var(--lg-pill-bottom) 35%, transparent) 100%
+		);
 	}
 	.tab-indicator.is-visible {
 		opacity: 1;
@@ -825,6 +977,7 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 		gap: 0.1em;
 		padding: 0.2em 0.35em;
 		border-radius: 9999px;
+		corner-shape: round;
 	}
 	.social-capsule .social-icon {
 		display: flex;
@@ -833,6 +986,7 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 		width: 1.4em;
 		height: 1.4em;
 		border-radius: 50%;
+		corner-shape: round;
 		transition: background 0.2s ease;
 	}
 	.social-capsule .social-icon:hover {
@@ -904,13 +1058,20 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 	}
 	.more-dropdown {
 		position: absolute;
-		top: calc(100% + 0.5em);
+		top: calc(100% + 0.55em);
 		right: 0;
-		background: var(--neu-bg);
-		border-radius: 1.25rem;
-		box-shadow: 6px 6px 12px var(--neu-shadow-dark), -6px -6px 12px var(--neu-shadow-light);
-		min-width: 11rem;
-		padding: 0.4rem;
+		background: var(--lg-surface-strong);
+		backdrop-filter: blur(22px) saturate(190%);
+		-webkit-backdrop-filter: blur(22px) saturate(190%);
+		border-radius: 1.75rem;
+		corner-shape: var(--corner-shape-g2);
+		box-shadow:
+			0 18px 40px -12px var(--lg-shadow),
+			inset 0 1.5px 0 var(--lg-rim-top),
+			inset 0 -1px 0 var(--lg-rim-bottom),
+			inset 1px 0 0 var(--lg-rim-side);
+		min-width: 11.25rem;
+		padding: 0.5rem;
 		gap: 0.2rem;
 		z-index: 50;
 		display: flex;
@@ -919,6 +1080,9 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 		transform: translateY(-8px) scale(0.96);
 		pointer-events: none;
 		transition: opacity 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	:global(html.has-lg-refraction) .more-dropdown {
+		backdrop-filter: url(#lg-panel-filter) blur(6px) saturate(190%);
 	}
 	.more-dropdown.show {
 		opacity: 1;
@@ -929,6 +1093,7 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 		padding: 0.6em 1em;
 		border-bottom: none;
 		border-radius: 9999px;
+		corner-shape: round;
 		font-size: 0.85em;
 		white-space: nowrap;
 		color: rgb(var(--gray));

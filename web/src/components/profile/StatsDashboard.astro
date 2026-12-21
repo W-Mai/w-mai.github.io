@@ -18,16 +18,16 @@ const { totalPosts, totalWords, averageWords, earliestDate, latestDate } = Astro
     <span class="neu-section-divider"></span>
   </h2>
 
-  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
+  <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
     <!-- Total posts -->
     <div class="neu-stat-cell">
-      <span class="stat-value">{totalPosts}</span>
+      <span class="stat-value tabular-nums">{totalPosts}</span>
       <span class="stat-label mt-1 block">怼了 {totalPosts} 篇文章</span>
     </div>
 
     <!-- Total words -->
     <div class="neu-stat-cell">
-      <span class="stat-value">
+      <span class="stat-value tabular-nums">
         {totalWords >= 10000 ? `${(totalWords / 10000).toFixed(1)}万` : totalWords.toLocaleString()}
       </span>
       <span class="stat-label mt-1 block">共 {totalWords.toLocaleString()} 字</span>
@@ -35,29 +35,29 @@ const { totalPosts, totalWords, averageWords, earliestDate, latestDate } = Astro
 
     <!-- Average words -->
     <div class="neu-stat-cell">
-      <span class="stat-value">{averageWords.toLocaleString()}</span>
+      <span class="stat-value tabular-nums">{averageWords.toLocaleString()}</span>
       <span class="stat-label mt-1 block">平均每篇 {averageWords.toLocaleString()} 字</span>
     </div>
 
     <!-- Site PV (busuanzi) -->
     <div class="neu-stat-cell">
-      <span class="stat-value busuanzi-stats-value" id="stats_site_pv">-</span>
+      <span class="stat-value tabular-nums busuanzi-stats-value" id="stats_site_pv">-</span>
       <span class="stat-label mt-1 block">被怼了多少下儿</span>
     </div>
 
     <!-- Site UV (busuanzi) -->
     <div class="neu-stat-cell">
-      <span class="stat-value busuanzi-stats-value" id="stats_site_uv">-</span>
+      <span class="stat-value tabular-nums busuanzi-stats-value" id="stats_site_uv">-</span>
       <span class="stat-label mt-1 block">多少老铁来过</span>
     </div>
 
-    <!-- Date range (spans 2 cols on mobile) -->
-    <div class="neu-stat-cell col-span-2 sm:col-span-1 md:col-span-2">
-      <span class="block text-sm sm:text-base font-bold text-[var(--text-heading)]">
+    <!-- Date range (spans 2 cols on mobile, balanced 6th cell on sm+) -->
+    <div class="neu-stat-cell col-span-2 sm:col-span-1 flex flex-col justify-center">
+      <span class="block text-sm sm:text-base font-bold tabular-nums text-[var(--text-heading)]">
         <FormattedDate date={earliestDate} />
       </span>
       <span class="block text-[10px] sm:text-xs text-[var(--text-muted)]">~</span>
-      <span class="block text-sm sm:text-base font-bold text-[var(--text-heading)]">
+      <span class="block text-sm sm:text-base font-bold tabular-nums text-[var(--text-heading)]">
         <FormattedDate date={latestDate} />
       </span>
       <span class="stat-label mt-1 block">创作时间跨度</span>

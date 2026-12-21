@@ -561,7 +561,7 @@ const LiveEditor: FC = () => {
   return (
     <div style={{
       display: 'flex', height: '100%', width: '100%', minHeight: 0,
-      background: T.colorBg, color: T.colorText, fontFamily: T.fontSans,
+      background: 'transparent', color: T.colorText, fontFamily: T.fontSans,
     }}>
       {/* Editor animation keyframes */}
       <style>{`
@@ -592,7 +592,8 @@ const LiveEditor: FC = () => {
           animation: editorOverlayOut 0.2s ease both;
         }
         .editor-panel {
-          animation: editorPanelIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+          corner-shape: var(--corner-shape-g2);
+          animation: editorPanelIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .editor-panel.closing {
           animation: editorPanelOut 0.2s ease both;
@@ -657,11 +658,10 @@ const LiveEditor: FC = () => {
           transform: translateY(-1px);
         }
         .editor-tab.active {
-          color: var(--text-primary);
+          color: var(--text-heading);
           font-weight: 700;
-          background: linear-gradient(145deg, var(--neu-gradient-dark), var(--neu-gradient-light));
-          box-shadow: inset 2px 2px 4px var(--neu-shadow-dark-strong),
-                      inset -2px -2px 4px var(--neu-shadow-light-strong);
+          background: ${T.lgPillBg};
+          box-shadow: ${T.lgPillShadow};
         }
         /* Settings panel — collapsible inset container */
         .editor-settings-body {
@@ -698,10 +698,10 @@ const LiveEditor: FC = () => {
           transition: all ${T.transitionFast};
         }
         .editor-option-chip.active {
-          color: var(--text-primary);
-          font-weight: 600;
-          background: linear-gradient(145deg, var(--neu-gradient-dark), var(--neu-gradient-light));
-          box-shadow: ${T.shadowInset};
+          color: var(--text-heading);
+          font-weight: 700;
+          background: ${T.lgPillBg};
+          box-shadow: ${T.lgPillShadow};
         }
         .editor-option-chip:hover:not(.active) {
           box-shadow: ${T.shadowBtnHover};
@@ -756,12 +756,20 @@ const LiveEditor: FC = () => {
         }
         .editor-scrollbar-hide::-webkit-scrollbar { display: none; }
         .editor-scrollbar-hide { scrollbar-width: none; }
-        .cm-editor { position: relative; border-radius: ${T.radiusXl}; overflow: hidden; flex: 1; min-height: 0; }
+        .cm-editor {
+          position: relative;
+          border-radius: ${T.radiusXl};
+          corner-shape: var(--corner-shape-g2);
+          overflow: hidden;
+          flex: 1;
+          min-height: 0;
+        }
         .cm-editor::after {
           content: '';
           position: absolute;
           inset: 0;
           border-radius: ${T.radiusXl};
+          corner-shape: var(--corner-shape-g2);
           box-shadow: ${T.shadowInset};
           pointer-events: none;
           z-index: 10;
@@ -773,20 +781,24 @@ const LiveEditor: FC = () => {
 
       {/* Main area — full width */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-        {/* Top bar */}
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: T.spacingXl,
-          padding: `${T.spacingLg} 1.25rem`,
-          borderBottom: 'none',
-          background: T.colorBg, fontSize: T.fontSizeBase,
-          boxShadow: T.shadowRaised,
+        {/* Top Liquid Glass action bar — concentric padding around circular edge orbs */}
+        <div className="rounded-full" style={{
+          display: 'flex', alignItems: 'center', gap: T.spacingMd,
+          margin: '0.6rem 0.75rem 0',
+          padding: '0.42rem',
+          borderRadius: T.radiusPill,
+          background: T.lgSurface,
+          backdropFilter: 'blur(18px) saturate(185%)',
+          WebkitBackdropFilter: 'blur(18px) saturate(185%)',
+          fontSize: T.fontSizeBase,
+          boxShadow: T.lgPillShadow,
         }}>
           <button
             className="editor-btn"
             onClick={() => setShowFilePanel(true)}
             title="Open file panel"
             style={{
-              background: T.colorBg, border: 'none', borderRadius: T.radiusMd,
+              background: T.colorBg, border: 'none', borderRadius: T.radiusPill,
               cursor: 'pointer', fontSize: T.fontSizeLg, color: T.colorTextSecondary,
               width: '2.25rem', height: '2.25rem',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -797,7 +809,7 @@ const LiveEditor: FC = () => {
           >
             📝
           </button>
-          <span style={{ color: T.colorTextSecondary, fontSize: T.fontSizeMd }}>
+          <span style={{ color: T.colorTextSecondary, fontSize: T.fontSizeMd, fontWeight: 600 }}>
             {state.selectedSlug ? `${state.selectedSlug}.mdx` : 'Select a post to edit'}
           </span>
           {state.selectedSlug && (
@@ -825,12 +837,12 @@ const LiveEditor: FC = () => {
               onClick={handleSave}
               disabled={!state.isDirty || state.isLoading}
               style={{
-                padding: `${T.spacingMd} ${T.spacingXl}`,
+                padding: `${T.spacingSm} ${T.spacingXl}`,
                 minWidth: '5rem',
                 background: state.isDirty ? T.colorAccent : T.colorBg,
                 color: state.isDirty ? '#ffffff' : T.colorTextMuted,
-                border: 'none', borderRadius: T.radiusMd,
-                fontSize: T.fontSizeMd, fontWeight: 500,
+                border: 'none', borderRadius: T.radiusPill,
+                fontSize: T.fontSizeMd, fontWeight: 600,
                 cursor: state.isDirty ? 'pointer' : 'default',
                 transition: `all 0.2s ease`,
                 boxShadow: state.isDirty ? T.shadowBtn : 'none',
@@ -847,14 +859,14 @@ const LiveEditor: FC = () => {
               ? `Commit ${gitPending.length} post(s): ${gitPending.map((p) => p.title).join(', ')}`
               : 'No pending posts to commit'}
             style={{
-              padding: `${T.spacingMd} ${T.spacingXl}`,
+              padding: `${T.spacingSm} ${T.spacingXl}`,
               minWidth: '7rem',
               background: gitPending.length === 0 ? T.colorBg
                 : gitCommitting ? T.colorBg : '#059669',
               color: gitPending.length === 0 ? T.colorTextMuted
                 : gitCommitting ? T.colorTextMuted : '#fff',
-              border: 'none', borderRadius: T.radiusMd,
-              fontSize: T.fontSizeMd, fontWeight: 500,
+              border: 'none', borderRadius: T.radiusPill,
+              fontSize: T.fontSizeMd, fontWeight: 600,
               cursor: gitPending.length === 0 || gitCommitting ? 'default' : 'pointer',
               transition: `all 0.2s ease`,
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: T.spacingSm,
@@ -878,7 +890,7 @@ const LiveEditor: FC = () => {
             }}
             title="Toggle dark mode"
             style={{
-              background: T.colorBg, border: 'none', borderRadius: T.radiusMd,
+              background: T.colorBg, border: 'none', borderRadius: T.radiusPill,
               cursor: 'pointer', fontSize: T.fontSizeLg, color: T.colorTextSecondary,
               width: '2.25rem', height: '2.25rem',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -894,7 +906,7 @@ const LiveEditor: FC = () => {
             onClick={() => setShowEnvConfig(true)}
             title="Environment variables"
             style={{
-              background: T.colorBg, border: 'none', borderRadius: T.radiusMd,
+              background: T.colorBg, border: 'none', borderRadius: T.radiusPill,
               cursor: 'pointer', fontSize: T.fontSizeLg, color: T.colorTextSecondary,
               width: '2.25rem', height: '2.25rem',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -1104,21 +1116,27 @@ const LiveEditor: FC = () => {
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}
         >
-          {/* Neumorphism overlay backdrop — theme-aware semi-transparent */}
+          {/* Liquid Glass overlay backdrop */}
           <div
             onClick={() => closeFilePanel()}
             style={{
               position: 'absolute', inset: 0,
-              background: 'var(--editor-overlay-bg)',
+              background: 'var(--overlay-bg)',
+              backdropFilter: 'blur(10px)',
+              WebkitBackdropFilter: 'blur(10px)',
             }}
           />
           <div
             className={`editor-panel${filePanelClosing ? ' closing' : ''}`}
             onClick={(e) => e.stopPropagation()}
             style={{
+              position: 'relative', zIndex: 1,
               width: '840px', maxWidth: '92vw', height: sidebarTab === 'attachments' ? '82dvh' : '70vh', maxHeight: '90dvh',
-              background: T.colorBg, borderRadius: '3rem',
-              boxShadow: '16px 16px 32px var(--neu-shadow-dark), -16px -16px 32px var(--neu-shadow-light), 32px 32px 64px var(--neu-shadow-dark), -32px -32px 64px var(--neu-shadow-light)',
+              background: T.lgSurfaceStrong,
+              backdropFilter: 'blur(24px) saturate(195%)',
+              WebkitBackdropFilter: 'blur(24px) saturate(195%)',
+              borderRadius: '2.75rem',
+              boxShadow: T.lgModalShadow,
               display: 'flex', flexDirection: 'column',
               overflow: 'hidden',
             }}
@@ -1126,13 +1144,13 @@ const LiveEditor: FC = () => {
             {/* Panel header */}
             <div style={{
               display: 'flex', alignItems: 'center', gap: T.spacingLg, flexWrap: 'wrap',
-              padding: 'clamp(1rem, 4vw, 2rem)',
+              padding: 'clamp(1rem, 3.5vw, 1.75rem)',
             }}>
-              {/* Neumorphism tab switcher */}
+              {/* Liquid Glass tab switcher */}
               <div style={{
                 flex: '1 1 18rem', minWidth: 0, overflowX: 'auto', display: 'flex', gap: T.spacingSm,
-                background: T.colorBg, borderRadius: T.radiusLg,
-                padding: '10px',
+                background: 'color-mix(in srgb, var(--neu-bg) 68%, transparent)', borderRadius: T.radiusPill,
+                padding: '6px',
                 boxShadow: T.shadowInset,
               }}>
                 {(['posts', 'assets', 'attachments'] as const).map((tab) => (
@@ -1142,13 +1160,13 @@ const LiveEditor: FC = () => {
                     onClick={() => setSidebarTab(tab)}
                     style={{
                       flex: 1, padding: `${T.spacingMd} ${T.spacingLg}`,
-                      background: sidebarTab === tab ? T.colorBg : 'transparent',
-                      border: 'none', borderRadius: T.radiusSm,
-                      fontSize: T.fontSizeMd, fontWeight: 600,
+                      background: sidebarTab === tab ? T.lgPillBg : 'transparent',
+                      border: 'none', borderRadius: T.radiusPill,
+                      fontSize: T.fontSizeMd, fontWeight: sidebarTab === tab ? 700 : 500,
                       letterSpacing: '0.02em', whiteSpace: 'nowrap',
-                      color: sidebarTab === tab ? T.colorText : T.colorTextMuted,
+                      color: sidebarTab === tab ? T.colorAccent : T.colorTextMuted,
                       cursor: 'pointer',
-                      boxShadow: sidebarTab === tab ? T.shadowBtn : 'none',
+                      boxShadow: sidebarTab === tab ? T.lgPillShadow : 'none',
                       transition: `all 0.25s ease`,
                     }}
                   >
@@ -1157,13 +1175,13 @@ const LiveEditor: FC = () => {
                 ))}
               </div>
 
-              {/* Action buttons — fixed square, always rendered to prevent layout shift */}
+              {/* Action buttons — circular glass/ceramic pills */}
               <button
                 className="editor-btn"
                 onClick={() => { closeFilePanel(); setShowCreateModal(true); }}
                 title="New post"
                 style={{
-                  background: T.colorBg, border: 'none', borderRadius: T.radiusMd,
+                  background: T.colorBg, border: 'none', borderRadius: T.radiusPill,
                   cursor: 'pointer', fontSize: T.fontSizeLg, color: T.colorTextSecondary,
                   width: '2.25rem', height: '2.25rem',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -1181,7 +1199,7 @@ const LiveEditor: FC = () => {
                 onClick={() => closeFilePanel()}
                 aria-label="关闭文件面板"
                 style={{
-                  background: T.colorBg, border: 'none', borderRadius: T.radiusMd,
+                  background: T.colorBg, border: 'none', borderRadius: T.radiusPill,
                   cursor: 'pointer', color: T.colorTextMuted, fontSize: T.fontSizeLg, marginLeft: 'auto',
                   width: '2.25rem', height: '2.25rem',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',

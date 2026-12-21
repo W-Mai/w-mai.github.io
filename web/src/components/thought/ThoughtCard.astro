@@ -23,9 +23,9 @@ const detailUrl = `/thoughts/${thought.id}/`
 
 <div class="flex items-center gap-3">
   <div class="flex-1 min-w-0">
-    <div id={`thought-${thought.id}`} class="neu-card relative rounded-[2rem] p-5 sm:p-6">
+    <div id={`thought-${thought.id}`} class="neu-card relative rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-7">
       {thought.tags && thought.tags.length > 0 && (
-        <div class="neu-tags-capsule absolute top-[0.875rem] right-[0.875rem]">
+        <div class="neu-tags-capsule absolute top-4 right-4">
           {thought.tags.map((tag) => (
             <TagChip tag={tag} interactive={false} />
           ))}
@@ -48,7 +48,7 @@ const detailUrl = `/thoughts/${thought.id}/`
       {/* Comment button inside card, bottom-right corner */}
       {showCommentAction && (
         <a href={detailUrl}
-           class="neu-comment-inline absolute bottom-[0.875rem] right-[0.875rem] no-underline"
+           class="neu-comment-inline absolute bottom-4 right-4 no-underline"
            title="评论">
           <ThoughtCommentCount count={commentData?.commentCount} />
         </a>

@@ -3,7 +3,6 @@ import { EditorView, keymap, lineNumbers, highlightActiveLine } from '@codemirro
 import { EditorState, Compartment } from '@codemirror/state';
 import { markdown } from '@codemirror/lang-markdown';
 import { languages } from '@codemirror/language-data';
-import { EDITOR_TOKENS as T } from '~/components/editor/shared/editor-tokens';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { searchKeymap, highlightSelectionMatches } from '@codemirror/search';
 import { syntaxHighlighting, defaultHighlightStyle, bracketMatching } from '@codemirror/language';
@@ -46,20 +45,26 @@ function getSyntaxTheme() {
 }
 
 const editorTheme = EditorView.theme({
-  '&': { height: '100%', fontSize: '14px' },
+  '&': {
+    height: '100%',
+    fontSize: '14px',
+    background: 'color-mix(in srgb, var(--neu-bg) 52%, transparent)',
+  },
   '.cm-scroller': {
     fontFamily: "'SF Mono', 'Fira Code', 'Fira Mono', Menlo, monospace",
     overflow: 'auto',
   },
   '.cm-content': { padding: '0.75rem 0' },
   '.cm-gutters': {
-    background: 'var(--neu-bg)',
+    background: 'transparent',
     border: 'none',
     color: 'var(--text-muted)',
+    paddingLeft: '0.35rem',
   },
   '.cm-activeLineGutter': {
-    background: 'var(--editor-bg-secondary)',
+    background: 'var(--hover-bg)',
     color: 'var(--text-primary)',
+    borderRadius: '0.5rem',
   },
   '.cm-activeLine': { background: 'var(--hover-bg)' },
 });
@@ -231,8 +236,9 @@ const MdxEditor = forwardRef<MdxEditorHandle, MdxEditorProps>(
         ref={containerRef}
         style={{
           height: '100%', overflow: 'hidden',
-          background: T.colorBg,
-          padding: T.spacingLg,
+          background: 'transparent',
+          padding: '0 0.35rem 0.75rem 0.75rem',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
         }}

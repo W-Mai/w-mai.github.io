@@ -38,7 +38,7 @@ const posts = (await getCollection('blog')).sort(
 
 	<!-- Active filter indicator bar -->
 	<div id="filter-bar" class="hidden mb-6 anim-fade">
-		<div class="neu-inset-subtle flex items-center gap-2 px-4 py-2.5 rounded-xl flex-wrap">
+		<div class="neu-inset-subtle flex items-center gap-2 px-4 py-2.5 rounded-[1.5rem] flex-wrap">
 			<span class="text-[var(--text-muted)] text-xs flex-shrink-0">筛选：</span>
 			<div id="filter-chips" class="flex flex-wrap gap-1.5 flex-1"></div>
 			<button
@@ -67,7 +67,7 @@ const posts = (await getCollection('blog')).sort(
 			const desc = post.data.description ? stripMarkdown(post.data.description) : '';
 			return (
 				<a href={postHref} class:list={[
-					'blog-post-card neu-card neu-card-hover group block rounded-2xl overflow-hidden transition-all duration-300 ease-out cursor-pointer no-underline',
+					'blog-post-card neu-card neu-card-hover group flex flex-col h-full overflow-hidden transition-all duration-300 ease-out cursor-pointer no-underline',
 					isHero && 'hero-card md:col-span-2',
 				]}
 				     data-category={post.data.category ?? ''}
@@ -76,8 +76,8 @@ const posts = (await getCollection('blog')).sort(
 				     data-month={month}
 				     data-series={post.data.series ?? ''}>
 					{isHero ? (
-						<div class="md:flex">
-							<div class="overflow-hidden md:w-3/5 aspect-[2/1]">
+						<div class="md:flex h-full">
+							<div class="relative overflow-hidden md:w-3/5 aspect-[2/1] md:aspect-auto md:min-h-[16.5rem]">
 								{post.data.heroImage ? (
 									<Image width={720} height={360} src={post.data.heroImage} alt={post.data.title} class="card-cover-img" />
 								) : bodyImgMeta ? (
@@ -85,26 +85,32 @@ const posts = (await getCollection('blog')).sort(
 								) : (
 									<BlogHeroFallback title={post.data.title} class="transition-transform duration-700 ease-out group-hover:scale-105" />
 								)}
-							</div>
-							<div class="p-5 md:w-2/5 flex flex-col justify-center">
-								<p class="text-xs text-[var(--text-muted)] mb-2">
-									<FormattedDate date={post.data.pubDate} />
-									<span class="mx-1">·</span>
-									<span>{readMin} 分钟</span>
-									<span class="mx-1">·</span>
-									<span>{wc} 字</span>
-								</p>
-								<h3 class="text-xl md:text-2xl font-bold text-[var(--text-heading)] m-0 line-clamp-2
-								           group-hover:text-[var(--text-heading)]">
-									{post.data.title}
-								</h3>
-								{desc && (
-									<p class="text-[var(--text-secondary)] text-sm mt-2 m-0 line-clamp-3">{desc}</p>
+								{post.data.category && (
+									<span class="blog-cover-pill blog-cover-cat">{post.data.category}</span>
 								)}
+								<span class="blog-cover-pill blog-cover-cta" aria-hidden="true">阅读全文 ↗</span>
+							</div>
+							<div class="p-6 md:w-2/5 flex flex-col justify-between">
+								<div>
+									<p class="blog-card-meta text-xs text-[var(--text-muted)] mb-2">
+										<FormattedDate date={post.data.pubDate} />
+										<span class="mx-1">·</span>
+										<span>{readMin} 分钟</span>
+										<span class="mx-1">·</span>
+										<span>{wc} 字</span>
+									</p>
+									<h3 class="text-xl md:text-2xl font-bold text-[var(--text-heading)] m-0 line-clamp-2
+									           group-hover:text-[var(--text-heading)]">
+										{post.data.title}
+									</h3>
+									{desc && (
+										<p class="text-[var(--text-secondary)] text-sm mt-2.5 m-0 line-clamp-3 leading-relaxed">{desc}</p>
+									)}
+								</div>
 								{post.data.tags.length > 0 && (() => {
 									const { visible, remaining } = truncateTags(post.data.tags);
 									return (
-										<div class="flex flex-wrap gap-1.5 mt-3" onclick="event.preventDefault()">
+										<div class="flex flex-wrap gap-1.5 mt-4 pt-2" onclick="event.preventDefault()">
 											{post.data.series && (
 												<SeriesBadge series={post.data.series} seriesTitle={post.data.seriesTitle} filter />
 											)}
@@ -121,7 +127,7 @@ const posts = (await getCollection('blog')).sort(
 						</div>
 					) : (
 						<>
-					<div class="overflow-hidden h-44">
+					<div class="relative overflow-hidden h-44 shrink-0">
 						{post.data.heroImage ? (
 							<Image
 								width={720} height={360}
@@ -139,9 +145,12 @@ const posts = (await getCollection('blog')).sort(
 						) : (
 							<BlogHeroFallback title={post.data.title} class="transition-transform duration-700 ease-out group-hover:scale-105" />
 						)}
+						{post.data.category && (
+							<span class="blog-cover-pill blog-cover-cat">{post.data.category}</span>
+						)}
 					</div>
-					<div class="p-5">
-						<p class="text-xs text-[var(--text-muted)] mb-1">
+					<div class="p-5 flex-1 flex flex-col">
+						<p class="blog-card-meta text-xs text-[var(--text-muted)] mb-1.5">
 							<FormattedDate date={post.data.pubDate} />
 							<span class="mx-1">·</span>
 							<span>{readMin} 分钟</span>
@@ -155,7 +164,7 @@ const posts = (await getCollection('blog')).sort(
 						{post.data.tags.length > 0 && (() => {
 							const { visible, remaining } = truncateTags(post.data.tags);
 							return (
-								<div class="flex flex-wrap gap-1.5 mt-2" onclick="event.preventDefault()">
+								<div class="flex flex-wrap gap-1.5 mt-auto pt-3" onclick="event.preventDefault()">
 									{post.data.series && (
 										<SeriesBadge series={post.data.series} seriesTitle={post.data.seriesTitle} filter />
 									)}
@@ -179,10 +188,66 @@ const posts = (await getCollection('blog')).sort(
 
 <style>
   .blog-post-card {
-    transition: box-shadow 300ms ease, transform 300ms ease;
+    border-radius: 1.85rem;
+    corner-shape: var(--corner-shape-g2);
+    transition: box-shadow 300ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .blog-post-card.hero-card {
+    border-radius: 2.1rem;
+  }
+  @media (min-width: 768px) {
+    .blog-post-card {
+      border-radius: 2.25rem;
+    }
+    .blog-post-card.hero-card {
+      border-radius: 2.65rem;
+    }
   }
   .blog-post-card.filtered-out { display: none; }
   .blog-post-card.filter-enter { animation: cardIn 200ms ease both; }
+  .blog-card-meta {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Apple Liquid Glass overlay pills on article cover photography */
+  .blog-cover-pill {
+    position: absolute;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.24rem 0.68rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.46), rgba(15, 23, 42, 0.62));
+    backdrop-filter: blur(14px) saturate(190%);
+    -webkit-backdrop-filter: blur(14px) saturate(190%);
+    box-shadow:
+      0 8px 18px -6px rgba(0, 0, 0, 0.44),
+      inset 0 1.2px 0.5px rgba(255, 255, 255, 0.58),
+      inset 0 -1px 0.5px rgba(255, 255, 255, 0.14);
+    pointer-events: none;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  }
+  :global(html.has-lg-refraction) .blog-cover-pill {
+    backdrop-filter: url(#lg-chip-filter) blur(3px) saturate(185%);
+  }
+  .blog-cover-cat {
+    top: 0.75rem;
+    left: 0.75rem;
+  }
+  .blog-cover-cta {
+    bottom: 0.85rem;
+    right: 0.85rem;
+    opacity: 0.9;
+  }
+  .blog-post-card:hover .blog-cover-cta {
+    opacity: 1;
+    transform: translate(1.5px, -1.5px);
+  }
   @keyframes cardIn {
     from { opacity: 0; transform: translateY(6px); }
     to   { opacity: 1; transform: translateY(0); }

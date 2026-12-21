@@ -1,5 +1,5 @@
 ---
-// Article table of contents — card-style with numbered badges and expand/collapse
+// Article table of contents — sculpted inset container with gliding Liquid Glass active highlight
 
 interface Heading {
   depth: number
@@ -39,150 +39,361 @@ for (const h of filtered) {
 
 if (filtered.length < 2) return
 
-// Global sequential numbering
 let seq = 0
 ---
 
 <nav aria-label="Table of contents" class="toc-card-nav">
-  <h3 class="neu-section-title mb-5">
+  <h3 class="neu-section-title mb-3">
     目录
     <span class="neu-section-divider"></span>
   </h3>
 
-  <div class="flex flex-col gap-2">
-    {tocTree.map(({ heading, children }) => {
-      const parentSeq = ++seq
-      const hasChildren = children.length > 0
-      return (
-        <div class="toc-card-group">
-          <a
-            href={`#${heading.slug}`}
-            data-toc-link={heading.slug}
-            class="toc-card neu-btn flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-[1.125rem] text-sm no-underline
-              transition-all duration-200 ease"
-          >
-            <span class="toc-badge">{parentSeq}</span>
-            <span class="text-[var(--text-primary)] flex-1 truncate text-sm font-medium">{heading.text}</span>
+  <div class="toc-panel neu-inset-subtle" data-toc-panel>
+    <span class="toc-active-pill" aria-hidden="true" data-toc-pill></span>
+    <div class="toc-list">
+      {tocTree.map(({ heading, children }) => {
+        const parentSeq = ++seq
+        const hasChildren = children.length > 0
+        return (
+          <div class="toc-card-group">
+            <a
+              href={`#${heading.slug}`}
+              data-toc-link={heading.slug}
+              class="toc-item"
+            >
+              <span class="toc-num">{String(parentSeq).padStart(2, '0')}</span>
+              <span class="toc-text">{heading.text}</span>
+              {hasChildren && (
+                <span class="toc-expand" aria-hidden="true">▸</span>
+              )}
+            </a>
             {hasChildren && (
-              <span class="toc-expand text-[var(--text-muted)] text-xs transition-transform duration-200">▶</span>
+              <div class="toc-children">
+                {children.map((child) => {
+                  const childSeq = ++seq
+                  return (
+                    <a
+                      href={`#${child.slug}`}
+                      data-toc-link={child.slug}
+                      class="toc-item toc-item-sub"
+                    >
+                      <span class="toc-num toc-num-sub">{String(childSeq).padStart(2, '0')}</span>
+                      <span class="toc-text">{child.text}</span>
+                    </a>
+                  )
+                })}
+              </div>
             )}
-          </a>
-          {hasChildren && (
-            <div class="toc-children flex flex-col gap-1.5 pl-4 mt-1.5">
-              {children.map((child) => {
-                const childSeq = ++seq
-                return (
-                  <a
-                    href={`#${child.slug}`}
-                    data-toc-link={child.slug}
-                    class="toc-card toc-card-sub neu-btn flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-[0.875rem] text-sm no-underline
-                      transition-all duration-200 ease"
-                  >
-                    <span class="toc-badge toc-badge-sub">{childSeq}</span>
-                    <span class="text-[var(--text-secondary)] flex-1 truncate text-xs">{child.text}</span>
-                  </a>
-                )
-              })}
-            </div>
-          )}
-        </div>
-      )
-    })}
+          </div>
+        )
+      })}
+    </div>
   </div>
 </nav>
 
 <style>
-  /* Badge — numbered circle */
-  .toc-badge {
-    display: inline-flex;
+  /* Sculpted Z0 inset panel with concentric large G2 corners (1.75rem outer = 1.25rem inner + 0.5rem padding) */
+  .toc-panel {
+    position: relative;
+    padding: 0.5rem;
+    border-radius: 1.75rem;
+    corner-shape: var(--corner-shape-g2);
+    background: color-mix(in srgb, var(--neu-bg) 72%, transparent);
+    box-shadow:
+      inset 3px 3px 7px var(--neu-shadow-dark-strong),
+      inset -3px -3px 7px var(--neu-shadow-light-strong),
+      0 1px 0 var(--neu-rim-top);
+  }
+
+  .toc-list {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.14rem;
+  }
+
+  /* Gliding Apple Liquid Glass active lens — pure optical refraction & top/bottom specular rim, zero painted bars */
+  .toc-active-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: 1.25rem;
+    corner-shape: var(--corner-shape-g2);
+    overflow: hidden;
+    opacity: 0;
+    background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid) 58%, var(--lg-pill-bottom));
+    backdrop-filter: blur(12px) saturate(185%);
+    -webkit-backdrop-filter: blur(12px) saturate(185%);
+    box-shadow:
+      0 8px 20px -6px var(--lg-shadow),
+      0 1px 3px rgba(0, 0, 0, 0.05),
+      inset 0 1.5px 0.75px var(--lg-rim-top),
+      inset 0 -1px 1px var(--lg-rim-bottom),
+      inset 1px 0 1px var(--lg-rim-side);
+    transition:
+      transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      height 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 180ms ease;
+    will-change: transform, height, opacity;
+  }
+  .toc-active-pill::before {
+    content: '';
+    position: absolute;
+    inset: 2px 10px auto 10px;
+    height: 36%;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, var(--lg-pill-glint), transparent);
+    pointer-events: none;
+    opacity: 0.72;
+  }
+  .toc-active-pill.is-visible {
+    opacity: 1;
+  }
+  .toc-active-pill.no-transition {
+    transition: none;
+  }
+
+  .toc-item {
+    position: relative;
+    display: flex;
     align-items: center;
-    justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 50%;
-    font-size: 0.625rem;
-    font-weight: 600;
+    gap: 0.5rem;
+    padding: 0.46rem 0.72rem;
+    border-radius: 1.25rem;
+    corner-shape: var(--corner-shape-g2);
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    line-height: 1.35;
+    transition: color 180ms ease, background 180ms ease;
+  }
+  .toc-item:hover {
+    color: var(--text-heading);
+    background: color-mix(in srgb, var(--lg-pill-mid) 55%, transparent);
+  }
+  .toc-item.toc-active {
+    color: var(--text-heading);
+    font-weight: 700;
+  }
+  .toc-item.toc-active:hover {
+    background: transparent;
+  }
+
+  .toc-children {
+    display: flex;
+    flex-direction: column;
+    gap: 0.08rem;
+    padding-left: 1rem;
+    margin-top: 0.06rem;
+  }
+  .toc-item-sub {
+    padding: 0.32rem 0.55rem;
+    font-size: 0.74rem;
     color: var(--text-muted);
-    background: var(--neu-bg);
-    box-shadow: inset 1.5px 1.5px 3px var(--neu-shadow-dark-strong),
-                inset -1.5px -1.5px 3px var(--neu-shadow-light-strong);
+  }
+  .toc-item-sub:hover,
+  .toc-item-sub.toc-active {
+    color: var(--text-heading);
+  }
+
+  .toc-num {
+    font-size: 0.65rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
     flex-shrink: 0;
+    opacity: 0.78;
+    transition: color 180ms ease, opacity 180ms ease;
+  }
+  .toc-num-sub {
+    font-size: 0.6rem;
+    opacity: 0.65;
+  }
+  .toc-item.toc-active .toc-num {
+    color: var(--scroll-accent);
+    opacity: 1;
   }
 
-  .toc-badge-sub {
-    width: 1.25rem;
-    height: 1.25rem;
-    font-size: 0.5625rem;
+  .toc-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  /* Active card — pressed state */
-  .toc-card.toc-active {
-    color: var(--text-heading);
-    box-shadow: inset 3px 3px 6px var(--neu-shadow-dark-strong),
-                inset -3px -3px 6px var(--neu-shadow-light-strong);
+  .toc-expand {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    opacity: 0.65;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease;
   }
-  .toc-card.toc-active .toc-badge {
-    background: linear-gradient(145deg, var(--neu-gradient-light), var(--neu-gradient-dark));
-    box-shadow: 2px 2px 4px var(--neu-shadow-dark),
-                -2px -2px 4px var(--neu-shadow-light);
-    color: var(--text-heading);
-  }
-  .toc-card.toc-active span:not(.toc-badge):not(.toc-expand) {
-    color: var(--text-heading);
-    font-weight: 600;
-  }
-
-  /* Expand arrow rotation when parent is active */
-  .toc-card.toc-active .toc-expand {
+  .toc-item.toc-active .toc-expand {
     transform: rotate(90deg);
+    color: var(--scroll-accent);
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toc-active-pill,
+    .toc-expand {
+      transition: none;
+    }
   }
 </style>
 
 <script>
-  // Scroll-spy: highlight active heading in TOC via IntersectionObserver
+  // Scroll-spy + gliding Liquid Glass active highlight in TOC
+  let tocObserver: IntersectionObserver | null = null;
+  let tocResizeObserver: ResizeObserver | null = null;
+  let tocAbort: AbortController | null = null;
+
   function initTocScrollSpy() {
-    const tocLinks = document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')
-    if (tocLinks.length === 0) return
-
-    const slugs = Array.from(tocLinks).map((a) => a.dataset.tocLink!)
-    const headingEls = slugs
-      .map((slug) => document.getElementById(slug))
-      .filter((el): el is HTMLElement => el !== null)
-
-    if (headingEls.length === 0) return
-
-    let activeSlug: string | null = null
-
-    function setActive(slug: string | null) {
-      if (slug === activeSlug) return
-      activeSlug = slug
-      tocLinks.forEach((a) => {
-        if (a.dataset.tocLink === slug) {
-          a.classList.add('toc-active')
-        } else {
-          a.classList.remove('toc-active')
-        }
-      })
+    if (tocObserver) {
+      tocObserver.disconnect();
+      tocObserver = null;
+    }
+    if (tocResizeObserver) {
+      tocResizeObserver.disconnect();
+      tocResizeObserver = null;
+    }
+    if (tocAbort) {
+      tocAbort.abort();
+      tocAbort = null;
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActive(entry.target.id)
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-toc-panel]'));
+    if (panels.length === 0) return;
+
+    const firstLinks = panels[0].querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
+    if (firstLinks.length === 0) return;
+
+    const slugs = Array.from(firstLinks).map((a) => a.dataset.tocLink!);
+    const headingEls = slugs
+      .map((slug) => document.getElementById(slug))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (headingEls.length === 0) return;
+
+    tocAbort = new AbortController();
+    const { signal } = tocAbort;
+
+    let activeSlug: string | null = null;
+    let clickLockUntil = 0;
+
+    function movePillInPanel(panel: HTMLElement, target: HTMLElement | null, instant: boolean) {
+      const pill = panel.querySelector<HTMLElement>('[data-toc-pill]');
+      if (!pill) return;
+      if (!target) {
+        pill.classList.remove('is-visible');
+        return;
+      }
+      const pRect = panel.getBoundingClientRect();
+      const tRect = target.getBoundingClientRect();
+      if (tRect.width === 0 || tRect.height === 0) return;
+
+      if (instant) pill.classList.add('no-transition');
+      pill.style.width = `${tRect.width.toFixed(1)}px`;
+      pill.style.height = `${tRect.height.toFixed(1)}px`;
+      pill.style.transform = `translate3d(${(tRect.left - pRect.left).toFixed(1)}px, ${(tRect.top - pRect.top).toFixed(1)}px, 0)`;
+      pill.classList.add('is-visible');
+      if (instant) {
+        void pill.offsetWidth;
+        pill.classList.remove('no-transition');
+      }
+    }
+
+    function setActive(slug: string | null, instant = false) {
+      if (slug === activeSlug && !instant) return;
+      activeSlug = slug;
+      for (const panel of panels) {
+        let activeLink: HTMLAnchorElement | null = null;
+        panel.querySelectorAll<HTMLAnchorElement>('[data-toc-link]').forEach((a) => {
+          const isMatch = a.dataset.tocLink === slug;
+          a.classList.toggle('toc-active', isMatch);
+          if (isMatch) activeLink = a;
+        });
+        movePillInPanel(panel, activeLink, instant);
+      }
+    }
+
+    // Immediate highlight on click before scroll completes (single unified closure via AbortController)
+    panels.forEach((panel) => {
+      panel.addEventListener(
+        'click',
+        (e) => {
+          const link = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('[data-toc-link]');
+          if (link?.dataset.tocLink) {
+            clickLockUntil = performance.now() + 550;
+            setActive(link.dataset.tocLink, false);
+            if (panel.closest('#sidebar-drawer')) {
+              document.dispatchEvent(new CustomEvent('sidebar-drawer-close'));
+            }
           }
+        },
+        { signal },
+      );
+    });
+
+    // Re-sync pill whenever panel geometry changes (font toggle, resize, mobile drawer open)
+    if (typeof ResizeObserver !== 'undefined') {
+      tocResizeObserver = new ResizeObserver(() => {
+        if (!activeSlug) return;
+        for (const panel of panels) {
+          const activeLink = panel.querySelector<HTMLAnchorElement>(`[data-toc-link="${CSS.escape(activeSlug)}"]`);
+          movePillInPanel(panel, activeLink, true);
         }
+      });
+      panels.forEach((panel) => tocResizeObserver!.observe(panel));
+    }
+
+    // Deterministic nearest-heading lookup for any scroll position
+    const computeNearestSlug = () => {
+      const docEl = document.documentElement;
+      if (window.innerHeight + window.scrollY >= docEl.scrollHeight - 24) {
+        return headingEls[headingEls.length - 1]?.id ?? null;
+      }
+      const threshold = 140;
+      let current = headingEls[0]?.id ?? null;
+      for (const el of headingEls) {
+        if (el.getBoundingClientRect().top <= threshold) {
+          current = el.id;
+        } else {
+          break;
+        }
+      }
+      return current;
+    };
+
+    // rAF-throttled scroll sync guarantees accuracy across fast flicks and programmatic jumps
+    let scrollRaf = 0;
+    const onScroll = () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        if (performance.now() < clickLockUntil) return;
+        setActive(computeNearestSlug(), false);
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true, signal });
+
+    tocObserver = new IntersectionObserver(
+      () => {
+        if (performance.now() < clickLockUntil) return;
+        setActive(computeNearestSlug(), false);
       },
-      { rootMargin: '-80px 0px -70% 0px' },
-    )
+      { rootMargin: '-96px 0px -68% 0px' },
+    );
 
-    headingEls.forEach((el) => observer.observe(el))
+    headingEls.forEach((el) => tocObserver!.observe(el));
+    requestAnimationFrame(() => setActive(computeNearestSlug(), true));
   }
 
-  document.addEventListener('astro:page-load', initTocScrollSpy)
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initTocScrollSpy)
-  } else {
-    initTocScrollSpy()
-  }
+  document.addEventListener('astro:page-load', initTocScrollSpy);
 </script>

@@ -115,11 +115,42 @@ if (hasSidebar) {
 		</script>
 		<style is:global>
 			.neu-hero-img {
-				box-shadow: 12px 12px 24px var(--neu-shadow-dark), -12px -12px 24px var(--neu-shadow-light);
+				border-radius: 2rem;
+				corner-shape: var(--corner-shape-g2);
+				box-shadow:
+					12px 14px 26px var(--neu-shadow-dark),
+					-10px -10px 22px var(--neu-shadow-light),
+					inset 0 1px 0 var(--neu-rim-top);
 				background: var(--neu-bg);
+			}
+			@media (min-width: 768px) {
+				.neu-hero-img {
+					border-radius: 2.65rem;
+				}
 			}
 			.neu-hero-img img {
 				display: block;
+			}
+			/* Reading progress light rail tucked neatly beneath the Liquid Glass header */
+			.article-progress-rail {
+				position: fixed;
+				top: var(--header-height, 84px);
+				left: 0;
+				height: 2px;
+				width: 0%;
+				z-index: 99;
+				pointer-events: none;
+				border-radius: 0 9999px 9999px 0;
+				background: linear-gradient(90deg, color-mix(in srgb, var(--scroll-accent) 45%, transparent), var(--scroll-accent));
+				box-shadow: 0 0 10px color-mix(in srgb, var(--scroll-accent) 60%, transparent);
+				transition: width 80ms linear;
+			}
+			.article-meta-bar {
+				font-variant-numeric: tabular-nums;
+			}
+			.article-back-bar .neu-link-btn {
+				corner-shape: round;
+				border-radius: 9999px;
 			}
 			html[data-embed] body > header,
 			html[data-embed] body > footer,
@@ -139,11 +170,8 @@ if (hasSidebar) {
 		</style>
 	</head>
 	<body class="neu-bg">
-		<!-- Reading progress bar -->
-		<div id="progress-bar"
-			class="fixed top-0 left-0 h-0.5 bg-[var(--text-primary)] z-50 transition-all duration-100"
-			style="width: 0%">
-		</div>
+		<!-- Reading progress light rail -->
+		<div id="progress-bar" class="article-progress-rail" aria-hidden="true"></div>
 
 		<Header />
 
@@ -161,7 +189,7 @@ if (hasSidebar) {
 				hasSidebar ? 'md:p-16 p-4 sm:p-6' : 'max-w-3xl mx-auto px-4 py-10',
 			]}>
 				<!-- Back link -->
-				<div class="mb-8">
+				<div class="mb-8 article-back-bar">
 					<div class="embed-hide flex items-center gap-2">
 						<a href="/blog"
 						   class="neu-btn neu-link-btn gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text-link)]
@@ -187,7 +215,7 @@ if (hasSidebar) {
 					{seriesData && postId && (
 						<SeriesNav seriesData={seriesData} currentPostId={postId} />
 					)}
-					<div class="neu-hero-img rounded-2xl sm:rounded-3xl overflow-hidden mb-8">
+					<div class="neu-hero-img overflow-hidden mb-8">
 						{heroImage ? (
 							<Image
 								width={1020} height={510}
@@ -211,7 +239,7 @@ if (hasSidebar) {
 
 					<!-- Article header -->
 					<header class="mb-10">
-						<div class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)] mb-4">
+						<div class="article-meta-bar flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)] mb-4">
 							<FormattedDate date={pubDate} />
 							{updatedDate && (
 								<>
@@ -290,7 +318,7 @@ if (hasSidebar) {
 				</div>
 
 				<!-- Bottom back link -->
-				<div class="embed-hide max-w-3xl mx-auto w-full mt-16 pt-8 border-t border-[var(--border-divider)]">
+				<div class="embed-hide article-back-bar max-w-3xl mx-auto w-full mt-16 pt-8 border-t border-[var(--border-divider)]">
 					<a href="/blog"
 					   class="neu-btn neu-link-btn gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text-link)]
 					          group">

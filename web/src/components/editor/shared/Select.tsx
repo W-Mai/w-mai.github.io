@@ -17,6 +17,7 @@ const styles = `
     display: flex; align-items: center; justify-content: space-between; gap: ${T.spacingSm};
     width: 100%; min-width: 0; min-height: 2.25rem; padding: ${T.spacingLg};
     box-sizing: border-box; border: none; border-radius: ${T.radiusMd};
+    corner-shape: var(--corner-shape-g2);
     color: ${T.colorText}; background: ${T.colorBg}; box-shadow: ${T.shadowInset};
     font: inherit; text-align: left; cursor: pointer;
     transition: background ${T.transitionFast}, opacity ${T.transitionFast};
@@ -32,18 +33,22 @@ const styles = `
   .editor-select-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .editor-select-arrow { flex-shrink: 0; color: ${T.colorTextMuted}; }
   .editor-select-list {
-    position: absolute; left: 0; right: 0; z-index: 1; margin: 0; padding: ${T.spacingSm};
+    position: absolute; left: 0; right: 0; z-index: 1; margin: 0; padding: ${T.spacingMd};
     box-sizing: border-box; list-style: none; overflow-y: auto; overscroll-behavior: contain;
-    border: none; border-radius: ${T.radiusLg}; background: ${T.colorBg}; box-shadow: ${T.shadowRaised};
+    border: none; border-radius: ${T.radiusLg}; corner-shape: var(--corner-shape-g2);
+    background: ${T.lgSurfaceStrong}; backdrop-filter: blur(22px) saturate(190%);
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    box-shadow: ${T.lgModalShadow};
   }
   .editor-select-option {
     display: flex; align-items: center; gap: ${T.spacingSm}; min-width: 0; box-sizing: border-box;
-    min-height: 2.25rem; padding: ${T.spacingMd} ${T.spacingLg}; border-radius: ${T.radiusSm};
+    min-height: 2.25rem; padding: ${T.spacingMd} ${T.spacingLg}; border-radius: ${T.radiusMd};
+    corner-shape: var(--corner-shape-g2);
     color: ${T.colorText}; cursor: pointer; overflow-wrap: anywhere;
   }
   .editor-select-option[data-active="true"], .editor-select-option[aria-selected="true"] {
-    background: linear-gradient(145deg, var(--neu-gradient-dark), var(--neu-gradient-light));
-    box-shadow: ${T.shadowInset};
+    background: ${T.lgPillBg};
+    box-shadow: ${T.lgPillShadow};
   }
   .editor-select-option[aria-selected="true"] { color: ${T.colorAccent}; font-weight: 600; }
   .editor-select-option-label { flex: 1; min-width: 0; }

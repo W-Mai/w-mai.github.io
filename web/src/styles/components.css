@@ -34,20 +34,26 @@
 .giscus {
   background: var(--neu-bg);
   border-radius: 1.5rem;
+  corner-shape: var(--corner-shape-g2);
   box-shadow: 9px 9px 16px var(--neu-shadow-dark),
-             -9px -9px 16px var(--neu-shadow-light);
+             -9px -9px 16px var(--neu-shadow-light),
+             inset 1px 1px 0 var(--neu-rim-top),
+             inset -1px -1px 0 var(--neu-rim-bottom);
   padding: 1.25rem;
   transition: box-shadow 0.3s ease, transform 0.3s ease;
 }
 .giscus:hover {
   box-shadow: 6px 6px 12px var(--neu-shadow-dark),
-             -6px -6px 12px var(--neu-shadow-light);
+             -6px -6px 12px var(--neu-shadow-light),
+             inset 1px 1px 0 var(--neu-rim-top),
+             inset -1px -1px 0 var(--neu-rim-bottom);
   transform: translateY(-2px);
 }
 
 .giscus-frame {
   border: none !important;
   border-radius: 1rem;
+  corner-shape: var(--corner-shape-g2);
   box-shadow: inset 6px 6px 10px var(--neu-shadow-dark-strong),
               inset -6px -6px 10px var(--neu-shadow-light-strong);
 }
@@ -177,22 +183,24 @@
   }
 }
 
-/* Profile stat button */
+/* Profile stat button — stadium pill */
 .profile-stat-btn {
   display: flex;
   align-items: center;
   gap: 1rem;
   padding: 0.5rem 1.25rem;
   border-radius: 9999px;
+  corner-shape: round;
 }
 
-/* Profile social icon button */
+/* Profile social icon button — stadium pill */
 .profile-social-icon {
   display: flex;
   align-items: center;
   gap: 0.125rem;
   padding: 0.25rem 0.5rem;
   border-radius: 9999px;
+  corner-shape: round;
 }
 
 /* Skill filter row */

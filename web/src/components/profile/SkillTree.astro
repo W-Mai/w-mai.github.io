@@ -84,45 +84,51 @@ for (const domain of skillTreeData.domains) {
     <span class="neu-section-divider"></span>
   </h2>
 
-  <!-- Domain filter -->
-  <div class="skill-filter-row" role="tablist" aria-label="技能分类筛选">
-    <button
-      class="skill-filter-btn neu-inset neu-filter-btn"
-      data-domain="all" role="tab" aria-selected="true"
-    >🔮 全部</button>
-    {skillTreeData.domains.map(domain => (
+  <!-- Domain filter — sculpted G2 Liquid Glass capsule -->
+  <div class="mb-3">
+    <div class="neu-tag-filter-capsule skill-filter-capsule" role="tablist" aria-label="技能分类筛选">
       <button
-        class="skill-filter-btn neu-btn neu-filter-btn"
-        data-domain={domain.id} role="tab" aria-selected="false"
-      >{domain.icon} {domain.name}</button>
-    ))}
+        type="button"
+        class="skill-filter-btn neu-tag-filter-item neu-filter-active"
+        data-domain="all" role="tab" aria-selected="true"
+      >🔮 全部</button>
+      {skillTreeData.domains.map(domain => (
+        <button
+          type="button"
+          class="skill-filter-btn neu-tag-filter-item"
+          data-domain={domain.id} role="tab" aria-selected="false"
+        >{domain.icon} {domain.name}</button>
+      ))}
+    </div>
   </div>
 
-  <!-- Category filter -->
-  <div id="category-filter" class="skill-filter-row" role="tablist" aria-label="技能类别筛选">
-    <button class="category-filter-btn neu-inset neu-filter-btn"
-      data-category="all" role="tab" aria-selected="true">📂 全部类别</button>
-    {skillTreeData.categories.map(cat => {
-      const domain = skillTreeData.domains.find(d => d.id === cat.domainId)
-      return (
+  <!-- Category filter — sculpted G2 Liquid Glass capsule -->
+  <div class="mb-3">
+    <div id="category-filter" class="neu-tag-filter-capsule skill-filter-capsule" role="tablist" aria-label="技能类别筛选">
+      <button type="button" class="category-filter-btn neu-tag-filter-item neu-filter-active"
+        data-category="all" role="tab" aria-selected="true">📂 全部类别</button>
+      {skillTreeData.categories.map(cat => (
         <button
-          class="category-filter-btn neu-btn neu-filter-btn"
+          type="button"
+          class="category-filter-btn neu-tag-filter-item"
           data-category={cat.id} data-cat-domain={cat.domainId} role="tab" aria-selected="false"
         >{cat.name}</button>
-      )
-    })}
+      ))}
+    </div>
   </div>
 
-  <!-- Status filter -->
-  <div class="flex flex-wrap gap-2 sm:gap-3 mb-5 sm:mb-6" role="tablist" aria-label="技能状态筛选">
-    <button class="status-filter-btn neu-inset neu-filter-btn"
-      data-status="all" role="tab" aria-selected="true">📋 全部状态</button>
-    <button class="status-filter-btn neu-btn neu-filter-btn"
-      data-status="learned" role="tab" aria-selected="false">✅ 已学会</button>
-    <button class="status-filter-btn neu-btn neu-filter-btn"
-      data-status="learning" role="tab" aria-selected="false">📖 学习中</button>
-    <button class="status-filter-btn neu-btn neu-filter-btn"
-      data-status="blocked" role="tab" aria-selected="false">🚫 已禁止</button>
+  <!-- Status filter — sculpted G2 Liquid Glass capsule -->
+  <div class="mb-5 sm:mb-6">
+    <div class="neu-tag-filter-capsule skill-filter-capsule" role="tablist" aria-label="技能状态筛选">
+      <button type="button" class="status-filter-btn neu-tag-filter-item neu-filter-active"
+        data-status="all" role="tab" aria-selected="true">📋 全部状态</button>
+      <button type="button" class="status-filter-btn neu-tag-filter-item"
+        data-status="learned" role="tab" aria-selected="false">✅ 已学会</button>
+      <button type="button" class="status-filter-btn neu-tag-filter-item"
+        data-status="learning" role="tab" aria-selected="false">📖 学习中</button>
+      <button type="button" class="status-filter-btn neu-tag-filter-item"
+        data-status="blocked" role="tab" aria-selected="false">🚫 已禁止</button>
+    </div>
   </div>
 
   <!-- Skill tree per domain -->
@@ -150,10 +156,10 @@ for (const domain of skillTreeData.domains) {
                 />
               ))}
             </svg>
-            <!-- Node layer (rendered after SVG, naturally above) -->
-            <div class="skill-tree-nodes relative flex items-start gap-4 sm:gap-8 min-w-max py-3 px-1" style="z-index: 1">
+            <!-- Node layer (rendered after SVG, naturally above; generous padding prevents shadow/halo clipping) -->
+            <div class="skill-tree-nodes relative flex items-start gap-4 sm:gap-8 min-w-max py-5 px-3" style="z-index: 1">
               {tree.levelGroups.map((levelNodes, _levelIdx) => (
-                <div class="flex flex-col items-center gap-3 sm:gap-4">
+                <div class="flex flex-col items-center gap-3.5 sm:gap-4">
                   {levelNodes.map(node => {
                     const prereqs = prereqNames.get(node.id)
                     const prereqDesc = prereqs ? `前置技能: ${prereqs.join(', ')}` : undefined
@@ -169,17 +175,17 @@ for (const domain of skillTreeData.domains) {
                         ? 'skill-node-learning'
                         : ''
 
-                    // Status-based shadow style
+                    // Status-based shadow style (Precision Ceramic bevels)
                     const nodeStyle = isBlocked
                       ? 'box-shadow: inset 4px 4px 8px var(--neu-shadow-dark-strong), inset -4px -4px 8px var(--neu-shadow-light-strong); background: var(--neu-bg)'
-                      : 'box-shadow: 5px 5px 10px var(--neu-shadow-dark), -5px -5px 10px var(--neu-shadow-light); background: var(--neu-bg)'
+                      : 'box-shadow: 5px 5px 10px var(--neu-shadow-dark), -5px -5px 10px var(--neu-shadow-light), inset 0.75px 0.75px 0 var(--neu-rim-top); background: var(--neu-bg)'
 
                     // Status badge
                     const statusBadge = isBlocked ? '🚫' : isLearning ? '📖' : ''
 
                     return (
                       <div
-                        class={`skill-node relative px-3 py-2 rounded-xl cursor-default select-none
+                        class={`skill-node relative px-3.5 py-2.5 rounded-[1.35rem] cursor-default select-none
                                text-xs sm:text-sm text-[var(--text-primary)] transition-all duration-200
                                ${isBlocked ? '' : 'hover:-translate-y-0.5'} ${statusClass}`}
                         style={nodeStyle}
@@ -325,26 +331,17 @@ function initSkillTree() {
     btn.addEventListener('click', () => {
       activeDomain = btn.dataset.domain || 'all'
       filterBtns.forEach(b => {
-        b.classList.remove('neu-inset')
-        b.classList.add('neu-btn')
-        b.setAttribute('aria-selected', 'false')
+        const active = b === btn
+        b.classList.toggle('neu-filter-active', active)
+        b.setAttribute('aria-selected', String(active))
       })
-      btn.classList.add('neu-inset')
-      btn.classList.remove('neu-btn')
-      btn.setAttribute('aria-selected', 'true')
       // Reset category to "all" when domain changes
       activeCategory = 'all'
       categoryBtns?.forEach(b => {
-        b.classList.remove('neu-inset')
-        b.classList.add('neu-btn')
-        b.setAttribute('aria-selected', 'false')
+        const active = b.dataset.category === 'all'
+        b.classList.toggle('neu-filter-active', active)
+        b.setAttribute('aria-selected', String(active))
       })
-      const allCatBtn = section?.querySelector<HTMLButtonElement>('.category-filter-btn[data-category="all"]')
-      if (allCatBtn) {
-        allCatBtn.classList.add('neu-inset')
-        allCatBtn.classList.remove('neu-btn')
-        allCatBtn.setAttribute('aria-selected', 'true')
-      }
       updateCategoryButtons()
       applyFilters()
     })
@@ -355,13 +352,10 @@ function initSkillTree() {
     btn.addEventListener('click', () => {
       activeCategory = btn.dataset.category || 'all'
       categoryBtns.forEach(b => {
-        b.classList.remove('neu-inset')
-        b.classList.add('neu-btn')
-        b.setAttribute('aria-selected', 'false')
+        const active = b === btn
+        b.classList.toggle('neu-filter-active', active)
+        b.setAttribute('aria-selected', String(active))
       })
-      btn.classList.add('neu-inset')
-      btn.classList.remove('neu-btn')
-      btn.setAttribute('aria-selected', 'true')
       applyFilters()
     })
   })
@@ -371,13 +365,10 @@ function initSkillTree() {
     btn.addEventListener('click', () => {
       activeStatus = btn.dataset.status || 'all'
       statusBtns.forEach(b => {
-        b.classList.remove('neu-inset')
-        b.classList.add('neu-btn')
-        b.setAttribute('aria-selected', 'false')
+        const active = b === btn
+        b.classList.toggle('neu-filter-active', active)
+        b.setAttribute('aria-selected', String(active))
       })
-      btn.classList.add('neu-inset')
-      btn.classList.remove('neu-btn')
-      btn.setAttribute('aria-selected', 'true')
       applyFilters()
     })
   })
@@ -388,8 +379,8 @@ function initSkillTree() {
   if (!tooltip) {
     tooltip = document.createElement('div')
     tooltip.id = 'skill-tooltip'
-    tooltip.className = 'fixed pointer-events-none z-50 px-3 py-1.5 rounded-lg text-xs whitespace-nowrap hidden'
-    tooltip.style.cssText = 'box-shadow: 4px 4px 8px var(--neu-shadow-dark), -4px -4px 8px var(--neu-shadow-light); background: var(--neu-bg); color: var(--text-link)'
+    tooltip.className = 'fixed pointer-events-none z-50 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hidden'
+    tooltip.style.cssText = 'corner-shape: round; background: var(--lg-surface-strong); backdrop-filter: blur(16px) saturate(185%); -webkit-backdrop-filter: blur(16px) saturate(185%); box-shadow: 0 10px 24px -6px var(--lg-shadow), inset 0 1.25px 0.5px var(--lg-rim-top), inset 0 -1px 0.5px var(--lg-rim-bottom); color: var(--text-heading)'
     tooltip.setAttribute('role', 'tooltip')
     document.body.appendChild(tooltip)
   }
@@ -456,8 +447,15 @@ document.addEventListener('astro:page-load', initSkillTree)
 </script>
 
 <style>
+  .skill-filter-capsule {
+    max-width: 100%;
+  }
+
   .skill-node:hover {
-    box-shadow: 2px 2px 5px var(--neu-shadow-dark), -2px -2px 5px var(--neu-shadow-light) !important;
+    box-shadow:
+      2px 2px 5px var(--neu-shadow-dark),
+      -2px -2px 5px var(--neu-shadow-light),
+      inset 0.75px 0.75px 0 var(--neu-rim-top) !important;
   }
   .skill-node-blocked:hover {
     box-shadow: inset 4px 4px 8px var(--neu-shadow-dark-strong), inset -4px -4px 8px var(--neu-shadow-light-strong) !important;
@@ -468,21 +466,26 @@ document.addEventListener('astro:page-load', initSkillTree)
     outline-offset: 2px;
   }
 
-  /* Learning status: pulsing outline (compositor-only, no repaint) */
+  /* Learning status: G2-conformal luminous glass border + soft breathing aura (zero mismatched double outline) */
   .skill-node-learning {
     position: relative;
-    background: var(--neu-bg) !important;
-    outline: 2px solid var(--skill-highlight);
-    outline-offset: 0px;
+    background: linear-gradient(180deg, var(--lg-pill-top), var(--neu-bg)) !important;
+    box-shadow:
+      5px 5px 12px var(--neu-shadow-dark),
+      -5px -5px 12px var(--neu-shadow-light),
+      0 0 16px -3px color-mix(in srgb, var(--skill-highlight) 38%, transparent),
+      inset 0 0 0 1.5px color-mix(in srgb, var(--skill-highlight) 72%, transparent),
+      inset 0 1px 0 var(--lg-rim-top) !important;
   }
   .skill-node-learning::before {
     content: '';
     position: absolute;
-    inset: -4px;
-    border-radius: 16px;
-    border: 2px solid var(--skill-highlight-pulse);
+    inset: -3px;
+    border-radius: 1.55rem;
+    corner-shape: var(--corner-shape-g2);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--skill-highlight-pulse) 65%, transparent);
     opacity: 0;
-    animation: skill-pulse 2s ease-in-out infinite;
+    animation: skill-pulse 2.4s ease-in-out infinite;
     pointer-events: none;
     will-change: opacity, transform;
   }

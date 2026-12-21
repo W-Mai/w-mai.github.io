@@ -20,16 +20,16 @@ const labelStyle: React.CSSProperties = {
 const inputBaseStyle: React.CSSProperties = {
   width: '100%',
   boxSizing: 'border-box' as const,
-  padding: `${T.spacingXs} ${T.spacingSm}`,
-  background: T.colorBg,
-  border: `1px solid ${T.colorBorderLight}`,
-  borderRadius: T.radiusSm,
+  padding: `${T.spacingMd} ${T.spacingLg}`,
+  background: 'color-mix(in srgb, var(--neu-bg) 78%, transparent)',
+  border: 'none',
+  borderRadius: '1rem',
   fontSize: T.fontSizeSm,
   fontFamily: T.fontSans,
   color: T.colorText,
   boxShadow: T.shadowInset,
   outline: 'none',
-  transition: `border-color ${T.transitionFast}`,
+  transition: `box-shadow ${T.transitionFast}`,
 };
 
 const clearBtnStyle: React.CSSProperties = {
@@ -114,30 +114,33 @@ const CategoryPicker: FC<CategoryPickerProps> = ({
             cursor: 'pointer',
             textAlign: 'left',
             color: isNewCategory ? '#7c3aed' : value ? T.colorText : T.colorTextMuted,
-            background: isNewCategory ? 'linear-gradient(135deg, #a78bfa22, #818cf822)' : T.colorBg,
-            borderColor: isNewCategory ? '#a78bfa66' : T.colorBorderLight,
+            background: isNewCategory
+              ? 'linear-gradient(135deg, #a78bfa22, #818cf822)'
+              : 'color-mix(in srgb, var(--neu-bg) 78%, transparent)',
             boxShadow: isNewCategory ? '0 0 0 1px #a78bfa44' : T.shadowInset,
           }}
         >
           {value || '— Select —'}
         </button>
 
-        {/* Dropdown panel */}
+        {/* Dropdown panel — Apple Liquid Glass G2 */}
         {(open || closing) && (
-          <div style={{
+          <div className="rounded-[1.75rem]" style={{
             position: 'absolute',
             top: '100%',
             left: 0,
             right: 0,
             zIndex: 100,
             marginTop: T.spacingSm,
-            background: T.colorBg,
+            background: T.lgSurfaceStrong,
+            backdropFilter: 'blur(22px) saturate(190%)',
+            WebkitBackdropFilter: 'blur(22px) saturate(190%)',
             borderRadius: T.radiusLg,
-            boxShadow: T.shadowRaised,
+            boxShadow: T.lgModalShadow,
             padding: T.spacingSm,
             animation: closing
               ? 'catPickerOut 0.2s ease both'
-              : 'catPickerIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both',
+              : 'catPickerIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both',
           }}>
             <style>{`
               @keyframes catPickerIn {
@@ -181,9 +184,9 @@ const CategoryPicker: FC<CategoryPickerProps> = ({
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   width: '100%',
-                  padding: `${T.spacingXs} ${T.spacingSm}`,
+                  padding: `${T.spacingSm} ${T.spacingMd}`,
                   border: 'none',
-                  borderRadius: T.radiusSm,
+                  borderRadius: '0.85rem',
                   background: value === cat
                     ? 'linear-gradient(145deg, var(--neu-gradient-dark), var(--neu-gradient-light))'
                     : 'transparent',
@@ -234,9 +237,9 @@ const CategoryPicker: FC<CategoryPickerProps> = ({
                 onClick={handleAdd}
                 disabled={!newCat.trim() || categories.includes(newCat.trim())}
                 style={{
-                  padding: `${T.spacingXs} ${T.spacingSm}`,
+                  padding: `${T.spacingSm} ${T.spacingMd}`,
                   border: 'none',
-                  borderRadius: T.radiusSm,
+                  borderRadius: T.radiusPill,
                   background: T.colorBg,
                   boxShadow: T.shadowBtn,
                   cursor: 'pointer',

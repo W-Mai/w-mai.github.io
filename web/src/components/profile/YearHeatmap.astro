@@ -13,12 +13,12 @@ const { dateCounts, year = siteYear(new Date()) } = Astro.props
 const totalThoughts = Object.values(dateCounts).reduce((a, b) => a + b, 0)
 ---
 
-<div class="year-heatmap neu-card rounded-[2rem] p-5 sm:p-6 mb-6 anim-fade overflow-x-auto overflow-y-hidden" style="--delay:1">
+<div class="year-heatmap neu-card rounded-[2.25rem] sm:rounded-[2.65rem] p-5 sm:p-7 mb-6 anim-fade overflow-x-auto overflow-y-hidden" style="--delay:1">
   <div class="flex items-center justify-between mb-3">
     <h3 class="neu-section-title text-base">
       {year} 年碎碎念
     </h3>
-    <span class="text-[var(--text-muted)] text-xs">{totalThoughts} 条想法</span>
+    <span class="text-[var(--text-muted)] text-xs tabular-nums">{totalThoughts} 条想法</span>
   </div>
 
   <div class="heatmap-scroll">
@@ -49,13 +49,21 @@ const totalThoughts = Object.values(dateCounts).reduce((a, b) => a + b, 0)
     position: absolute;
     pointer-events: none;
     opacity: 0;
-    padding: 4px 8px;
-    border-radius: 6px;
+    padding: 0.28rem 0.72rem;
+    border-radius: 9999px;
+    corner-shape: round;
     font-size: 0.7rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
     font-family: var(--font-sans, sans-serif);
-    color: var(--text-primary);
-    background: var(--neu-bg);
-    box-shadow: 2px 2px 6px var(--neu-shadow-dark), -2px -2px 6px var(--neu-shadow-light);
+    color: var(--text-heading);
+    background: var(--lg-surface-strong);
+    backdrop-filter: blur(14px) saturate(185%);
+    -webkit-backdrop-filter: blur(14px) saturate(185%);
+    box-shadow:
+      0 8px 20px -6px var(--lg-shadow),
+      inset 0 1px 0 var(--lg-rim-top),
+      inset 0 -1px 0 var(--lg-rim-bottom);
     white-space: nowrap;
     transition: opacity 150ms ease;
     z-index: 10;
@@ -189,7 +197,7 @@ const totalThoughts = Object.values(dateCounts).reduce((a, b) => a + b, 0)
 
           const x = DOW_W + w * (cellSize + GAP)
           const y = LABEL_H + dow * (cellSize + GAP)
-          const r = Math.min(2, cellSize * 0.15)
+          const r = Math.min(3, cellSize * 0.28)
 
           ctx.globalAlpha = 1
 

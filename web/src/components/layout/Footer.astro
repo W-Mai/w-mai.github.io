@@ -23,10 +23,12 @@ import BusuanziFooter from '~/components/shared/BusuanziFooter.astro';
 <style>
 	footer {
 		padding: 2em 1em 6em 1em;
-		background: var(--bg-surface-glass);
-		backdrop-filter: blur(12px);
-		-webkit-backdrop-filter: blur(12px);
-		box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.06);
+		background: var(--lg-surface);
+		backdrop-filter: blur(18px) saturate(185%);
+		-webkit-backdrop-filter: blur(18px) saturate(185%);
+		box-shadow:
+			inset 0 1px 0 var(--lg-rim-top),
+			0 -4px 20px -10px var(--lg-shadow);
 		position: relative;
 		z-index: 10;
 		color: rgb(var(--gray));

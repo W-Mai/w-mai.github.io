@@ -20,7 +20,7 @@ const fallbackChar = getFallbackChar(name)
   href={url}
   target="_blank"
   rel="noopener noreferrer"
-  class="friend-card neu-card block rounded-2xl p-6
+  class="friend-card neu-card flex flex-col rounded-[1.85rem] p-6
          no-underline text-[var(--text-primary)]
          transition-all duration-200 ease-out
          focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
@@ -47,9 +47,9 @@ const fallbackChar = getFallbackChar(name)
     </div>
   </div>
   {tags && tags.length > 0 && (
-    <div class="flex flex-wrap gap-2 mt-4">
+    <div class="flex flex-wrap gap-2 mt-auto pt-4">
       {tags.map((tag) => (
-        <span class="friend-tag neu-inset text-xs px-3 py-1 rounded-lg text-[var(--text-secondary)]">
+        <span class="friend-tag neu-inset text-xs px-3 py-1 rounded-full text-[var(--text-secondary)]">
           {tag}
         </span>
       ))}
@@ -59,13 +59,18 @@ const fallbackChar = getFallbackChar(name)
 
 <style>
   .friend-card {
+    box-sizing: border-box;
     color: var(--text-primary) !important;
     will-change: transform, box-shadow;
   }
   .friend-card:hover {
     color: var(--text-primary) !important;
-    box-shadow: 2px 2px 5px var(--neu-shadow-dark), -2px -2px 5px var(--neu-shadow-light);
-    transform: translateY(-4px);
+    box-shadow:
+      6px 6px 12px var(--neu-shadow-dark),
+      -6px -6px 12px var(--neu-shadow-light),
+      inset 1px 1px 0 var(--neu-rim-top),
+      inset -1px -1px 0 var(--neu-rim-bottom);
+    transform: translateY(-3px);
   }
   .friend-card:active {
     box-shadow: inset 2px 2px 5px var(--neu-shadow-dark-strong), inset -2px -2px 5px var(--neu-shadow-light-strong);
@@ -74,18 +79,24 @@ const fallbackChar = getFallbackChar(name)
 
   /* Circular neumorphism ring for avatar image */
   .friend-avatar-ring {
+    corner-shape: round;
     background: var(--neu-bg);
-    box-shadow: 2px 2px 4px var(--neu-shadow-dark), -2px -2px 4px var(--neu-shadow-light);
+    box-shadow:
+      3px 3px 6px var(--neu-shadow-dark),
+      -3px -3px 6px var(--neu-shadow-light),
+      inset 0.75px 0.75px 0 var(--neu-rim-top);
   }
 
   /* Fallback avatar with inset neumorphism style */
   .friend-avatar-fallback {
+    corner-shape: round;
     background: var(--neu-bg);
     box-shadow: inset 2px 2px 4px var(--neu-shadow-dark-strong), inset -2px -2px 4px var(--neu-shadow-light-strong);
   }
 
-  /* Tag badge inherits neu-inset but with smaller shadow */
+  /* Tag badge inherits neu-inset with true pill corners */
   .friend-tag {
+    corner-shape: round;
     box-shadow: inset 2px 2px 4px var(--neu-shadow-dark-strong), inset -2px -2px 4px var(--neu-shadow-light-strong);
   }
 </style>

@@ -60,6 +60,7 @@ export default function SearchTrigger() {
           gap: 0.3em;
           height: 2.4em;
           border-radius: 9999px;
+          corner-shape: round;
           padding: 0 0.6em;
           cursor: pointer;
           color: rgb(var(--gray));

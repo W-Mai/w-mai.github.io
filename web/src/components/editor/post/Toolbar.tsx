@@ -56,8 +56,8 @@ const Toolbar: FC<ToolbarProps> = ({ editorView, activeFormats, onStickerOpen, o
   return (
     <div style={{
       display: 'flex', alignItems: 'center', gap: T.spacingLg,
-      padding: `${T.spacingLg} ${T.spacingXl}`,
-      background: T.colorBg,
+      padding: `${T.spacingMd} 0.75rem`,
+      background: 'transparent',
       flexWrap: 'wrap',
     }}>
       {TOOLBAR_GROUPS.map((group, gi) => (
@@ -72,24 +72,28 @@ const Toolbar: FC<ToolbarProps> = ({ editorView, activeFormats, onStickerOpen, o
                 className={!isActive ? 'editor-btn' : ''}
                 title={item.shortcut ? `${item.label} (${item.shortcut})` : item.label}
                 style={{
-                  background: T.colorBg,
+                  background: isActive ? T.lgPillBg : T.colorBg,
                   border: 'none',
-                  borderRadius: T.radiusSm,
+                  borderRadius: T.radiusPill,
                   cursor: editorView ? 'pointer' : 'default',
-                  padding: `4px ${T.spacingMd}`,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  height: '2rem',
+                  minWidth: '2rem',
+                  padding: '0 0.65rem',
                   fontSize: T.fontSizeSm,
                   fontWeight: isActive ? 700 : 500,
-                  color: isActive ? T.colorText : T.colorTextSecondary,
+                  color: isActive ? T.colorAccent : T.colorTextSecondary,
                   fontFamily: item.action === 'bold' || item.action === 'italic' || item.action === 'strikethrough'
                     ? 'serif' : T.fontSans,
                   fontStyle: item.action === 'italic' ? 'italic' : 'normal',
                   textDecoration: item.action === 'strikethrough' ? 'line-through' : 'none',
                   transition: `all ${T.transitionFast}`,
-                  lineHeight: 1.4,
-                  minWidth: '28px',
+                  lineHeight: 1,
                   textAlign: 'center',
                   opacity: editorView ? 1 : 0.4,
-                  boxShadow: isActive ? T.shadowInset : T.shadowBtn,
+                  boxShadow: isActive ? T.lgPillShadow : T.shadowBtn,
                 }}
               >
                 {item.icon}
@@ -105,11 +109,11 @@ const Toolbar: FC<ToolbarProps> = ({ editorView, activeFormats, onStickerOpen, o
           className="editor-btn"
           title="Insert Sticker"
           style={{
-            background: T.colorBg, border: 'none', borderRadius: T.radiusSm,
-            cursor: 'pointer', padding: `4px ${T.spacingMd}`,
+            background: T.colorBg, border: 'none', borderRadius: T.radiusPill,
+            cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            height: '2rem', minWidth: '2rem', padding: '0 0.65rem',
             fontSize: T.fontSizeSm, color: T.colorTextSecondary,
-            transition: `all ${T.transitionFast}`, lineHeight: 1.4,
-            minWidth: '28px', textAlign: 'center',
+            transition: `all ${T.transitionFast}`, lineHeight: 1,
             boxShadow: T.shadowBtn,
           }}
         >😀</button>
@@ -118,12 +122,12 @@ const Toolbar: FC<ToolbarProps> = ({ editorView, activeFormats, onStickerOpen, o
           className={!imageRailOpen ? 'editor-btn' : ''}
           title="Post Images"
           style={{
-            background: T.colorBg, border: 'none', borderRadius: T.radiusSm,
-            cursor: 'pointer', padding: `4px ${T.spacingMd}`,
-            fontSize: T.fontSizeSm, color: imageRailOpen ? T.colorText : T.colorTextSecondary,
-            transition: `all ${T.transitionFast}`, lineHeight: 1.4,
-            minWidth: '28px', textAlign: 'center',
-            boxShadow: imageRailOpen ? T.shadowInset : T.shadowBtn,
+            background: imageRailOpen ? T.lgPillBg : T.colorBg, border: 'none', borderRadius: T.radiusPill,
+            cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            height: '2rem', minWidth: '2rem', padding: '0 0.65rem',
+            fontSize: T.fontSizeSm, color: imageRailOpen ? T.colorAccent : T.colorTextSecondary,
+            transition: `all ${T.transitionFast}`, lineHeight: 1,
+            boxShadow: imageRailOpen ? T.lgPillShadow : T.shadowBtn,
             fontWeight: imageRailOpen ? 700 : 500,
           }}
         >🖼</button>
@@ -137,12 +141,12 @@ const Toolbar: FC<ToolbarProps> = ({ editorView, activeFormats, onStickerOpen, o
           aria-haspopup="dialog"
           aria-expanded={Boolean(attachmentsOpen)}
           style={{
-            background: T.colorBg, border: 'none', borderRadius: T.radiusSm,
-            cursor: editorView ? 'pointer' : 'default', padding: `4px ${T.spacingMd}`,
-            fontSize: T.fontSizeSm, color: attachmentsOpen ? T.colorText : T.colorTextSecondary,
-            transition: `all ${T.transitionFast}`, lineHeight: 1.4,
-            minWidth: '28px', textAlign: 'center', opacity: editorView ? 1 : 0.4,
-            boxShadow: attachmentsOpen ? T.shadowInset : T.shadowBtn,
+            background: attachmentsOpen ? T.lgPillBg : T.colorBg, border: 'none', borderRadius: T.radiusPill,
+            cursor: editorView ? 'pointer' : 'default', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            height: '2rem', minWidth: '2rem', padding: '0 0.65rem',
+            fontSize: T.fontSizeSm, color: attachmentsOpen ? T.colorAccent : T.colorTextSecondary,
+            transition: `all ${T.transitionFast}`, lineHeight: 1, opacity: editorView ? 1 : 0.4,
+            boxShadow: attachmentsOpen ? T.lgPillShadow : T.shadowBtn,
             fontWeight: attachmentsOpen ? 700 : 500,
           }}
         >📎</button>
@@ -152,11 +156,11 @@ const Toolbar: FC<ToolbarProps> = ({ editorView, activeFormats, onStickerOpen, o
           className="editor-btn"
           title="Export to WeChat"
           style={{
-            background: T.colorBg, border: 'none', borderRadius: T.radiusSm,
-            cursor: editorView ? 'pointer' : 'default', padding: `4px ${T.spacingMd}`,
+            background: T.colorBg, border: 'none', borderRadius: T.radiusPill,
+            cursor: editorView ? 'pointer' : 'default', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            height: '2rem', minWidth: '2rem', padding: '0 0.65rem',
             fontSize: T.fontSizeSm, color: T.colorTextSecondary,
-            transition: `all ${T.transitionFast}`, lineHeight: 1.4,
-            minWidth: '28px', textAlign: 'center',
+            transition: `all ${T.transitionFast}`, lineHeight: 1,
             opacity: editorView ? 1 : 0.4,
             boxShadow: T.shadowBtn,
           }}

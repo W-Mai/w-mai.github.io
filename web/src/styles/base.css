@@ -31,6 +31,7 @@
 
 html {
   scroll-behavior: smooth;
+  background-color: var(--neu-bg);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -42,7 +43,13 @@ body {
   margin: 0;
   padding: 0;
   text-align: left;
-  background: var(--neu-bg);
+  background-color: var(--neu-bg);
+  background-image:
+    radial-gradient(46rem 34rem at 14% 12%, var(--lg-caustic-1), transparent 72%),
+    radial-gradient(42rem 32rem at 86% 16%, var(--lg-caustic-2), transparent 72%),
+    radial-gradient(44rem 30rem at 50% 92%, var(--lg-caustic-3), transparent 74%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
   word-wrap: break-word;
   overflow-wrap: break-word;
   overflow-x: hidden;
@@ -86,7 +93,24 @@ table    { width: 100%; }
 img {
   max-width: 100%;
   height: auto;
-  border-radius: 8px;
+  border-radius: 12px;
+}
+img:not(.rounded-full) {
+  corner-shape: var(--corner-shape-g2);
+}
+
+/* Apply Apple G2 continuous corners globally to rectangular Tailwind rounded utilities,
+   while preserving true circles (.rounded-full, circular avatars) and sharp boxes (.rounded-none). */
+[class*="rounded-"]:not(.rounded-full):not(.rounded-none) {
+  corner-shape: var(--corner-shape-g2);
+}
+.rounded-full,
+.neu-avatar-ring,
+.neu-avatar-ring img,
+.friend-avatar-ring,
+.friend-avatar-ring img,
+.neu-comment-avatar {
+  corner-shape: round !important;
 }
 
 code {
@@ -95,12 +119,12 @@ code {
   border-radius: 2px;
 }
 
-pre          { padding: 1.5em; border-radius: 8px; }
+pre          { padding: 1.5em; border-radius: 8px; corner-shape: var(--corner-shape-g2); }
 pre > code   { all: unset; }
 
 blockquote {
-  border-left: 4px solid var(--accent);
-  padding: 0 0 0 20px;
+  border-left: none;
+  padding: 0.75rem 1.25rem;
   margin: 0;
   font-size: 1em;
 }
@@ -124,32 +148,77 @@ html.dark a          { color: var(--accent); }
 html.dark a:hover    { color: var(--accent-dark); }
 html.dark hr         { border-top-color: rgb(var(--gray-light)); }
 html.dark code       { background-color: var(--bg-code); }
-html.dark blockquote { border-left-color: var(--accent); }
 
 
 /* ==========================================================================
    § 5  PROSE / TYPOGRAPHY OVERRIDES
    ========================================================================== */
 
-.prose p { margin-bottom: 2em; }
+.prose p { margin-bottom: 1.75em; }
+
+/* Precision Neumorphic blockquote card with large Apple G2 continuous corners — pure optical depth, zero vertical bars */
+.prose blockquote {
+  border-left: none;
+  border-radius: 1.75rem;
+  corner-shape: var(--corner-shape-g2);
+  padding: 1.25rem 1.55rem;
+  margin: 1.75rem 0;
+  background: color-mix(in srgb, var(--neu-bg) 78%, transparent);
+  box-shadow:
+    inset 4px 4px 9px var(--neu-shadow-dark-strong),
+    inset -4px -4px 9px var(--neu-shadow-light-strong),
+    0 1px 0 var(--neu-rim-top);
+  font-style: normal;
+}
+.prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Inline code pill — tactile recessed G2 micro-chip */
+.prose :not(pre) > code {
+  background: color-mix(in srgb, var(--neu-bg) 82%, var(--bg-code));
+  border-radius: 0.65rem;
+  corner-shape: var(--corner-shape-g2);
+  padding: 0.14rem 0.48rem;
+  box-shadow:
+    inset 1.5px 1.5px 3px var(--neu-shadow-dark),
+    inset -1.5px -1.5px 3px var(--neu-shadow-light);
+  font-weight: 500;
+}
+
+/* Article illustrations framed with Precision Neumorphism + generous Apple G2 corners */
+.prose img:not(.sticker-inline):not(.sticker-block img):not(.rounded-full) {
+  border-radius: 1.75rem;
+  corner-shape: var(--corner-shape-g2);
+  box-shadow:
+    8px 10px 22px var(--neu-shadow-dark),
+    -6px -6px 16px var(--neu-shadow-light);
+}
 
 .prose .expressive-code,
 .prose .expressive-code figure {
   border: 1px solid var(--border-code-block) !important;
-  border-radius: 0.5rem !important;
+  border-radius: 1.75rem !important;
+  corner-shape: var(--corner-shape-g2);
   overflow: hidden;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06) !important;
+  box-shadow:
+    6px 8px 18px var(--neu-shadow-dark),
+    -5px -5px 14px var(--neu-shadow-light) !important;
 }
 
 html.dark .prose .expressive-code,
 html.dark .prose .expressive-code figure {
-  border-color: rgba(148, 163, 184, 0.25) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+  box-shadow:
+    8px 10px 22px rgba(0, 0, 0, 0.48),
+    -4px -4px 12px rgba(70, 78, 84, 0.25) !important;
 }
 
-html.dark .prose blockquote { border-left-color: var(--accent); }
+html.dark .prose blockquote { border-left: none; }
 html.dark .prose hr         { border-top-color: rgb(var(--gray-light)); }
-html.dark .prose code       { background-color: var(--bg-code); }
+html.dark .prose :not(pre) > code {
+  background: color-mix(in srgb, var(--neu-bg) 56%, var(--bg-code));
+}
 
 /* Prose table — thead keeps prose defaults, tbody gets neumorphism inset */
 .prose table {
@@ -176,7 +245,8 @@ html.dark .prose code       { background-color: var(--bg-code); }
 /* tbody: neumorphism inset container */
 .prose tbody {
   background: var(--neu-bg);
-  border-radius: 0.75rem;
+  border-radius: 1.5rem;
+  corner-shape: var(--corner-shape-g2);
   box-shadow:
     inset 4px 4px 8px var(--neu-shadow-dark-strong),
     inset -4px -4px 8px var(--neu-shadow-light-strong);
@@ -218,10 +288,10 @@ html.dark .prose code       { background-color: var(--bg-code); }
 }
 
 /* Round bottom corners of tbody */
-.prose tbody tr:first-child td:first-child { border-top-left-radius: 0.75rem; }
-.prose tbody tr:first-child td:last-child  { border-top-right-radius: 0.75rem; }
-.prose tbody tr:last-child td:first-child  { border-bottom-left-radius: 0.75rem; }
-.prose tbody tr:last-child td:last-child   { border-bottom-right-radius: 0.75rem; }
+.prose tbody tr:first-child td:first-child { border-top-left-radius: 1.5rem; }
+.prose tbody tr:first-child td:last-child  { border-top-right-radius: 1.5rem; }
+.prose tbody tr:last-child td:first-child  { border-bottom-left-radius: 1.5rem; }
+.prose tbody tr:last-child td:last-child   { border-bottom-right-radius: 1.5rem; }
 
 /* Override Tailwind prose border on tbody rows */
 .prose :where(tbody tr):not(:where([class~="not-prose"],[class~="not-prose"] *)) {

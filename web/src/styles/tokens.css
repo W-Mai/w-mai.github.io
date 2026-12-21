@@ -12,6 +12,26 @@
   --neu-cluster-bg:         #d5d9e0;
   --neu-gradient-light:     #f0f5fc;
   --neu-gradient-dark:      #cdd2d9;
+  --neu-rim-top:            rgba(255, 255, 255, 0.78);
+  --neu-rim-bottom:         rgba(148, 163, 184, 0.22);
+
+  /* ---- Apple G2 continuous corner geometry ---- */
+  --corner-shape-g2:        superellipse(1.65);
+
+  /* ---- Apple Liquid Glass floating optical chrome ---- */
+  --lg-surface:             rgba(246, 250, 255, 0.44);
+  --lg-surface-strong:      rgba(255, 255, 255, 0.62);
+  --lg-rim-top:             rgba(255, 255, 255, 0.94);
+  --lg-rim-bottom:          rgba(148, 163, 184, 0.28);
+  --lg-rim-side:            rgba(255, 255, 255, 0.55);
+  --lg-shadow:              rgba(72, 92, 126, 0.20);
+  --lg-pill-top:            rgba(255, 255, 255, 0.78);
+  --lg-pill-mid:            rgba(255, 255, 255, 0.36);
+  --lg-pill-bottom:         rgba(255, 255, 255, 0.60);
+  --lg-pill-glint:          rgba(255, 255, 255, 0.72);
+  --lg-caustic-1:           rgba(56, 189, 248, 0.16);
+  --lg-caustic-2:           rgba(251, 146, 60, 0.12);
+  --lg-caustic-3:           rgba(52, 211, 153, 0.12);
 
   /* ---- Editor-specific surfaces ---- */
   --editor-bg-secondary: #d9dee5;
@@ -201,13 +221,33 @@
 html.dark {
   /* ---- Neumorphism foundation ---- */
   --neu-bg:                 #2d3436;
-  --neu-shadow-dark:        rgb(30 32 34 / 0.7);
-  --neu-shadow-light:       rgb(55 59 61 / 0.5);
-  --neu-shadow-dark-strong: rgb(25 27 29 / 0.8);
-  --neu-shadow-light-strong:rgb(60 64 66 / 0.6);
+  --neu-shadow-dark:        rgb(20 23 25 / 0.78);
+  --neu-shadow-light:       rgb(66 73 77 / 0.46);
+  --neu-shadow-dark-strong: rgb(16 18 20 / 0.86);
+  --neu-shadow-light-strong:rgb(74 81 86 / 0.56);
   --neu-cluster-bg:         #262b2d;
-  --neu-gradient-light:     #3d4244;
-  --neu-gradient-dark:      #1f2426;
+  --neu-gradient-light:     #3b4245;
+  --neu-gradient-dark:      #212628;
+  --neu-rim-top:            rgba(255, 255, 255, 0.13);
+  --neu-rim-bottom:         rgba(0, 0, 0, 0.42);
+
+  /* ---- Apple G2 continuous corner geometry ---- */
+  --corner-shape-g2:        superellipse(1.65);
+
+  /* ---- Apple Liquid Glass floating optical chrome ---- */
+  --lg-surface:             rgba(44, 52, 56, 0.46);
+  --lg-surface-strong:      rgba(52, 61, 66, 0.66);
+  --lg-rim-top:             rgba(255, 255, 255, 0.34);
+  --lg-rim-bottom:          rgba(255, 255, 255, 0.08);
+  --lg-rim-side:            rgba(255, 255, 255, 0.16);
+  --lg-shadow:              rgba(0, 0, 0, 0.56);
+  --lg-pill-top:            rgba(255, 255, 255, 0.22);
+  --lg-pill-mid:            rgba(255, 255, 255, 0.07);
+  --lg-pill-bottom:         rgba(255, 255, 255, 0.14);
+  --lg-pill-glint:          rgba(255, 255, 255, 0.30);
+  --lg-caustic-1:           rgba(56, 189, 248, 0.12);
+  --lg-caustic-2:           rgba(168, 85, 247, 0.11);
+  --lg-caustic-3:           rgba(16, 185, 129, 0.10);
 
   /* ---- Editor-specific surfaces ---- */
   --editor-bg-secondary: #333839;
@@ -311,7 +351,7 @@ html.dark {
   --proj-banner-brightness: 0.92;
 
   /* ---- Homepage scroll choreography & sheet ---- */
-  --home-sheet-bg:          #2f3638;
+  --home-sheet-bg:          #2d3436;
   --home-sheet-lip:         rgba(255, 255, 255, 0.13);
   --home-sheet-shadow:      rgba(0, 0, 0, 0.56);
   --scroll-accent:          #60a5fa;

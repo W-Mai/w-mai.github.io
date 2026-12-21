@@ -193,6 +193,10 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
   return (
     <>
       <style>{`
+        .search-panel input {
+          border: none !important;
+          box-shadow: none !important;
+        }
         .search-panel *:focus,
         .search-panel *:focus-visible {
           outline: none !important;
@@ -216,10 +220,25 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
           to { opacity: 0; transform: scale(0.92) translateY(12px); }
         }
         .search-overlay {
+          backdrop-filter: blur(6px);
+          -webkit-backdrop-filter: blur(6px);
           animation: ${isOpen ? 'searchOverlayIn' : 'searchOverlayOut'} 0.2s ease both;
         }
         .search-panel {
-          animation: ${isOpen ? 'searchPanelIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)' : 'searchPanelOut 0.2s ease'} both;
+          border-radius: 2.25rem;
+          corner-shape: var(--corner-shape-g2);
+          background: var(--lg-surface-strong) !important;
+          backdrop-filter: blur(24px) saturate(195%);
+          -webkit-backdrop-filter: blur(24px) saturate(195%);
+          box-shadow:
+            0 24px 56px -14px var(--lg-shadow),
+            inset 0 1.5px 0 var(--lg-rim-top),
+            inset 0 -1px 0 var(--lg-rim-bottom),
+            inset 1px 0 0 var(--lg-rim-side) !important;
+          animation: ${isOpen ? 'searchPanelIn 0.28s cubic-bezier(0.22, 1, 0.36, 1)' : 'searchPanelOut 0.2s ease'} both;
+        }
+        html.has-lg-refraction .search-panel {
+          backdrop-filter: url(#lg-panel-filter) blur(8px) saturate(195%);
         }
         .search-result-item {
           transition: background 200ms ease, box-shadow 200ms ease, transform 200ms ease;
@@ -249,12 +268,12 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
-          className="search-panel neu-card rounded-2xl mx-4 w-full max-w-[calc(100vw-2rem)] sm:max-w-lg flex flex-col overflow-hidden outline-none"
+          className="search-panel neu-card mx-4 w-full max-w-[calc(100vw-2rem)] sm:max-w-lg flex flex-col overflow-hidden outline-none"
           onKeyDown={handleKeyDown}
         >
           {/* Search input */}
           <div className="p-4 pb-0">
-            <div className="neu-inset rounded-xl flex items-center gap-2 p-3 outline-none">
+            <div className="neu-inset rounded-[1.25rem] flex items-center gap-2 p-3 outline-none">
               <svg
                 className="w-4 h-4 flex-shrink-0"
                 style={{ color: 'var(--text-muted)' }}

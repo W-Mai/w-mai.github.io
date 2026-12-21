@@ -2,57 +2,80 @@
 import { getCollection } from 'astro:content'
 import WithSidebar from '~/layouts/WithSidebar.astro'
 import ProfileSidebar from '~/components/profile/ProfileSidebar.astro'
-import StatsDashboard from '~/components/profile/StatsDashboard.astro'
 import FormattedDate from '~/components/shared/FormattedDate.astro'
-import { fetchGitHubProfile } from '~/lib/github'
-import { computeBlogStats, stripMarkdown, countWords, estimateReadingTime } from '~/lib/blog/reading-stats'
-import { siteYear, siteMonth } from '~/lib/date-utils'
+import { fetchGitHubProfile, fetchGitHubRepos } from '~/lib/github'
+import { loadThoughts } from '~/data/thoughts'
+import { loadWishes } from '~/data/wishes'
+import { loadFriends } from '~/data/friends'
+import { getLanguageColor } from '~/lib/editor/lang-colors'
+import { computeSiteAnalytics } from '~/lib/stats-analytics'
 
-const profile = await fetchGitHubProfile()
+const [profile, repos, posts, thoughts, wishes, friends] = await Promise.all([
+  fetchGitHubProfile(),
+  fetchGitHubRepos(),
+  getCollection('blog'),
+  loadThoughts(),
+  loadWishes(),
+  loadFriends(),
+])
 
-const posts = await getCollection('blog')
-
-// Compute overall blog stats
-const blogStats = computeBlogStats(
-  posts.map((p) => ({ body: p.body ?? '', pubDate: p.data.pubDate }))
+const analytics = computeSiteAnalytics(
+  posts.map((p) => ({
+    id: p.id,
+    title: p.data.title,
+    body: p.body ?? '',
+    pubDate: p.data.pubDate,
+    category: p.data.category,
+    tags: p.data.tags,
+  })),
+  thoughts.map((t) => ({
+    id: t.id,
+    content: t.content,
+    createdAt: t.createdAt,
+    mood: t.mood,
+    tags: t.tags,
+  })),
 )
 
-// Post ranking: sorted by word count descending
-const postRanking = posts
-  .map((p) => {
-    const stripped = stripMarkdown(p.body ?? '')
-    const wc = countWords(stripped).total
-    const readMin = estimateReadingTime(p.body ?? '')
-    return {
-      title: p.data.title,
-      id: p.id,
-      wordCount: wc,
-      readingTime: readMin,
-      pubDate: p.data.pubDate,
-    }
-  })
-  .sort((a, b) => b.wordCount - a.wordCount)
-
-// Monthly frequency: group by YYYY-MM, sorted descending
-const monthlyMap = new Map<string, number>()
-for (const post of posts) {
-  const d = post.data.pubDate
-  const key = `${siteYear(d)}-${String(siteMonth(d)).padStart(2, '0')}`
-  monthlyMap.set(key, (monthlyMap.get(key) ?? 0) + 1)
+// GitHub language footprint & total stars
+const totalStars = repos.reduce((sum, r) => sum + (r.stargazers_count ?? 0), 0)
+const repoLangMap = new Map<string, number>()
+for (const r of repos) {
+  if (!r.language) continue
+  repoLangMap.set(r.language, (repoLangMap.get(r.language) ?? 0) + 1)
 }
-const monthlyFrequency = [...monthlyMap.entries()]
-  .sort((a, b) => b[0].localeCompare(a[0]))
-  .map(([period, count]) => ({ period, count }))
+const topRepoDenom = Math.max(1, repos.filter((r) => !!r.language).length)
+const topLanguages = [...repoLangMap.entries()]
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 6)
+  .map(([name, count]) => ({
+    name,
+    count,
+    pct: Math.round((count / topRepoDenom) * 100),
+    color: getLanguageColor(name),
+  }))
 
-// Yearly frequency: group by year, sorted descending
-const yearlyMap = new Map<string, number>()
-for (const post of posts) {
-  const year = String(siteYear(post.data.pubDate))
-  yearlyMap.set(year, (yearlyMap.get(year) ?? 0) + 1)
-}
-const yearlyFrequency = [...yearlyMap.entries()]
-  .sort((a, b) => b[0].localeCompare(a[0]))
-  .map(([year, count]) => ({ year, count }))
+// Wishes completion breakdown
+const doneWishes = wishes.filter((w) => w.status === 'done').length
+const doingWishes = wishes.filter((w) => w.status === 'doing').length
+const todoWishes = wishes.filter((w) => w.status === 'wish').length
+const wishCompletionPct = wishes.length > 0 ? Math.round((doneWishes / wishes.length) * 100) : 0
+
+// Format helpers
+const formatCompactWords = (n: number) =>
+  n >= 10000 ? `${(n / 10000).toFixed(1)}万` : n.toLocaleString()
+
+const totalReadHours = (analytics.totalReadingMinutes / 60).toFixed(1)
+const topCategory = analytics.categories[0]
+const categoryPalette = [
+  'var(--scroll-accent)',
+  'var(--nav-proj-text-hover)',
+  'var(--skill-highlight)',
+  'var(--accent-star)',
+  'var(--rank-bronze-text)',
+  'var(--text-muted)',
+]
+const TOP_VISIBLE_COUNT = 10
 ---
 
 <WithSidebar>
@@ -60,104 +83,1037 @@ const yearlyFrequency = [...yearlyMap.entries()]
     <ProfileSidebar profile={profile} showBio />
   </Fragment>
 
-  <h1 class="page-title anim-fade" style="--delay:0">📊 怼点统计</h1>
-  <p class="page-subtitle anim-fade" style="--delay:1">
-    俺写嘞文章，都搁这儿统计着嘞
-    <a href="/blog" class="neu-btn neu-link-btn ml-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-link)]">
-      ← 回去看文章
-    </a>
-  </p>
+  <!-- Header & Quick Actions -->
+  <header class="mb-8 anim-fade" style="--delay:0">
+    <h1 class="page-title mb-2">📊 创作观测台</h1>
+    <p class="page-subtitle mb-4">
+      字数、节律、主题基因与数字花园版图，一眼看清这些年都折腾了啥
+    </p>
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a href="/blog" class="neu-btn neu-link-btn gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-heading)]">
+        ← 回去看文章
+      </a>
+      <a href="/thoughts" class="neu-btn neu-link-btn gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-heading)]">
+        🧠 逛碎碎念
+      </a>
+      <a href="/projects" class="neu-btn neu-link-btn gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-heading)]">
+        🧩 看开源项目
+      </a>
+    </div>
+  </header>
 
-  <!-- Stats Dashboard -->
-  <div class="anim-fade" style="--delay:2">
-    <StatsDashboard
-      totalPosts={blogStats.totalPosts}
-      totalWords={blogStats.totalWords}
-      averageWords={blogStats.averageWords}
-      earliestDate={blogStats.earliestDate}
-      latestDate={blogStats.latestDate}
-    />
-  </div>
+  <!-- Section 1: Creation Overview Bento -->
+  <section class="neu-card stats-panel anim-fade mb-8" style="--delay:1">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+      <h2 class="neu-section-title m-0">
+        ✨ 全站概览
+        <span class="neu-section-divider"></span>
+      </h2>
+      {analytics.earliestRealDate && analytics.latestRealDate && (
+        <span class="stats-date-pill tabular-nums">
+          <FormattedDate date={analytics.earliestRealDate} />
+          <span class="mx-1 opacity-60">→</span>
+          <FormattedDate date={analytics.latestRealDate} />
+        </span>
+      )}
+    </div>
 
-  <!-- Post ranking -->
-  <section class="board-container neu-board mb-8 anim-fade" style="--delay:3">
-    <h2 class="neu-section-title mb-6">
-      🏆 文章排行
-      <span class="text-sm font-normal text-[var(--text-muted)] ml-1">{postRanking.length} 篇</span>
-      <span class="neu-section-divider"></span>
-    </h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4 mb-5">
+      <div class="neu-stat-cell stats-kpi">
+        <span class="stats-kpi-num tabular-nums">{analytics.totalPosts}</span>
+        <span class="stats-kpi-title">篇原创文章</span>
+        <span class="stats-kpi-sub tabular-nums">读完全部约 {totalReadHours} 小时</span>
+      </div>
 
-    <div class="space-y-3">
-      {postRanking.map((post, idx) => (
-        <a href={`/blog/${post.id}/`}
-           class="stats-rank-card neu-card neu-card-hover flex items-center gap-4 rounded-xl px-4 py-3
-                  no-underline transition-all duration-200 anim-fade"
-           style={`--delay:${3.5 + idx * 0.5}`}>
+      <div class="neu-stat-cell stats-kpi">
+        <span class="stats-kpi-num tabular-nums">{formatCompactWords(analytics.totalWords)}</span>
+        <span class="stats-kpi-title">累计产出字数</span>
+        <span class="stats-kpi-sub tabular-nums">中文 {analytics.chinesePct}% · 英文 {analytics.englishPct}%</span>
+      </div>
+
+      <div class="neu-stat-cell stats-kpi">
+        <span class="stats-kpi-num tabular-nums">{analytics.avgWords.toLocaleString()}</span>
+        <span class="stats-kpi-title">篇均字数</span>
+        <span class="stats-kpi-sub tabular-nums">中位 {analytics.medianWords.toLocaleString()} · 峰值 {analytics.maxWords.toLocaleString()}</span>
+      </div>
+
+      <div class="neu-stat-cell stats-kpi">
+        <span class="stats-kpi-num tabular-nums">{analytics.totalThoughts}</span>
+        <span class="stats-kpi-title">条碎碎念</span>
+        <span class="stats-kpi-sub tabular-nums">覆盖 {analytics.activeMonths} 个活跃月份</span>
+      </div>
+
+      <div class="neu-stat-cell stats-kpi">
+        <span class="stats-kpi-num tabular-nums">{totalStars.toLocaleString()}</span>
+        <span class="stats-kpi-title">GitHub Stars</span>
+        <span class="stats-kpi-sub tabular-nums">{profile.public_repos} 公开仓库 · {repos.length} 已索引</span>
+      </div>
+
+      <div class="neu-stat-cell stats-kpi">
+        <span class="stats-kpi-num tabular-nums" id="obs_site_pv">—</span>
+        <span class="stats-kpi-title">全站浏览 PV</span>
+        <span class="stats-kpi-sub tabular-nums">独立访客 <strong id="obs_site_uv">—</strong> UV</span>
+      </div>
+    </div>
+
+    <!-- Auto-synthesized Creator Persona Strip -->
+    <div class="stats-persona-strip">
+      <span class="stats-persona-chip">
+        {analytics.peakPhase.icon} {analytics.peakPhase.label}型创作者（{analytics.peakPhase.range} 占比 {analytics.peakPhase.pct}%）
+      </span>
+      {topCategory && (
+        <span class="stats-persona-chip">
+          🧭 主力赛道：{topCategory.name}（{topCategory.pct}%）
+        </span>
+      )}
+      {analytics.peakWordsYear && (
+        <span class="stats-persona-chip tabular-nums">
+          🚀 最高产年份：{analytics.peakWordsYear.year} 年（{formatCompactWords(analytics.peakWordsYear.words)} 字）
+        </span>
+      )}
+      <span class="stats-persona-chip tabular-nums">
+        💻 写了 {analytics.totalCodeBlocks} 段代码 · {analytics.totalImages} 张插图
+      </span>
+    </div>
+  </section>
+
+  <!-- Section 2: Yearly Output Trend & Circadian Rhythm -->
+  <section class="neu-card stats-panel anim-fade mb-8" style="--delay:2">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div>
+        <h2 class="neu-section-title m-0">
+          📈 年度产出与创作节律
+          <span class="neu-section-divider"></span>
+        </h2>
+        <p class="text-xs text-[var(--text-muted)] m-0 mt-1">
+          按真实年份统计{analytics.easterEggCount > 0 ? `（已自动过滤 ${analytics.easterEggCount} 条彩蛋年份记录）` : ''}
+        </p>
+      </div>
+
+      <!-- Liquid Glass Chart Mode Toggle -->
+      <div class="neu-tag-filter-capsule stats-mode-toggle" role="tablist" aria-label="年度图表指标切换" data-year-chart-toggle>
+        <button type="button" class="neu-tag-filter-item neu-filter-active" role="tab" aria-selected="true" data-chart-mode="words">
+          按字数
+        </button>
+        <button type="button" class="neu-tag-filter-item" role="tab" aria-selected="false" data-chart-mode="posts">
+          按篇数
+        </button>
+      </div>
+    </div>
+
+    <!-- Sculpted Vertical Bar Chart -->
+    {analytics.yearlyOutput.length > 0 && (
+      <div class="stats-year-chart-well neu-inset-subtle mb-6" data-year-chart data-mode="words">
+        <div class="stats-year-bars">
+          {analytics.yearlyOutput.map((y) => {
+            const isPeak = analytics.peakWordsYear?.year === y.year
+            return (
+              <div
+                class:list={['stats-year-col', isPeak && 'is-peak']}
+                data-words-pct={Math.max(8, y.wordsPct)}
+                data-posts-pct={Math.max(8, y.postsPct)}
+                data-words-label={formatCompactWords(y.words)}
+                data-posts-label={`${y.posts} 篇`}
+                data-stats-tip={`${y.year} 年 · ${y.posts} 篇文章 · ${y.words.toLocaleString()} 字（篇均 ${y.avgWords.toLocaleString()} 字）· ${y.thoughts} 条想法`}
+                tabindex="0"
+              >
+                <span class="stats-bar-val tabular-nums" data-bar-label>
+                  {formatCompactWords(y.words)}
+                </span>
+                <div class="stats-bar-track">
+                  <div
+                    class="stats-bar-fill"
+                    data-bar-fill
+                    style={`height: ${Math.max(8, y.wordsPct)}%`}
+                  />
+                </div>
+                <span class="stats-bar-year tabular-nums">{y.year}</span>
+                <span class="stats-bar-meta tabular-nums">{y.posts}篇 · {y.thoughts}念</span>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    )}
+
+    <!-- Sub-row: Circadian Time-of-Day + 12-Month Seasonality -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Time-of-day Rhythm -->
+      <div class="stats-sub-well neu-inset-subtle">
+        <div class="flex items-center justify-between mb-3.5">
+          <h3 class="text-sm font-bold text-[var(--text-heading)] m-0">🕒 24 小时创作节律</h3>
+          <span class="text-xs text-[var(--text-muted)]">文章 + 碎碎念发布时间</span>
+        </div>
+        <div class="space-y-2.5">
+          {analytics.timePhases.map((phase) => (
+            <div class:list={['stats-phase-row', phase.isPeak && 'is-peak']}>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-semibold text-[var(--text-primary)]">
+                  {phase.icon} {phase.label}
+                  <span class="text-[var(--text-muted)] font-normal ml-1 tabular-nums">{phase.range}</span>
+                </span>
+                <span class="tabular-nums font-bold text-[var(--text-heading)]">
+                  {phase.pct}% <span class="font-normal text-[var(--text-muted)]">({phase.count})</span>
+                </span>
+              </div>
+              <div class="stats-meter-track">
+                <div class="stats-meter-fill" style={`width: ${Math.max(3, phase.pct)}%`} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- 12-Month Seasonality Sparkline -->
+      <div class="stats-sub-well neu-inset-subtle flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-3.5">
+          <h3 class="text-sm font-bold text-[var(--text-heading)] m-0">🗓️ 季节性活跃度（1–12月）</h3>
+          <span class="text-xs text-[var(--text-muted)]">历年累计产出分布</span>
+        </div>
+        <div class="stats-month-grid">
+          {analytics.monthlySeasonality.map((m) => (
+            <div
+              class="stats-month-col"
+              data-stats-tip={`${m.label} · 历年累计 ${m.count} 次创作`}
+              tabindex="0"
+            >
+              <span class="stats-month-count tabular-nums">{m.count > 0 ? m.count : ''}</span>
+              <div class="stats-month-track">
+                {m.count > 0 && (
+                  <div
+                    class:list={['stats-month-fill', m.pct === 100 && 'is-peak']}
+                    style={`height: ${Math.max(12, m.pct)}%`}
+                  />
+                )}
+              </div>
+              <span class="stats-month-label tabular-nums">{m.month}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Topic, Length & Mood DNA -->
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8 anim-fade" style="--delay:3">
+    <!-- Left: Categories & Article Length Distribution -->
+    <div class="neu-card stats-panel flex flex-col justify-between gap-6">
+      <div>
+        <h2 class="neu-section-title mb-4">
+          🧭 主题分类版图
+          <span class="neu-section-divider"></span>
+        </h2>
+
+        <!-- Stacked Ribbon Bar -->
+        <div class="stats-ribbon-track mb-4" aria-label="文章分类占比条">
+          {analytics.categories.map((cat, i) => (
+            <a
+              href={`/blog/categories/${cat.name}/`}
+              class="stats-ribbon-seg"
+              style={`width: ${Math.max(3, cat.pct)}%; background: ${categoryPalette[i % categoryPalette.length]}`}
+              title={`${cat.name}：${cat.count} 篇 (${cat.pct}%)`}
+              aria-label={`${cat.name} ${cat.count} 篇，占比 ${cat.pct}%`}
+            />
+          ))}
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          {analytics.categories.map((cat, i) => (
+            <a
+              href={`/blog/categories/${cat.name}/`}
+              class="stats-legend-pill no-underline"
+            >
+              <span class="stats-legend-dot" style={`background: ${categoryPalette[i % categoryPalette.length]}`} />
+              <span class="text-[var(--text-primary)] font-semibold">{cat.name}</span>
+              <span class="text-[var(--text-muted)] tabular-nums">{cat.count} · {cat.pct}%</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-bold text-[var(--text-heading)] mb-3">📏 文章篇幅体裁</h3>
+        <div class="grid grid-cols-2 gap-3">
+          {analytics.lengthBuckets.map((b) => (
+            <div class="neu-inset-subtle stats-bucket-cell">
+              <div class="flex items-baseline justify-between gap-1 mb-1.5">
+                <span class="text-xs font-bold text-[var(--text-heading)]">{b.label}</span>
+                <span class="text-[11px] text-[var(--text-muted)] tabular-nums">{b.range}</span>
+              </div>
+              <div class="flex items-baseline justify-between mb-1.5">
+                <span class="text-lg font-bold tabular-nums text-[var(--text-heading)]">{b.count}</span>
+                <span class="text-xs tabular-nums text-[var(--text-muted)]">{b.pct}%</span>
+              </div>
+              <div class="stats-meter-track">
+                <div class="stats-meter-fill" style={`width: ${b.count > 0 ? Math.max(5, b.pct) : 0}%`} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Top Tags & Thought Mood Spectrum -->
+    <div class="neu-card stats-panel flex flex-col justify-between gap-6">
+      <div>
+        <h2 class="neu-section-title mb-4">
+          🏷️ 高频标签权重
+          <span class="neu-section-divider"></span>
+        </h2>
+        <div class="flex flex-wrap gap-2">
+          {analytics.topTags.map((t, i) => (
+            <a
+              href={`/blog/tags/${t.name}/`}
+              class:list={['neu-tag-chip stats-weighted-tag', i < 3 && 'is-top']}
+            >
+              <span>{t.name}</span>
+              <span class="stats-tag-count tabular-nums">{t.count}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-bold text-[var(--text-heading)] mb-3">🎭 碎碎念心情光谱</h3>
+        {analytics.moodSpectrum.length > 0 ? (
+          <div class="space-y-2.5">
+            {analytics.moodSpectrum.slice(0, 6).map((m) => (
+              <div class="flex items-center gap-3">
+                <span class="stats-mood-orb" aria-hidden="true">{m.name}</span>
+                <div class="flex-1 min-w-0">
+                  <div class="stats-meter-track">
+                    <div class="stats-meter-fill is-warm" style={`width: ${Math.max(6, m.pct)}%`} />
+                  </div>
+                </div>
+                <span class="text-xs font-semibold tabular-nums text-[var(--text-secondary)] w-16 text-right">
+                  {m.count} · {m.pct}%
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p class="text-xs text-[var(--text-muted)] m-0">暂无心情数据</p>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Curated Depth Leaderboard (Top 10 + Expandable) -->
+  <section class="board-container neu-board mb-8 anim-fade" style="--delay:4">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <h2 class="neu-section-title m-0">
+        🏆 深度长文殿堂
+        <span class="text-sm font-normal text-[var(--text-muted)] ml-1 tabular-nums">Top {Math.min(TOP_VISIBLE_COUNT, analytics.rankedPosts.length)} / 共 {analytics.rankedPosts.length} 篇</span>
+        <span class="neu-section-divider"></span>
+      </h2>
+      {analytics.rankedPosts.length > TOP_VISIBLE_COUNT && (
+        <button
+          type="button"
+          id="stats-rank-expand"
+          class="neu-btn neu-link-btn text-xs text-[var(--text-secondary)] hover:text-[var(--text-heading)] cursor-pointer"
+          aria-expanded="false"
+        >
+          展开全部 {analytics.rankedPosts.length} 篇 ▾
+        </button>
+      )}
+    </div>
+
+    <div class="space-y-3" id="stats-rank-list">
+      {analytics.rankedPosts.map((post, idx) => (
+        <a
+          href={`/blog/${post.id}/`}
+          class:list={[
+            'stats-rank-card neu-card neu-card-hover flex items-center gap-4 rounded-[1.65rem] px-4 sm:px-5 py-3.5 no-underline transition-all duration-200',
+            idx >= TOP_VISIBLE_COUNT && 'stats-rank-extra is-collapsed',
+          ]}
+        >
           <span class:list={[
-            'flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold',
+            'flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold tabular-nums',
             idx === 0 ? 'bg-[var(--rank-gold-bg)] text-[var(--rank-gold-text)]' :
-            idx === 1 ? 'bg-[var(--border-subtle)] text-[var(--text-secondary)]' :
+            idx === 1 ? 'bg-[var(--border-subtle)] text-[var(--text-heading)]' :
             idx === 2 ? 'bg-[var(--rank-bronze-bg)] text-[var(--rank-bronze-text)]' :
             'bg-[var(--border-subtle)] text-[var(--text-muted)]'
           ]}>
             {idx + 1}
           </span>
           <div class="flex-1 min-w-0">
-            <h3 class="text-sm font-semibold text-[var(--text-heading)] m-0 truncate">{post.title}</h3>
-            <p class="text-xs text-[var(--text-muted)] m-0 mt-0.5">
-              <FormattedDate date={post.pubDate} />
-            </p>
+            <div class="flex items-center gap-2 min-w-0">
+              <h3 class="text-sm font-semibold text-[var(--text-heading)] m-0 truncate">{post.title}</h3>
+              <span class="hidden sm:inline-flex stats-rank-cat">{post.category}</span>
+            </div>
+            <div class="flex items-center gap-3 mt-1.5">
+              <div class="stats-depth-track flex-1">
+                <div class="stats-depth-fill" style={`width: ${post.ratioOfMax}%`} />
+              </div>
+              <span class="text-[11px] text-[var(--text-muted)] tabular-nums shrink-0">
+                <FormattedDate date={post.pubDate} />
+              </span>
+            </div>
           </div>
-          <div class="flex-shrink-0 text-right">
-            <span class="block text-sm font-bold text-[var(--text-primary)]">{post.wordCount.toLocaleString()} 字</span>
-            <span class="block text-xs text-[var(--text-muted)]">{post.readingTime} 分钟</span>
+          <div class="flex-shrink-0 text-right tabular-nums">
+            <span class="block text-sm font-bold text-[var(--text-heading)]">{post.wordCount.toLocaleString()} 字</span>
+            <span class="block text-xs text-[var(--text-muted)]">约 {post.readingTime} 分钟</span>
           </div>
         </a>
       ))}
     </div>
   </section>
 
-  <!-- Monthly / Yearly frequency -->
-  <section class="board-container neu-board anim-fade" style="--delay:4">
-    <h2 class="neu-section-title mb-6">
-      📅 发布频率
-      <span class="neu-section-divider"></span>
-    </h2>
-
-    <!-- Yearly summary -->
-    <div class="mb-6">
-      <h3 class="text-base font-semibold text-[var(--text-primary)] mb-3">年度汇总</h3>
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-        {yearlyFrequency.map((item, idx) => (
-          <div class="neu-card neu-freq-card freq-card anim-fade"
-               style={`--delay:${4.5 + idx * 0.5}`}>
-            <span class="block text-lg font-bold text-[var(--text-heading)]">{item.count}</span>
-            <span class="text-xs text-[var(--text-muted)]">{item.year} 年</span>
-          </div>
-        ))}
+  <!-- Section 5: Digital Garden Footprint (Open Source Languages + Wishes & Friends) -->
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 anim-fade" style="--delay:5">
+    <!-- Open Source Languages -->
+    <div class="neu-card stats-panel">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="neu-section-title m-0">
+          🧩 开源技术栈 Top {topLanguages.length}
+          <span class="neu-section-divider"></span>
+        </h2>
+        <a href="/projects" class="text-xs text-[var(--text-muted)] hover:text-[var(--text-heading)] no-underline">全部项目 →</a>
       </div>
+      {topLanguages.length > 0 ? (
+        <div class="space-y-3">
+          {topLanguages.map((lang) => (
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="inline-flex items-center gap-2 font-semibold text-[var(--text-primary)]">
+                  <span class="stats-legend-dot" style={`background: ${lang.color}`} />
+                  {lang.name}
+                </span>
+                <span class="tabular-nums text-[var(--text-muted)]">{lang.count} 仓库 · {lang.pct}%</span>
+              </div>
+              <div class="stats-meter-track">
+                <div class="stats-meter-fill-custom" style={`width: ${Math.max(5, lang.pct)}%; background: ${lang.color}`} />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p class="text-xs text-[var(--text-muted)] m-0">暂无开源语言数据</p>
+      )}
     </div>
 
-    <!-- Monthly detail -->
-    <div>
-      <h3 class="text-base font-semibold text-[var(--text-primary)] mb-3">月度明细</h3>
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-        {monthlyFrequency.map((item, idx) => (
-          <div class="neu-card neu-freq-card freq-card anim-fade"
-               style={`--delay:${5 + idx * 0.5}`}>
-            <span class="block text-lg font-bold text-[var(--text-heading)]">{item.count}</span>
-            <span class="text-xs text-[var(--text-muted)]">{item.period}</span>
+    <!-- Garden Ecosystem Snapshot -->
+    <div class="neu-card stats-panel flex flex-col justify-between gap-4">
+      <div>
+        <h2 class="neu-section-title mb-4">
+          🌱 花园生态快照
+          <span class="neu-section-divider"></span>
+        </h2>
+
+        <div class="neu-inset-subtle stats-sub-well mb-4">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span class="font-bold text-[var(--text-heading)]">✅ 心愿单达成率</span>
+            <span class="font-bold tabular-nums text-[var(--text-heading)]">{wishCompletionPct}% ({doneWishes}/{wishes.length})</span>
           </div>
-        ))}
+          <div class="stats-meter-track mb-2.5">
+            <div class="stats-meter-fill is-green" style={`width: ${Math.max(4, wishCompletionPct)}%`} />
+          </div>
+          <div class="flex flex-wrap gap-3 text-[11px] text-[var(--text-muted)] tabular-nums">
+            <span>✅ 搞定了 {doneWishes}</span>
+            <span>🔨 在搞 {doingWishes}</span>
+            <span>✨ 想做 {todoWishes}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <a href="/friends" class="neu-stat-cell no-underline stats-mini-link">
+          <span class="text-lg font-bold tabular-nums text-[var(--text-heading)] block">{friends.length}</span>
+          <span class="text-[11px] text-[var(--text-muted)]">🤝 互链好友</span>
+        </a>
+        <div class="neu-stat-cell">
+          <span class="text-lg font-bold tabular-nums text-[var(--text-heading)] block">{analytics.totalCodeBlocks}</span>
+          <span class="text-[11px] text-[var(--text-muted)]">🧱 代码块</span>
+        </div>
+        <div class="neu-stat-cell">
+          <span class="text-lg font-bold tabular-nums text-[var(--text-heading)] block">{analytics.totalImages}</span>
+          <span class="text-[11px] text-[var(--text-muted)]">🖼️ 原创配图</span>
+        </div>
       </div>
     </div>
   </section>
+    <!-- Floating Apple Liquid Glass Tooltip (replaces native browser gray title tooltip) -->
+    <div id="stats-float-tip" class="stats-float-tip" role="tooltip" aria-hidden="true"></div>
 </WithSidebar>
 
+<script>
+  import { triggerReload } from '~/lib/busuanzi'
+
+  let statsAbort: AbortController | null = null
+
+  function initStatsObservatory() {
+    if (statsAbort) {
+      statsAbort.abort()
+      statsAbort = null
+    }
+    statsAbort = new AbortController()
+    const { signal } = statsAbort
+
+    // 1. Yearly chart mode switcher (按字数 / 按篇数)
+    const toggleWrap = document.querySelector<HTMLElement>('[data-year-chart-toggle]')
+    const chartWrap = document.querySelector<HTMLElement>('[data-year-chart]')
+    if (toggleWrap && chartWrap) {
+      const modeBtns = Array.from(toggleWrap.querySelectorAll<HTMLButtonElement>('[data-chart-mode]'))
+      const cols = Array.from(chartWrap.querySelectorAll<HTMLElement>('.stats-year-col'))
+
+      modeBtns.forEach((btn) => {
+        btn.addEventListener(
+          'click',
+          () => {
+            const mode = btn.dataset.chartMode === 'posts' ? 'posts' : 'words'
+            chartWrap.dataset.mode = mode
+            modeBtns.forEach((b) => {
+              const active = b === btn
+              b.classList.toggle('neu-filter-active', active)
+              b.setAttribute('aria-selected', String(active))
+            })
+            cols.forEach((col) => {
+              const fill = col.querySelector<HTMLElement>('[data-bar-fill]')
+              const label = col.querySelector<HTMLElement>('[data-bar-label]')
+              const pct = mode === 'posts' ? col.dataset.postsPct : col.dataset.wordsPct
+              const text = mode === 'posts' ? col.dataset.postsLabel : col.dataset.wordsLabel
+              if (fill && pct) fill.style.height = `${pct}%`
+              if (label && text) label.textContent = text
+            })
+          },
+          { signal },
+        )
+      })
+    }
+
+    // 2. Expand/collapse Top 10 depth leaderboard
+    const expandBtn = document.getElementById('stats-rank-expand')
+    const rankList = document.getElementById('stats-rank-list')
+    if (expandBtn && rankList) {
+      const extras = Array.from(rankList.querySelectorAll<HTMLElement>('.stats-rank-extra'))
+      const total = rankList.querySelectorAll('.stats-rank-card').length
+      expandBtn.addEventListener(
+        'click',
+        () => {
+          const expanded = expandBtn.getAttribute('aria-expanded') === 'true'
+          const next = !expanded
+          expandBtn.setAttribute('aria-expanded', String(next))
+          extras.forEach((el) => el.classList.toggle('is-collapsed', !next))
+          expandBtn.textContent = next ? '收起至 Top 10 ▴' : `展开全部 ${total} 篇 ▾`
+        },
+        { signal },
+      )
+    }
+
+    // 3. Apple Liquid Glass hover/focus tooltip for chart bars
+    const floatTip = document.getElementById('stats-float-tip')
+    if (floatTip) {
+      const tipTargets = document.querySelectorAll<HTMLElement>('[data-stats-tip]')
+      const showTip = (el: HTMLElement) => {
+        const text = el.dataset.statsTip
+        if (!text) return
+        floatTip.textContent = text
+        floatTip.setAttribute('aria-hidden', 'false')
+        floatTip.classList.add('is-visible')
+        const r = el.getBoundingClientRect()
+        const tipW = floatTip.offsetWidth || 200
+        const clampedLeft = Math.min(
+          Math.max(12 + tipW / 2, r.left + r.width / 2),
+          window.innerWidth - 12 - tipW / 2,
+        )
+        floatTip.style.left = `${clampedLeft}px`
+        floatTip.style.top = `${Math.max(12, r.top - 10)}px`
+      }
+      const hideTip = () => {
+        floatTip.classList.remove('is-visible')
+        floatTip.setAttribute('aria-hidden', 'true')
+      }
+      tipTargets.forEach((el) => {
+        el.addEventListener('mouseenter', () => showTip(el), { signal })
+        el.addEventListener('focus', () => showTip(el), { signal })
+        el.addEventListener('mouseleave', hideTip, { signal })
+        el.addEventListener('blur', hideTip, { signal })
+      })
+      window.addEventListener('scroll', hideTip, { passive: true, signal })
+    }
+
+    // 4. Live Busuanzi PV/UV hydration
+    const pvEl = document.getElementById('obs_site_pv')
+    const uvEl = document.getElementById('obs_site_uv')
+    if (pvEl && uvEl) {
+      triggerReload()
+        .then(() => {
+          let attempts = 0
+          const poll = setInterval(() => {
+            if (signal.aborted) {
+              clearInterval(poll)
+              return
+            }
+            const pv = document.getElementById('busuanzi_site_pv')?.innerText?.trim() ?? ''
+            const uv = document.getElementById('busuanzi_site_uv')?.innerText?.trim() ?? ''
+            if (/^\d+$/.test(pv) && /^\d+$/.test(uv)) {
+              clearInterval(poll)
+              pvEl.textContent = Number(pv).toLocaleString()
+              uvEl.textContent = Number(uv).toLocaleString()
+            } else if (++attempts > 100) {
+              clearInterval(poll)
+            }
+          }, 60)
+        })
+        .catch(() => {})
+    }
+  }
+
+  document.addEventListener('astro:page-load', initStatsObservatory)
+</script>
+
 <style>
-  /* Hover lift for frequency cards */
-  .freq-card:hover {
-    box-shadow: 3px 3px 6px var(--neu-shadow-dark), -3px -3px 6px var(--neu-shadow-light);
-    transform: translateY(-4px);
+  /* Large Apple G2 concentric section panels */
+  .stats-panel {
+    border-radius: 2rem;
+    corner-shape: var(--corner-shape-g2);
+    padding: 1.35rem;
+  }
+  @media (min-width: 640px) {
+    .stats-panel {
+      border-radius: 2.35rem;
+      padding: 1.75rem;
+    }
+  }
+  @media (min-width: 768px) {
+    .stats-panel {
+      border-radius: 2.65rem;
+      padding: 2rem;
+    }
+  }
+
+  .stats-date-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.8rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: color-mix(in srgb, var(--neu-bg) 72%, transparent);
+    box-shadow:
+      inset 2px 2px 4px var(--neu-shadow-dark-strong),
+      inset -2px -2px 4px var(--neu-shadow-light-strong),
+      0 1px 0 var(--neu-rim-top);
+  }
+
+  /* KPI Inset Cells */
+  .stats-kpi {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 0.85rem;
+    gap: 0.15rem;
+  }
+  .stats-kpi-num {
+    font-size: 1.55rem;
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-heading);
+  }
+  @media (min-width: 640px) {
+    .stats-kpi-num {
+      font-size: 1.8rem;
+    }
+  }
+  .stats-kpi-title {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .stats-kpi-sub {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    margin-top: 0.1rem;
+  }
+
+  /* Creator persona chips */
+  .stats-persona-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+  .stats-persona-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.36rem 0.85rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid));
+    backdrop-filter: blur(10px) saturate(180%);
+    -webkit-backdrop-filter: blur(10px) saturate(180%);
+    box-shadow:
+      0 6px 14px -6px var(--lg-shadow),
+      inset 0 1px 0 var(--lg-rim-top),
+      inset 0 -1px 0 var(--lg-rim-bottom);
+  }
+
+  /* Yearly bar chart */
+  .stats-mode-toggle {
+    padding: 0.35rem;
+    border-radius: 9999px;
+    corner-shape: round;
+  }
+  .stats-mode-toggle .neu-tag-filter-item {
+    border-radius: 9999px;
+    corner-shape: round;
+    min-height: 2rem;
+    padding: 0.2rem 0.85rem;
+  }
+  .stats-year-chart-well {
+    border-radius: 1.75rem;
+    corner-shape: var(--corner-shape-g2);
+    padding: 1.35rem 1.25rem 1.1rem;
+    overflow-x: auto;
+  }
+  .stats-year-bars {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(4rem, 1fr);
+    gap: 0.85rem;
+    align-items: end;
+    min-width: 24rem;
+  }
+  .stats-year-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .stats-bar-val {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .stats-year-col.is-peak .stats-bar-val {
+    color: var(--scroll-accent);
+  }
+  .stats-bar-track {
+    position: relative;
+    box-sizing: border-box;
+    width: 2rem;
+    height: 9.5rem;
+    padding: 3px;
+    border-radius: 9999px;
+    corner-shape: round;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    background: color-mix(in srgb, var(--neu-bg) 75%, transparent);
+    box-shadow:
+      inset 3px 3px 6px var(--neu-shadow-dark-strong),
+      inset -3px -3px 6px var(--neu-shadow-light-strong);
+  }
+  .stats-bar-fill {
+    width: 100%;
+    min-height: 1.625rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--scroll-accent) 82%, #ffffff),
+      var(--scroll-accent)
+    );
+    box-shadow:
+      0 3px 10px -2px color-mix(in srgb, var(--scroll-accent) 45%, transparent),
+      inset 0 1.5px 0.5px rgba(255, 255, 255, 0.55);
+    transition: height 420ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease;
+  }
+  .stats-year-col.is-peak .stats-bar-fill {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--skill-highlight) 70%, #ffffff),
+      var(--scroll-accent)
+    );
+    box-shadow:
+      0 4px 14px -2px color-mix(in srgb, var(--scroll-accent) 55%, transparent),
+      inset 0 1.5px 0.5px rgba(255, 255, 255, 0.65);
+  }
+  .stats-year-col:hover .stats-bar-fill,
+  .stats-year-col:focus-visible .stats-bar-fill {
+    filter: brightness(1.08);
+  }
+  .stats-year-col:focus-visible,
+  .stats-month-col:focus-visible {
+    outline: none;
+  }
+  .stats-bar-year {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-heading);
+  }
+  .stats-bar-meta {
+    font-size: 0.64rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* Sub-wells inside sections */
+  .stats-sub-well {
+    border-radius: 1.65rem;
+    corner-shape: var(--corner-shape-g2);
+    padding: 1.15rem 1.25rem;
+  }
+
+  /* Horizontal meters */
+  .stats-meter-track {
+    width: 100%;
+    height: 0.55rem;
+    padding: 1.5px;
+    border-radius: 9999px;
+    corner-shape: round;
+    background: var(--neu-bg);
+    box-shadow:
+      inset 2px 2px 4px var(--neu-shadow-dark-strong),
+      inset -2px -2px 4px var(--neu-shadow-light-strong);
+    overflow: hidden;
+  }
+  .stats-meter-fill,
+  .stats-meter-fill-custom {
+    height: 100%;
+    border-radius: 9999px;
+    corner-shape: round;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--scroll-accent) 65%, transparent),
+      var(--scroll-accent)
+    );
+    transition: width 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .stats-phase-row.is-peak .stats-meter-fill {
+    background: linear-gradient(90deg, var(--skill-highlight), var(--scroll-accent));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--scroll-accent) 50%, transparent);
+  }
+  .stats-meter-fill.is-warm {
+    background: linear-gradient(90deg, var(--accent-star), var(--rank-bronze-text));
+  }
+  .stats-meter-fill.is-green {
+    background: linear-gradient(90deg, var(--nav-proj-text), var(--nav-proj-text-hover));
+  }
+
+  /* 12-Month seasonality sparkline */
+  .stats-month-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0.35rem;
+    align-items: end;
+    padding-top: 0.5rem;
+  }
+  .stats-month-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .stats-month-count {
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    min-height: 0.85rem;
+  }
+  .stats-month-track {
+    box-sizing: border-box;
+    width: 1.15rem;
+    height: 6.2rem;
+    padding: 2px;
+    border-radius: 9999px;
+    corner-shape: round;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    background: var(--neu-bg);
+    box-shadow:
+      inset 1.5px 1.5px 3px var(--neu-shadow-dark-strong),
+      inset -1.5px -1.5px 3px var(--neu-shadow-light-strong);
+  }
+  .stats-month-fill {
+    width: 100%;
+    min-height: 0.9rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    background: linear-gradient(180deg, var(--nav-proj-text), var(--nav-proj-text-hover));
+  }
+  .stats-month-fill.is-peak {
+    background: linear-gradient(180deg, var(--skill-highlight), var(--scroll-accent));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--scroll-accent) 55%, transparent);
+  }
+  .stats-month-label {
+    font-size: 0.64rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  /* Category stacked ribbon */
+  .stats-ribbon-track {
+    display: flex;
+    gap: 3px;
+    height: 1rem;
+    padding: 3px;
+    border-radius: 9999px;
+    corner-shape: round;
+    background: var(--neu-bg);
+    box-shadow:
+      inset 2px 2px 5px var(--neu-shadow-dark-strong),
+      inset -2px -2px 5px var(--neu-shadow-light-strong);
+    overflow: hidden;
+  }
+  .stats-ribbon-seg {
+    height: 100%;
+    border-radius: 9999px;
+    corner-shape: round;
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+  .stats-ribbon-seg:hover {
+    opacity: 0.85;
+    transform: scaleY(1.1);
+  }
+  .stats-legend-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.72rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    font-size: 0.72rem;
+    background: var(--neu-bg);
+    box-shadow:
+      3px 3px 6px var(--neu-shadow-dark),
+      -3px -3px 6px var(--neu-shadow-light),
+      inset 0.75px 0.75px 0 var(--neu-rim-top);
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+  .stats-legend-pill:hover {
+    transform: translateY(-1px);
+  }
+  .stats-legend-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    corner-shape: round;
+    flex-shrink: 0;
+  }
+
+  /* Length buckets */
+  .stats-bucket-cell {
+    border-radius: 1.4rem;
+    corner-shape: var(--corner-shape-g2);
+    padding: 0.85rem 1rem;
+  }
+
+  /* Weighted tag pills */
+  .stats-weighted-tag {
+    gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 9999px;
+    corner-shape: round;
+  }
+  .stats-weighted-tag.is-top {
+    color: var(--text-heading);
+    font-weight: 700;
+    background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid));
+    box-shadow:
+      0 6px 14px -6px var(--lg-shadow),
+      inset 0 1px 0 var(--lg-rim-top),
+      inset 0 -1px 0 var(--lg-rim-bottom);
+  }
+  .stats-tag-count {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+  }
+
+  /* Mood orb */
+  .stats-mood-orb {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    corner-shape: round;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+    background: var(--neu-bg);
+    box-shadow:
+      3px 3px 6px var(--neu-shadow-dark),
+      -3px -3px 6px var(--neu-shadow-light),
+      inset 0.75px 0.75px 0 var(--neu-rim-top);
+  }
+
+  /* Depth leaderboard */
+  .stats-rank-extra.is-collapsed {
+    display: none;
+  }
+  .stats-rank-cat {
+    font-size: 0.66rem;
+    font-weight: 600;
+    padding: 0.12rem 0.52rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    color: var(--text-muted);
+    background: color-mix(in srgb, var(--neu-bg) 75%, transparent);
+    box-shadow:
+      inset 1.5px 1.5px 3px var(--neu-shadow-dark-strong),
+      inset -1.5px -1.5px 3px var(--neu-shadow-light-strong);
+    flex-shrink: 0;
+  }
+  .stats-depth-track {
+    height: 0.36rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    background: color-mix(in srgb, var(--neu-bg) 70%, transparent);
+    box-shadow:
+      inset 1px 1px 2px var(--neu-shadow-dark-strong),
+      inset -1px -1px 2px var(--neu-shadow-light-strong);
+    overflow: hidden;
+  }
+  .stats-depth-fill {
+    height: 100%;
+    border-radius: 9999px;
+    corner-shape: round;
+    background: linear-gradient(90deg, var(--scroll-accent), var(--skill-highlight));
+  }
+
+  .stats-mini-link {
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+  .stats-mini-link:hover {
+    transform: translateY(-2px);
+  }
+
+  /* Custom Apple Liquid Glass floating chart tooltip */
+  .stats-float-tip {
+    position: fixed;
+    z-index: 80;
+    pointer-events: none;
+    transform: translate(-50%, -100%) scale(0.96);
+    opacity: 0;
+    padding: 0.38rem 0.9rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    font-size: 0.74rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--text-heading);
+    background: var(--lg-surface-strong);
+    backdrop-filter: blur(18px) saturate(190%);
+    -webkit-backdrop-filter: blur(18px) saturate(190%);
+    box-shadow:
+      0 12px 28px -8px var(--lg-shadow),
+      inset 0 1.25px 0.5px var(--lg-rim-top),
+      inset 0 -1px 0.75px var(--lg-rim-bottom),
+      inset 1px 0 0.75px var(--lg-rim-side);
+    transition: opacity 160ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .stats-float-tip.is-visible {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
   }
 </style>

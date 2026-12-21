@@ -17,11 +17,16 @@ export const EDITOR_TOKENS = {
   colorWarning: '#f59e0b',
   colorWarningBg: 'var(--editor-warning-bg)',
 
-  // Neumorphism shadows — reference CSS variables
-  shadowRaised: '5px 5px 10px var(--neu-shadow-dark), -5px -5px 10px var(--neu-shadow-light)',
+  // Neumorphism & Liquid Glass surfaces — reference CSS variables
+  shadowRaised: '6px 6px 14px var(--neu-shadow-dark), -6px -6px 14px var(--neu-shadow-light), inset 1px 1px 0 var(--neu-rim-top), inset -1px -1px 0 var(--neu-rim-bottom)',
   shadowInset: 'inset 3px 3px 6px var(--neu-shadow-dark-strong), inset -3px -3px 6px var(--neu-shadow-light-strong)',
-  shadowBtn: '3px 3px 6px var(--neu-shadow-dark), -3px -3px 6px var(--neu-shadow-light)',
+  shadowBtn: '3px 3px 6px var(--neu-shadow-dark), -3px -3px 6px var(--neu-shadow-light), inset 0.75px 0.75px 0 var(--neu-rim-top)',
   shadowBtnHover: '1px 1px 3px var(--neu-shadow-dark), -1px -1px 3px var(--neu-shadow-light)',
+  lgSurface: 'var(--lg-surface)',
+  lgSurfaceStrong: 'var(--lg-surface-strong)',
+  lgPillBg: 'linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid) 58%, var(--lg-pill-bottom))',
+  lgPillShadow: '0 6px 16px -6px var(--lg-shadow), inset 0 1.25px 0.5px var(--lg-rim-top), inset 0 -1px 0.75px var(--lg-rim-bottom), inset 1px 0 0.75px var(--lg-rim-side)',
+  lgModalShadow: '0 24px 56px -14px var(--lg-shadow), inset 0 1.5px 0 var(--lg-rim-top), inset 0 -1px 0 var(--lg-rim-bottom), inset 1px 0 0 var(--lg-rim-side)',
 
   // Spacing
   spacingXs: '0.25rem',
@@ -41,11 +46,12 @@ export const EDITOR_TOKENS = {
   fontSizeBase: '0.9375rem',
   fontSizeLg: '1rem',
 
-  // Border radius
-  radiusSm: '0.5rem',
-  radiusMd: '0.75rem',
-  radiusLg: '1rem',
-  radiusXl: '1.5rem',
+  // Generous concentric Apple G2 border radius scale
+  radiusSm: '0.85rem',
+  radiusMd: '1.15rem',
+  radiusLg: '1.75rem',
+  radiusXl: '2.5rem',
+  radiusPill: '9999px',
 
   // Transitions
   transitionFast: '150ms ease',

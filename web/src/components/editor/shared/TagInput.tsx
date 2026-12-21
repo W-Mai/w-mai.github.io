@@ -103,16 +103,18 @@ const TagInput: FC<TagInputProps> = ({ tags, allTags, onChange }) => {
 
   const dropdown = (open || closing) && (suggestions.length > 0 || isNew) && dropdownPos && typeof document !== 'undefined'
     ? createPortal(
-        <div style={{
+        <div className="rounded-[1.75rem]" style={{
           position: 'absolute',
           top: dropdownPos.top,
           left: dropdownPos.left,
           width: dropdownPos.width,
-          background: T.colorBg,
-          borderRadius: '1.5rem',
-          boxShadow: '6px 6px 12px var(--neu-shadow-dark), -6px -6px 12px var(--neu-shadow-light)',
+          background: T.lgSurfaceStrong,
+          backdropFilter: 'blur(22px) saturate(190%)',
+          WebkitBackdropFilter: 'blur(22px) saturate(190%)',
+          borderRadius: T.radiusLg,
+          boxShadow: T.lgModalShadow,
           zIndex: 9999,
-          padding: '0.5rem',
+          padding: '0.55rem',
           transformOrigin: 'top left',
           animation: closing
             ? 'tag-dropdown-out 180ms ease forwards'

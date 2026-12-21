@@ -158,9 +158,9 @@ const PreviewPanel: FC<PreviewPanelProps> = ({ slug, refreshKey, scrollRatio }) 
   }
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', padding: '0 0.75rem 0.75rem 0.35rem', boxSizing: 'border-box' }}>
       <div style={{
-        padding: `${T.spacingSm} ${T.spacingLg}`, background: T.colorBg,
+        padding: `${T.spacingSm} ${T.spacingLg}`, background: 'transparent',
         fontSize: T.fontSizeXs, color: T.colorTextMuted,
         display: 'flex', alignItems: 'center', gap: T.spacingMd,
       }}>
@@ -187,8 +187,8 @@ const PreviewPanel: FC<PreviewPanelProps> = ({ slug, refreshKey, scrollRatio }) 
             });
           }}
           style={{
-            background: T.colorBg, border: 'none', borderRadius: T.radiusSm,
-            padding: `2px ${T.spacingMd}`, cursor: 'pointer',
+            background: T.colorBg, border: 'none', borderRadius: T.radiusPill,
+            padding: `4px ${T.spacingLg}`, cursor: 'pointer',
             fontSize: T.fontSizeXs, color: T.colorTextSecondary,
             boxShadow: T.shadowBtn,
             transition: `all ${T.transitionFast}`,
@@ -197,11 +197,14 @@ const PreviewPanel: FC<PreviewPanelProps> = ({ slug, refreshKey, scrollRatio }) 
           ↻ Refresh
         </button>
       </div>
-      <div style={{ flex: 1, position: 'relative' }}>
+      <div className="neu-inset-subtle" style={{
+        flex: 1, position: 'relative', borderRadius: T.radiusXl, overflow: 'hidden',
+        boxShadow: T.shadowInset,
+      }}>
         <iframe
           ref={iframeRef}
           title="Blog Preview"
-          style={{ width: '100%', height: '100%', border: 'none', background: 'var(--neu-bg)' }}
+          style={{ width: '100%', height: '100%', border: 'none', background: 'transparent' }}
         />
         {/* Screenshot overlay to prevent flash during reload */}
         {snapshot && (

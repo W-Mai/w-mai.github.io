@@ -19,7 +19,7 @@ const QR_SIZE = 96;
 const BAR_H = 140;
 const CARD_H = 630 + BAR_H;
 const PADDING = 64;
-const RADIUS = 32;
+const RADIUS = 48;
 
 async function generateCard(
   ogUrl: string,
@@ -74,7 +74,7 @@ async function generateCard(
 
   // White rounded rect behind QR
   ctx.fillStyle = '#ffffff';
-  roundRect(ctx, qrX - 6, qrY - 6, QR_SIZE + 12, QR_SIZE + 12, 8);
+  roundRect(ctx, qrX - 6, qrY - 6, QR_SIZE + 12, QR_SIZE + 12, 16);
   ctx.fill();
   ctx.drawImage(qrImg, qrX, qrY, QR_SIZE, QR_SIZE);
 
@@ -262,9 +262,42 @@ const ShareCard: FC<ShareCardProps> = ({ ogUrl, pageUrl, title, avatarUrl }) => 
             @keyframes shareOverlayOut { from { opacity: 1 } to { opacity: 0 } }
             @keyframes sharePanelIn { from { opacity: 0; transform: scale(0.92) translateY(12px) } to { opacity: 1; transform: scale(1) translateY(0) } }
             @keyframes sharePanelOut { from { opacity: 1; transform: scale(1) translateY(0) } to { opacity: 0; transform: scale(0.92) translateY(12px) } }
+            .share-overlay {
+              backdrop-filter: blur(12px) saturate(160%);
+              -webkit-backdrop-filter: blur(12px) saturate(160%);
+            }
+            .share-modal-panel {
+              border-radius: 2.5rem;
+              corner-shape: var(--corner-shape-g2);
+              background: var(--lg-surface-strong);
+              backdrop-filter: blur(24px) saturate(195%);
+              -webkit-backdrop-filter: blur(24px) saturate(195%);
+              box-shadow:
+                0 24px 56px -14px var(--lg-shadow),
+                inset 0 1.5px 0 var(--lg-rim-top),
+                inset 0 -1px 0 var(--lg-rim-bottom),
+                inset 1px 0 0 var(--lg-rim-side);
+            }
+            .share-preview-well {
+              border-radius: 1.5rem;
+              corner-shape: var(--corner-shape-g2);
+              background: color-mix(in srgb, var(--neu-bg) 52%, transparent);
+              box-shadow:
+                inset 3px 3px 7px var(--neu-shadow-dark-strong),
+                inset -3px -3px 7px var(--neu-shadow-light-strong),
+                0 1px 0 var(--lg-rim-top);
+            }
+            .share-primary-pill {
+              background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid) 58%, var(--lg-pill-bottom));
+              box-shadow:
+                0 8px 18px -6px var(--lg-shadow),
+                inset 0 1.25px 0.5px var(--lg-rim-top),
+                inset 0 -1px 0.75px var(--lg-rim-bottom),
+                inset 1px 0 0.75px var(--lg-rim-side);
+            }
           `}</style>
           <div
-            className="fixed inset-0 z-[2000] flex items-center justify-center p-4"
+            className="share-overlay fixed inset-0 z-[2000] flex items-center justify-center p-4"
             style={{
               background: 'var(--overlay-bg)',
               animation: `${isOpen ? 'shareOverlayIn' : 'shareOverlayOut'} 0.2s ease both`,
@@ -272,13 +305,16 @@ const ShareCard: FC<ShareCardProps> = ({ ogUrl, pageUrl, title, avatarUrl }) => 
             onClick={(e) => { if (e.target === e.currentTarget) handleClose(); }}
           >
             <div
-              className="neu-card rounded-2xl max-w-[calc(100vw-2rem)] sm:max-w-lg w-full flex flex-col overflow-hidden"
+              role="dialog"
+              aria-modal="true"
+              aria-label="分享卡片"
+              className="share-modal-panel max-w-[calc(100vw-2rem)] sm:max-w-lg w-full flex flex-col overflow-hidden p-4 gap-3.5"
               style={{
-                animation: `${isOpen ? 'sharePanelIn 0.25s cubic-bezier(0.34,1.56,0.64,1)' : 'sharePanelOut 0.2s ease'} both`,
+                animation: `${isOpen ? 'sharePanelIn 0.28s cubic-bezier(0.22,1,0.36,1)' : 'sharePanelOut 0.2s ease'} both`,
               }}
             >
-              {/* Preview */}
-              <div className="p-4">
+              {/* Concentric G2 Preview Well (2.5rem outer = 1.5rem inner + 1rem padding) */}
+              <div className="share-preview-well overflow-hidden p-1">
                 {generating ? (
                   <div className="share-placeholder">
                     生成中…
@@ -287,8 +323,7 @@ const ShareCard: FC<ShareCardProps> = ({ ogUrl, pageUrl, title, avatarUrl }) => 
                   <img
                     src={previewUrl}
                     alt="Share card preview"
-                    className="w-full rounded-xl"
-                    style={{ boxShadow: 'inset 2px 2px 5px var(--neu-shadow-dark), inset -2px -2px 5px var(--neu-shadow-light)' }}
+                    className="w-full block rounded-none"
                   />
                 ) : (
                   <div className="share-placeholder">
@@ -298,24 +333,32 @@ const ShareCard: FC<ShareCardProps> = ({ ogUrl, pageUrl, title, avatarUrl }) => 
               </div>
 
               {/* Actions */}
-              <div
-                className="flex items-center justify-end gap-3 px-4 py-3 border-t"
-                style={{ borderColor: 'var(--border-subtle)' }}
-              >
+              <div className="flex items-center justify-between gap-3 px-1">
                 <button
-                  onClick={handleDownload}
-                  disabled={!previewUrl}
-                  className="neu-btn neu-link-btn gap-1 text-sm text-[var(--text-muted)] hover:text-[var(--text-link)]"
+                  type="button"
+                  onClick={handleClose}
+                  className="neu-btn neu-link-btn gap-1 text-sm text-[var(--text-muted)] hover:text-[var(--text-heading)] cursor-pointer"
                 >
-                  💾 下载
+                  ✕ 关闭
                 </button>
-                <button
-                  onClick={handleCopy}
-                  disabled={!previewUrl}
-                  className="neu-btn neu-link-btn gap-1 text-sm text-[var(--text-primary)] hover:text-[var(--text-link)]"
-                >
-                  {copied ? '✅ 已复制' : '📋 复制图片'}
-                </button>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleDownload}
+                    disabled={!previewUrl}
+                    className="neu-btn neu-link-btn gap-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-heading)] cursor-pointer"
+                  >
+                    💾 下载
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    disabled={!previewUrl}
+                    className="neu-link-btn share-primary-pill gap-1.5 text-sm font-semibold text-[var(--text-heading)] border-none cursor-pointer"
+                  >
+                    {copied ? '✅ 已复制' : '📋 复制图片'}
+                  </button>
+                </div>
               </div>
             </div>
           </div>

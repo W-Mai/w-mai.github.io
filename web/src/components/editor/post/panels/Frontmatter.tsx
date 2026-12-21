@@ -26,20 +26,20 @@ const labelStyle: React.CSSProperties = {
   marginBottom: T.spacingXs,
 };
 
-/** Shared base styles for text inputs and textareas */
+/** Shared base styles for text inputs and textareas — borderless recessed G2 wells */
 const inputBaseStyle: React.CSSProperties = {
   width: '100%',
   boxSizing: 'border-box' as const,
-  padding: `${T.spacingXs} ${T.spacingSm}`,
-  background: T.colorBg,
-  border: `1px solid ${T.colorBorderLight}`,
-  borderRadius: T.radiusSm,
+  padding: `${T.spacingMd} ${T.spacingLg}`,
+  background: 'color-mix(in srgb, var(--neu-bg) 78%, transparent)',
+  border: 'none',
+  borderRadius: '1rem',
   fontSize: T.fontSizeSm,
   fontFamily: T.fontSans,
   color: T.colorText,
   boxShadow: T.shadowInset,
   outline: 'none',
-  transition: `border-color ${T.transitionFast}`,
+  transition: `box-shadow ${T.transitionFast}`,
 };
 
 /** Shared styles for the clear (×) button on optional fields */
@@ -186,28 +186,29 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
   return (
     <>
     <div style={{
-      padding: `${T.spacingLg} ${T.spacingLg} ${T.spacing3xl}`,
+      padding: `0.5rem 0.75rem 1.5rem`,
       fontFamily: T.fontSans,
     }}>
-    <div style={{
+    <div className="neu-card" style={{
       padding: `${T.spacingXl} ${T.spacing2xl}`,
-      background: T.colorBg,
+      background: 'color-mix(in srgb, var(--neu-bg) 76%, transparent)',
       display: 'grid',
       gridTemplateColumns: '1fr 1fr',
-      gap: T.spacingMd,
+      gap: T.spacingLg,
       borderRadius: T.radiusLg,
       boxShadow: T.shadowRaised,
     }}>
       {/* AI suggest button */}
       <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end' }}>
         <button
+          className="editor-btn"
           onClick={handleAiSuggest}
           disabled={aiLoading || !slug}
           style={{
-            padding: `${T.spacingXs} ${T.spacingMd}`,
+            padding: `${T.spacingSm} ${T.spacingLg}`,
             background: T.colorBg,
-            border: `1px solid ${T.colorBorderLight}`,
-            borderRadius: T.radiusSm,
+            border: 'none',
+            borderRadius: T.radiusPill,
             fontSize: T.fontSizeSm,
             fontFamily: T.fontSans,
             color: T.colorTextSecondary,
@@ -286,13 +287,14 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
           <label style={{ ...labelStyle, marginBottom: 0 }}>Hero Image</label>
           <div style={{ display: 'flex', gap: T.spacingXs, alignItems: 'center' }}>
             <button
+              className="editor-btn"
               onClick={() => setShowImageGen(true)}
               disabled={!slug || !local.title}
               style={{
-                padding: `1px ${T.spacingSm}`,
+                padding: `2px ${T.spacingMd}`,
                 background: T.colorBg,
-                border: `1px solid ${T.colorBorderLight}`,
-                borderRadius: T.radiusSm,
+                border: 'none',
+                borderRadius: T.radiusPill,
                 fontSize: T.fontSizeXs,
                 fontFamily: T.fontSans,
                 color: T.colorTextSecondary,
@@ -341,25 +343,27 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
             )}
           </button>
 
-          {/* Image picker dropdown — neumorphism style */}
+          {/* Image picker dropdown — Apple Liquid Glass G2 panel */}
           {(showImagePicker || pickerClosing) && (
-            <div style={{
+            <div className="rounded-[1.75rem]" style={{
               position: 'absolute',
               top: '100%',
               left: 0,
               right: 0,
               zIndex: 100,
               marginTop: T.spacingSm,
-              background: T.colorBg,
+              background: T.lgSurfaceStrong,
+              backdropFilter: 'blur(22px) saturate(190%)',
+              WebkitBackdropFilter: 'blur(22px) saturate(190%)',
               border: 'none',
               borderRadius: T.radiusLg,
-              boxShadow: T.shadowRaised,
+              boxShadow: T.lgModalShadow,
               maxHeight: '280px',
               overflow: 'auto',
               padding: T.spacingMd,
               animation: pickerClosing
                 ? 'heroPickerOut 0.2s ease both'
-                : 'heroPickerIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both',
+                : 'heroPickerIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both',
             }}>
               <style>{`
                 @keyframes heroPickerOut {

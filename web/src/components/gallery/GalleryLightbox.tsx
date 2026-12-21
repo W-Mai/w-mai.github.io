@@ -106,12 +106,51 @@ export default function GalleryLightbox({
           to { opacity: 0; transform: scale(0.92) }
         }
         .lb-overlay {
+          backdrop-filter: blur(18px) saturate(160%);
+          -webkit-backdrop-filter: blur(18px) saturate(160%);
           animation: ${isOpen ? 'lbOverlayIn' : 'lbOverlayOut'} 0.2s ease both;
         }
         .lb-content {
           animation: ${isOpen
-            ? 'lbImageIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)'
+            ? 'lbImageIn 0.3s cubic-bezier(0.22, 1, 0.36, 1)'
             : 'lbImageOut 0.2s ease'} both;
+        }
+        .lb-glass-orb {
+          corner-shape: round;
+          border: none;
+          cursor: pointer;
+          background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-surface-strong));
+          backdrop-filter: blur(16px) saturate(190%);
+          -webkit-backdrop-filter: blur(16px) saturate(190%);
+          box-shadow:
+            0 12px 28px -6px var(--lg-shadow),
+            inset 0 1.5px 0.5px var(--lg-rim-top),
+            inset 0 -1px 1px var(--lg-rim-bottom);
+        }
+        .lb-glass-orb:hover {
+          transform: scale(1.06);
+        }
+        .lb-glass-orb:active {
+          transform: scale(0.95);
+        }
+        .lb-photo-frame {
+          border-radius: 1.75rem;
+          corner-shape: var(--corner-shape-g2);
+          box-shadow:
+            0 24px 60px -16px rgba(0, 0, 0, 0.52),
+            0 0 0 1px var(--lg-rim-side);
+        }
+        .lb-caption-pill {
+          border-radius: 9999px;
+          corner-shape: round;
+          padding: 0.45rem 1.15rem;
+          background: linear-gradient(180deg, rgba(15, 23, 42, 0.52), rgba(15, 23, 42, 0.68));
+          backdrop-filter: blur(16px) saturate(185%);
+          -webkit-backdrop-filter: blur(16px) saturate(185%);
+          box-shadow:
+            0 12px 28px -8px rgba(0, 0, 0, 0.45),
+            inset 0 1.2px 0.5px rgba(255, 255, 255, 0.45),
+            inset 0 -1px 0.5px rgba(255, 255, 255, 0.12);
         }
       `}</style>
 
@@ -127,10 +166,10 @@ export default function GalleryLightbox({
         <button
           type="button"
           onClick={handleClose}
-          className="neu-btn fixed top-4 right-4 z-[2001]
+          className="lb-glass-orb fixed top-5 right-5 z-[2001]
                      flex items-center justify-center w-12 h-12 rounded-full
-                     text-[var(--text-secondary)]
-                     transition-all duration-200"
+                     text-[var(--text-heading)]
+                     transition-transform duration-200"
           aria-label="关闭"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -145,10 +184,10 @@ export default function GalleryLightbox({
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); goPrev() }}
-            className="neu-btn fixed left-4 top-1/2 z-[2001] -translate-y-1/2
+            className="lb-glass-orb fixed left-5 top-1/2 z-[2001] -translate-y-1/2
                        flex items-center justify-center w-12 h-12 rounded-full
-                       text-[var(--text-secondary)]
-                       transition-all duration-200"
+                       text-[var(--text-heading)]
+                       transition-transform duration-200"
             aria-label="上一张"
           >
             <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -163,10 +202,10 @@ export default function GalleryLightbox({
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); goNext() }}
-            className="neu-btn fixed right-4 top-1/2 z-[2001] -translate-y-1/2
+            className="lb-glass-orb fixed right-5 top-1/2 z-[2001] -translate-y-1/2
                        flex items-center justify-center w-12 h-12 rounded-full
-                       text-[var(--text-secondary)]
-                       transition-all duration-200"
+                       text-[var(--text-heading)]
+                       transition-transform duration-200"
             aria-label="下一张"
           >
             <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -181,33 +220,31 @@ export default function GalleryLightbox({
           <img
             src={image.src}
             alt={image.alt}
-            className="max-w-full max-h-[75vh] rounded-lg object-contain select-none"
+            className="lb-photo-frame max-w-full max-h-[75vh] object-contain select-none"
           />
-          {(image.title || (image.tags && image.tags.length > 0)) && (
-            <div className="flex flex-col items-center gap-2">
+          {(image.title || (image.tags && image.tags.length > 0) || images.length > 1) && (
+            <div className="lb-caption-pill flex flex-wrap items-center justify-center gap-2.5">
               {image.title && (
-                <span className="text-white text-lg font-semibold">{image.title}</span>
+                <span className="text-white text-sm font-semibold">{image.title}</span>
               )}
               {image.tags && image.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2 justify-center">
+                <div className="flex flex-wrap gap-1.5 justify-center">
                   {image.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="px-2.5 py-0.5 text-xs text-white/80 rounded-full
-                                 bg-white/15"
+                      className="px-2.5 py-0.5 text-xs text-white/85 rounded-full bg-white/15"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
               )}
+              {images.length > 1 && (
+                <span className="text-xs text-white/70 tabular-nums">
+                  {index + 1} / {images.length}
+                </span>
+              )}
             </div>
-          )}
-          {/* Counter */}
-          {images.length > 1 && (
-            <span className="text-sm text-white/50">
-              {index + 1} / {images.length}
-            </span>
           )}
         </div>
       </div>
