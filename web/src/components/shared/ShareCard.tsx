@@ -246,6 +246,9 @@ const ShareCard: FC<ShareCardProps> = ({ ogUrl, pageUrl, title, avatarUrl }) => 
     <>
       {/* Trigger button */}
       <button
+        type="button"
+        data-share-card-trigger
+        data-lg-touch="glass"
         onClick={handleOpen}
         className="neu-btn neu-link-btn gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text-link)]"
         title="生成分享卡片"

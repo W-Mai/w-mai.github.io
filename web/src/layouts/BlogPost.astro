@@ -9,6 +9,7 @@ import FormattedDate from '~/components/shared/FormattedDate.astro';
 import Giscus from '~/components/shared/Giscus.astro';
 import Header from '~/components/layout/Header.astro';
 import SeriesNav from '~/components/blog/SeriesNav.astro';
+import ReadingEnhancements from '~/components/blog/ReadingEnhancements.astro';
 import ShareCard from '~/components/shared/ShareCard';
 import Sidebar from '~/components/layout/Sidebar.astro';
 import TagChip from '~/components/blog/TagChip.astro';
@@ -131,20 +132,6 @@ if (hasSidebar) {
 			.neu-hero-img img {
 				display: block;
 			}
-			/* Reading progress light rail tucked neatly beneath the Liquid Glass header */
-			.article-progress-rail {
-				position: fixed;
-				top: var(--header-height, 84px);
-				left: 0;
-				height: 2px;
-				width: 0%;
-				z-index: 99;
-				pointer-events: none;
-				border-radius: 0 9999px 9999px 0;
-				background: linear-gradient(90deg, color-mix(in srgb, var(--scroll-accent) 45%, transparent), var(--scroll-accent));
-				box-shadow: 0 0 10px color-mix(in srgb, var(--scroll-accent) 60%, transparent);
-				transition: width 80ms linear;
-			}
 			.article-meta-bar {
 				font-variant-numeric: tabular-nums;
 			}
@@ -154,7 +141,6 @@ if (hasSidebar) {
 			}
 			html[data-embed] body > header,
 			html[data-embed] body > footer,
-			html[data-embed] #progress-bar,
 			html[data-embed] .embed-hide {
 				display: none !important;
 			}
@@ -170,10 +156,8 @@ if (hasSidebar) {
 		</style>
 	</head>
 	<body class="neu-bg">
-		<!-- Reading progress light rail -->
-		<div id="progress-bar" class="article-progress-rail" aria-hidden="true"></div>
-
 		<Header />
+		<ReadingEnhancements articleTitle={title} />
 
 		<div class="main-layout">
 			{hasSidebar && (
@@ -356,22 +340,6 @@ if (hasSidebar) {
 				} catch { /* graceful degradation */ }
 			}
 			document.addEventListener('astro:page-load', initTypography);
-		</script>
-
-		<script>
-			function initProgressBar() {
-				const bar = document.getElementById('progress-bar');
-				if (!bar) return;
-				function updateProgress() {
-					const scrollTop = window.scrollY;
-					const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-					const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-					bar!.style.width = pct + '%';
-				}
-				window.addEventListener('scroll', updateProgress, { passive: true });
-				updateProgress();
-			}
-			document.addEventListener('astro:page-load', initProgressBar)
 		</script>
 	</body>
 </html>

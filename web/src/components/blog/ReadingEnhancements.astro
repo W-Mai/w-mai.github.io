@@ -1,0 +1,1062 @@
+---
+/**
+ * Unified BlogPost Reading Craft Suite (Astro SSG + View Transitions safe):
+ * - 09: Full-capsule vitrification Reading Island (clear -> frosted opaque left-to-right + TOC)
+ * - 05: Code block Liquid Glass language badge + spring-morphing Copy capsule
+ * - 13: Text selection Liquid Glass quote/share bar (reuses existing ShareCard modal)
+ * - 14: Prose image Liquid Glass Lightbox with 1x/2x zoom & caption pill
+ * - 16: Internal /blog/* link hover Liquid Glass preview card (reuses /search-index.json)
+ */
+
+interface Props {
+  articleTitle: string;
+}
+
+const { articleTitle } = Astro.props;
+---
+
+<!-- 09: Vitrifying Full-Capsule Reading Island (replaces flat top progress line) -->
+<div
+  id="reading-island-wrap"
+  class="reading-island-wrap embed-hide"
+  data-article-title={articleTitle}
+>
+  <button
+    type="button"
+    id="reading-island-pill"
+    class="reading-island-pill"
+    data-lg-touch="glass"
+    aria-expanded="false"
+    aria-controls="reading-island-toc"
+    aria-label="展开文章目录与阅读进度"
+  >
+    <span class="reading-island-fill" id="reading-island-fill" aria-hidden="true"></span>
+    <span class="reading-island-label" id="reading-island-label">{articleTitle}</span>
+    <span class="reading-island-meta" id="reading-island-meta">0% · ▾</span>
+  </button>
+  <nav
+    id="reading-island-toc"
+    class="reading-island-toc"
+    aria-label="文章章节快速跳转"
+  ></nav>
+</div>
+
+<!-- 13: Text Selection Liquid Glass Bar -->
+<div id="selection-glass-bar" class="selection-glass-bar embed-hide" role="toolbar" aria-label="划词操作">
+  <button type="button" class="sel-glass-btn" data-sel-action="quote">❞ 引用复制</button>
+  <button type="button" class="sel-glass-btn" data-sel-action="share">✨ 分享卡片</button>
+</div>
+
+<!-- 14: Liquid Glass Image Lightbox -->
+<div
+  id="blog-glass-lightbox"
+  class="blog-glass-lightbox embed-hide"
+  role="dialog"
+  aria-modal="true"
+  aria-label="图片放大预览"
+>
+  <div class="bgl-backdrop" data-bgl-close></div>
+  <div class="bgl-stage">
+    <img id="bgl-img" class="bgl-img" src="" alt="" />
+  </div>
+  <div class="bgl-toolbar">
+    <span id="bgl-caption" class="bgl-caption"></span>
+    <button type="button" id="bgl-zoom-btn" class="bgl-btn" data-lg-touch="glass">2× 缩放</button>
+    <button type="button" class="bgl-btn" data-bgl-close data-lg-touch="glass" aria-label="关闭图片预览">✕</button>
+  </div>
+</div>
+
+<!-- 16: Internal Link Hover Liquid Glass Preview Card -->
+<div id="link-glass-popover" class="link-glass-popover embed-hide" role="tooltip" aria-hidden="true">
+  <div class="lgp-kicker">✍️ 站内文章</div>
+  <div class="lgp-title" id="lgp-title"></div>
+  <div class="lgp-desc" id="lgp-desc"></div>
+</div>
+
+<script>
+  import { playMicroSfx } from '~/lib/micro-acoustics';
+
+  interface SearchIndexEntry {
+    slug?: string;
+    title?: string;
+    description?: string;
+    type?: string;
+  }
+
+  let cachedPostMap: Map<string, SearchIndexEntry> | null = null;
+  let postMapPromise: Promise<Map<string, SearchIndexEntry>> | null = null;
+
+  function loadPostPreviewMap(): Promise<Map<string, SearchIndexEntry>> {
+    if (cachedPostMap) return Promise.resolve(cachedPostMap);
+    if (postMapPromise) return postMapPromise;
+    postMapPromise = fetch('/search-index.json')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((entries: SearchIndexEntry[]) => {
+        const map = new Map<string, SearchIndexEntry>();
+        for (const item of entries) {
+          if (item && (!item.type || item.type === 'post') && item.slug) {
+            map.set(item.slug.replace(/^\/+|\/+$/g, ''), item);
+          }
+        }
+        cachedPostMap = map;
+        return map;
+      })
+      .catch(() => new Map<string, SearchIndexEntry>());
+    return postMapPromise;
+  }
+
+  let disposeReading: (() => void) | null = null;
+
+  function initReadingEnhancements() {
+    if (disposeReading) {
+      disposeReading();
+      disposeReading = null;
+    }
+
+    if (document.documentElement.hasAttribute('data-embed')) return;
+
+    const prose = document.querySelector<HTMLElement>('article .prose');
+    if (!prose) return;
+
+    const cleanups: (() => void)[] = [];
+
+    // =========================================================================
+    // 09. Vitrifying Full-Capsule Reading Island + Click-to-Expand TOC
+    // =========================================================================
+    const islandWrap = document.getElementById('reading-island-wrap');
+    const islandPill = document.getElementById('reading-island-pill');
+    const islandFill = document.getElementById('reading-island-fill');
+    const islandLabel = document.getElementById('reading-island-label');
+    const islandMeta = document.getElementById('reading-island-meta');
+    const islandToc = document.getElementById('reading-island-toc');
+    const articleTitle = islandWrap?.dataset.articleTitle || document.title;
+
+    if (islandWrap && islandPill && islandFill && islandLabel && islandMeta && islandToc) {
+      const headings = Array.from(prose.querySelectorAll<HTMLElement>('h2, h3')).filter(
+        (h) => (h.textContent || '').trim().length > 0,
+      );
+
+      // Ensure every heading has an id for reliable TOC jumps
+      headings.forEach((h, idx) => {
+        if (!h.id) h.id = `sec-h-${idx + 1}`;
+      });
+
+      islandToc.innerHTML = '';
+      const tocButtons: HTMLButtonElement[] = [];
+      if (headings.length > 0) {
+        headings.forEach((h) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = h.tagName === 'H3' ? 'island-toc-item is-sub' : 'island-toc-item';
+          btn.textContent = (h.textContent || '').trim();
+          btn.addEventListener('click', () => {
+            const headerH = document.querySelector('header')?.getBoundingClientRect().height ?? 84;
+            const y = Math.max(0, h.getBoundingClientRect().top + window.scrollY - headerH - 64);
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
+            closeToc();
+            playMicroSfx('glass');
+          });
+          islandToc.appendChild(btn);
+          tocButtons.push(btn);
+        });
+      } else {
+        islandPill.setAttribute('aria-label', '回到文章顶部');
+      }
+
+      const closeToc = () => {
+        islandWrap.classList.remove('is-toc-open');
+        islandPill.setAttribute('aria-expanded', 'false');
+      };
+
+      const onPillClick = (e: Event) => {
+        e.stopPropagation();
+        if (headings.length === 0) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        const open = islandWrap.classList.toggle('is-toc-open');
+        islandPill.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+
+      const onDocClick = (e: Event) => {
+        if (!islandWrap.contains(e.target as Node)) closeToc();
+      };
+
+      const onDocKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') closeToc();
+      };
+
+      let rafId = 0;
+      const syncIsland = () => {
+        rafId = 0;
+        const scrollTop = window.scrollY;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100));
+        const show = scrollTop > 220 && maxScroll > 260;
+
+        islandWrap.classList.toggle('is-visible', show);
+        if (!show) closeToc();
+
+        islandPill.style.setProperty('--prog', `${pct.toFixed(1)}%`);
+        islandFill.style.setProperty('--meniscus-op', pct < 3 || pct > 97 ? '0' : '0.88');
+        const chevron = headings.length > 0 ? ' · ▾' : '';
+        islandMeta.textContent = pct >= 99 ? `100%${headings.length > 0 ? ' · ✓' : ''}` : `${Math.round(pct)}%${chevron}`;
+
+        if (headings.length > 0) {
+          const probe = (document.querySelector('header')?.getBoundingClientRect().height ?? 84) + 110;
+          let activeIdx = 0;
+          for (let i = 0; i < headings.length; i++) {
+            if (headings[i].getBoundingClientRect().top <= probe) {
+              activeIdx = i;
+            }
+          }
+          islandLabel.textContent = (headings[activeIdx].textContent || articleTitle).trim();
+          tocButtons.forEach((b, i) => b.classList.toggle('is-active', i === activeIdx));
+        }
+      };
+
+      const scheduleIsland = () => {
+        if (!rafId) rafId = requestAnimationFrame(syncIsland);
+      };
+
+      islandPill.addEventListener('click', onPillClick);
+      document.addEventListener('click', onDocClick);
+      document.addEventListener('keydown', onDocKey);
+      window.addEventListener('scroll', scheduleIsland, { passive: true });
+      window.addEventListener('resize', scheduleIsland, { passive: true });
+      syncIsland();
+
+      cleanups.push(() => {
+        if (rafId) cancelAnimationFrame(rafId);
+        islandPill.removeEventListener('click', onPillClick);
+        document.removeEventListener('click', onDocClick);
+        document.removeEventListener('keydown', onDocKey);
+        window.removeEventListener('scroll', scheduleIsland);
+        window.removeEventListener('resize', scheduleIsland);
+      });
+    }
+
+    // =========================================================================
+    // 05. Code Block Liquid Glass Language Pill + Spring-Morphing Copy Capsule
+    // Wrap the outer .expressive-code container (or standalone <pre>) so our
+    // Liquid Glass badges stay outside Expressive Code's `all: revert` reset!
+    // =========================================================================
+    prose.querySelectorAll<HTMLPreElement>('pre:not(.mermaid):not([data-code-enhanced])').forEach((pre) => {
+      pre.dataset.codeEnhanced = '1';
+      const ecRoot = pre.closest<HTMLElement>('.expressive-code');
+      const hostTarget = ecRoot ?? pre;
+      if (hostTarget.parentElement?.classList.contains('prose-code-frame')) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'prose-code-frame';
+      hostTarget.parentNode?.insertBefore(wrapper, hostTarget);
+      wrapper.appendChild(hostTarget);
+
+      const codeEl = pre.querySelector('code');
+      const rawLang =
+        pre.getAttribute('data-language') ||
+        Array.from(codeEl?.classList ?? [])
+          .find((c) => c.startsWith('language-'))
+          ?.replace(/^language-/, '') ||
+        '';
+      const cleanLang = rawLang && rawLang !== 'plaintext' && rawLang !== 'text' ? rawLang : 'code';
+
+      const langBadge = document.createElement('span');
+      langBadge.className = 'code-glass-lang';
+      langBadge.textContent = cleanLang;
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'code-glass-copy';
+      copyBtn.dataset.lgTouch = 'glass';
+      copyBtn.setAttribute('aria-label', '复制代码');
+      copyBtn.innerHTML = '<span class="cgc-icon">📋</span><span class="cgc-text">Copy</span>';
+
+      let resetTimer: number | null = null;
+      copyBtn.addEventListener('click', async () => {
+        // Extract clean line-by-line code text (supports Expressive Code .ec-line)
+        const ecLines = pre.querySelectorAll<HTMLElement>('.ec-line');
+        const text =
+          ecLines.length > 0
+            ? Array.from(ecLines).map((l) => l.textContent ?? '').join('\n')
+            : codeEl?.textContent ?? pre.textContent ?? '';
+        let ok = false;
+        try {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        } catch {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ok = document.execCommand('copy');
+            ta.remove();
+          } catch {
+            ok = false;
+          }
+        }
+        if (ok) {
+          playMicroSfx('glass');
+          if (resetTimer) window.clearTimeout(resetTimer);
+          copyBtn.classList.add('is-copied');
+          copyBtn.innerHTML = '<span class="cgc-icon">✓</span><span class="cgc-text">已复制</span>';
+          resetTimer = window.setTimeout(() => {
+            copyBtn.classList.remove('is-copied');
+            copyBtn.innerHTML = '<span class="cgc-icon">📋</span><span class="cgc-text">Copy</span>';
+          }, 1600);
+        }
+      });
+
+      wrapper.appendChild(langBadge);
+      wrapper.appendChild(copyBtn);
+    });
+
+    // =========================================================================
+    // 13. Text Selection Liquid Glass Quote & Share Bar
+    // =========================================================================
+    const selBar = document.getElementById('selection-glass-bar');
+    if (selBar) {
+      let currentSelectedText = '';
+      const hideSelBar = () => {
+        selBar.classList.remove('is-visible');
+        currentSelectedText = '';
+      };
+
+      const checkSelection = () => {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
+          hideSelBar();
+          return;
+        }
+        const range = sel.getRangeAt(0);
+        if (!prose.contains(range.commonAncestorContainer)) {
+          hideSelBar();
+          return;
+        }
+        const text = sel.toString().trim().replace(/\s+/g, ' ');
+        if (text.length < 4 || text.length > 420) {
+          hideSelBar();
+          return;
+        }
+        const rect = range.getBoundingClientRect();
+        if (!rect.width && !rect.height) {
+          hideSelBar();
+          return;
+        }
+        currentSelectedText = text;
+        const barW = 196;
+        const left = Math.max(barW / 2 + 12, Math.min(window.innerWidth - barW / 2 - 12, rect.left + rect.width / 2));
+        const top = Math.max(58, rect.top - 10);
+        selBar.style.left = `${left.toFixed(1)}px`;
+        selBar.style.top = `${top.toFixed(1)}px`;
+        selBar.classList.add('is-visible');
+      };
+
+      const onMouseUp = () => window.setTimeout(checkSelection, 16);
+      const onScrollHide = () => {
+        if (selBar.classList.contains('is-visible')) hideSelBar();
+      };
+      const onSelClick = async (e: Event) => {
+        const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-sel-action]');
+        if (!btn) return;
+        const action = btn.dataset.selAction;
+        if (action === 'quote' && currentSelectedText) {
+          const payload = `「${currentSelectedText}」\n—— ${articleTitle}\n${window.location.href}`;
+          try {
+            await navigator.clipboard.writeText(payload);
+            playMicroSfx('glass');
+            const orig = btn.textContent;
+            btn.textContent = '✓ 已带出处复制';
+            window.setTimeout(() => {
+              btn.textContent = orig;
+              hideSelBar();
+              window.getSelection()?.removeAllRanges();
+            }, 950);
+          } catch {
+            hideSelBar();
+          }
+        } else if (action === 'share') {
+          hideSelBar();
+          window.getSelection()?.removeAllRanges();
+          const shareTrigger = document.querySelector<HTMLButtonElement>('[data-share-card-trigger]');
+          shareTrigger?.click();
+        }
+      };
+
+      document.addEventListener('mouseup', onMouseUp);
+      document.addEventListener('touchend', onMouseUp);
+      window.addEventListener('scroll', onScrollHide, { passive: true });
+      selBar.addEventListener('click', onSelClick);
+
+      cleanups.push(() => {
+        document.removeEventListener('mouseup', onMouseUp);
+        document.removeEventListener('touchend', onMouseUp);
+        window.removeEventListener('scroll', onScrollHide);
+        selBar.removeEventListener('click', onSelClick);
+      });
+    }
+
+    // =========================================================================
+    // 14. Liquid Glass Image Lightbox (1x / 2x zoom + caption pill)
+    // =========================================================================
+    const lb = document.getElementById('blog-glass-lightbox');
+    const lbImg = document.getElementById('bgl-img') as HTMLImageElement | null;
+    const lbCaption = document.getElementById('bgl-caption');
+    const lbZoomBtn = document.getElementById('bgl-zoom-btn');
+
+    if (lb && lbImg && lbCaption && lbZoomBtn) {
+      const closeLb = () => {
+        lb.classList.remove('is-open');
+        lbImg.classList.remove('is-zoomed');
+        lbZoomBtn.textContent = '2× 缩放';
+        document.body.style.overflow = '';
+      };
+
+      const openLb = (img: HTMLImageElement) => {
+        lbImg.src = img.currentSrc || img.src;
+        lbImg.alt = img.alt || '';
+        lbCaption.textContent = img.alt?.trim() || '图片预览';
+        lbImg.classList.remove('is-zoomed');
+        lbZoomBtn.textContent = '2× 缩放';
+        lb.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        playMicroSfx('glass');
+      };
+
+      const toggleZoom = () => {
+        const zoomed = lbImg.classList.toggle('is-zoomed');
+        lbZoomBtn.textContent = zoomed ? '1× 还原' : '2× 缩放';
+      };
+
+      const onProseImgClick = (e: Event) => {
+        const img = (e.target as HTMLElement | null)?.closest<HTMLImageElement>('img');
+        if (!img || !prose.contains(img)) return;
+        if (
+          img.classList.contains('sticker-inline') ||
+          img.classList.contains('rounded-full') ||
+          img.closest('.sticker-block') ||
+          img.closest('a') ||
+          img.closest('[data-attachment-card]')
+        ) {
+          return;
+        }
+        e.preventDefault();
+        openLb(img);
+      };
+
+      // Mark eligible content images with zoom cursor
+      prose.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
+        if (
+          !img.classList.contains('sticker-inline') &&
+          !img.classList.contains('rounded-full') &&
+          !img.closest('.sticker-block') &&
+          !img.closest('a') &&
+          !img.closest('[data-attachment-card]')
+        ) {
+          img.classList.add('prose-zoomable-img');
+        }
+      });
+
+      const onLbClick = (e: Event) => {
+        if ((e.target as HTMLElement | null)?.closest('[data-bgl-close]')) {
+          closeLb();
+        }
+      };
+      const onLbKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape' && lb.classList.contains('is-open')) closeLb();
+      };
+
+      prose.addEventListener('click', onProseImgClick);
+      lbImg.addEventListener('click', toggleZoom);
+      lbZoomBtn.addEventListener('click', toggleZoom);
+      lb.addEventListener('click', onLbClick);
+      document.addEventListener('keydown', onLbKey);
+
+      cleanups.push(() => {
+        closeLb();
+        prose.removeEventListener('click', onProseImgClick);
+        lbImg.removeEventListener('click', toggleZoom);
+        lbZoomBtn.removeEventListener('click', toggleZoom);
+        lb.removeEventListener('click', onLbClick);
+        document.removeEventListener('keydown', onLbKey);
+      });
+    }
+
+    // =========================================================================
+    // 16. Internal Link Hover Liquid Glass Preview Card (reuses /search-index.json)
+    // =========================================================================
+    const popover = document.getElementById('link-glass-popover');
+    const popTitle = document.getElementById('lgp-title');
+    const popDesc = document.getElementById('lgp-desc');
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    if (popover && popTitle && popDesc && finePointer) {
+      let showTimer: number | null = null;
+      let hideTimer: number | null = null;
+
+      const hidePop = () => {
+        if (showTimer) window.clearTimeout(showTimer);
+        popover.classList.remove('is-visible');
+        popover.setAttribute('aria-hidden', 'true');
+      };
+
+      const onLinkOver = (e: PointerEvent) => {
+        if (e.pointerType === 'touch') return;
+        const a = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="/blog/"]');
+        if (!a || !prose.contains(a)) return;
+        const slug = a.getAttribute('href')?.replace(/^\/blog\//, '').replace(/[?#].*$/, '').replace(/\/+$/, '') || '';
+        if (!slug || slug.includes('/')) return;
+
+        if (hideTimer) window.clearTimeout(hideTimer);
+        if (showTimer) window.clearTimeout(showTimer);
+
+        showTimer = window.setTimeout(async () => {
+          const map = await loadPostPreviewMap();
+          const entry = map.get(slug);
+          if (!entry?.title) return;
+          popTitle.textContent = entry.title;
+          popDesc.textContent = entry.description || '点击阅读这篇站内文章';
+
+          const rect = a.getBoundingClientRect();
+          const cardW = 290;
+          const left = Math.max(12, Math.min(window.innerWidth - cardW - 12, rect.left + rect.width / 2 - cardW / 2));
+          const placeAbove = rect.top > 155;
+          popover.style.left = `${left.toFixed(1)}px`;
+          popover.style.top = placeAbove ? `${(rect.top - 10).toFixed(1)}px` : `${(rect.bottom + 10).toFixed(1)}px`;
+          popover.classList.toggle('is-above', placeAbove);
+          popover.classList.add('is-visible');
+          popover.setAttribute('aria-hidden', 'false');
+        }, 220);
+      };
+
+      const onLinkOut = (e: PointerEvent) => {
+        const a = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="/blog/"]');
+        if (!a) return;
+        if (showTimer) window.clearTimeout(showTimer);
+        hideTimer = window.setTimeout(hidePop, 120);
+      };
+
+      prose.addEventListener('pointerover', onLinkOver);
+      prose.addEventListener('pointerout', onLinkOut);
+      window.addEventListener('scroll', hidePop, { passive: true });
+
+      cleanups.push(() => {
+        hidePop();
+        prose.removeEventListener('pointerover', onLinkOver);
+        prose.removeEventListener('pointerout', onLinkOut);
+        window.removeEventListener('scroll', hidePop);
+      });
+    }
+
+    disposeReading = () => {
+      cleanups.forEach((fn) => fn());
+    };
+  }
+
+  document.addEventListener('astro:page-load', initReadingEnhancements);
+  document.addEventListener('astro:before-swap', () => {
+    if (disposeReading) {
+      disposeReading();
+      disposeReading = null;
+    }
+  });
+</script>
+
+<style is:global>
+  /* =========================================================================
+     09. FULL-CAPSULE VITRIFYING READING ISLAND (CLEAR -> FROSTED OPAQUE)
+     ========================================================================= */
+  .reading-island-wrap {
+    position: fixed;
+    top: calc(var(--header-height, 84px) + 0.55rem);
+    left: 50%;
+    z-index: 95;
+    width: min(23rem, calc(100vw - 2rem));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(-50%, -14px, 0) scale(0.92);
+    transition:
+      opacity 260ms ease,
+      transform 380ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+  @media (min-width: 768px) {
+    body:has(.blog-sidebar-wrapper) .reading-island-wrap {
+      left: calc(50% + 140px);
+    }
+  }
+  .reading-island-wrap.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+  html.zen-mode .reading-island-wrap {
+    top: 0.85rem;
+    left: 50% !important;
+  }
+
+  .reading-island-pill {
+    position: relative;
+    width: 100%;
+    height: 2.55rem;
+    padding: 0 1.05rem;
+    border: none;
+    border-radius: 9999px;
+    corner-shape: round;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    font-family: inherit;
+    /* Unread right half: true crystal translucent frosted glass — softly blurs text underneath so % stays razor-legible */
+    background: color-mix(in srgb, var(--lg-surface) 50%, transparent);
+    backdrop-filter: blur(14px) saturate(185%) brightness(1.04);
+    -webkit-backdrop-filter: blur(14px) saturate(185%) brightness(1.04);
+    box-shadow:
+      0 14px 32px -10px var(--lg-shadow),
+      0 2px 8px rgba(0, 0, 0, 0.06),
+      inset 0 1.5px 1px var(--lg-rim-top),
+      inset 0 -1.25px 1.25px var(--lg-rim-bottom),
+      inset 1.5px 0 1.5px var(--lg-rim-side),
+      inset -1.5px 0 1.5px var(--lg-rim-side);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Left-to-right full-height glass condensation fill (translucent glass -> opaque ceramic-glass) */
+  .reading-island-fill {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    width: var(--prog, 0%);
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--neu-bg) 97%, var(--lg-pill-top)) 0%,
+      color-mix(in srgb, var(--neu-bg) 94%, var(--lg-pill-top)) calc(100% - 24px),
+      color-mix(in srgb, var(--lg-pill-top) 68%, transparent) calc(100% - 6px),
+      transparent 100%
+    );
+    box-shadow: inset 0 1.5px 1px var(--lg-rim-top);
+    transition: width 70ms linear;
+  }
+  .reading-island-fill::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    right: 2px;
+    width: 14px;
+    border-radius: 9999px;
+    background: radial-gradient(ellipse at center, var(--lg-rim-top) 0%, transparent 74%);
+    opacity: var(--meniscus-op, 0);
+    filter: blur(2px);
+  }
+
+  .reading-island-label,
+  .reading-island-meta {
+    position: relative;
+    z-index: 3;
+    text-shadow: 0 1px 8px color-mix(in srgb, var(--neu-bg) 75%, transparent);
+  }
+  .reading-island-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .reading-island-meta {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    opacity: 0.9;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  /* Expandable Liquid Glass TOC Popover */
+  .reading-island-toc {
+    width: 100%;
+    max-height: 46vh;
+    overflow-y: auto;
+    padding: 0.45rem;
+    border-radius: 1.5rem;
+    corner-shape: var(--corner-shape-g2);
+    background: color-mix(in srgb, var(--neu-bg) 86%, var(--lg-pill-top));
+    backdrop-filter: blur(28px) saturate(195%);
+    -webkit-backdrop-filter: blur(28px) saturate(195%);
+    box-shadow:
+      0 22px 48px -12px var(--lg-shadow),
+      inset 0 1.5px 0 var(--lg-rim-top),
+      inset 0 -1px 0 var(--lg-rim-bottom),
+      inset 1px 0 0 var(--lg-rim-side);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+    pointer-events: none;
+    transition: opacity 200ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    scrollbar-width: none;
+  }
+  .reading-island-toc::-webkit-scrollbar { display: none; }
+  .reading-island-wrap.is-toc-open .reading-island-toc {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .island-toc-item {
+    border: none;
+    background: transparent;
+    text-align: left;
+    padding: 0.45rem 0.85rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+  }
+  .island-toc-item.is-sub {
+    padding-left: 1.45rem;
+    font-size: 0.73rem;
+    font-weight: 500;
+  }
+  .island-toc-item:hover {
+    color: var(--text-heading);
+    background: color-mix(in srgb, var(--lg-pill-mid) 60%, transparent);
+  }
+  .island-toc-item.is-active {
+    color: var(--text-heading);
+    font-weight: 700;
+    background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid) 58%, var(--lg-pill-bottom));
+    box-shadow:
+      0 5px 14px -5px var(--lg-shadow),
+      inset 0 1px 0 var(--lg-rim-top),
+      inset 0 -1px 0 var(--lg-rim-bottom);
+  }
+
+  /* =========================================================================
+     05. CODE BLOCK LIQUID GLASS LANGUAGE BADGE & COPY CAPSULE
+     ========================================================================= */
+  .prose-code-frame {
+    position: relative;
+    margin: 1.5rem 0;
+  }
+  .prose-code-frame > pre {
+    margin: 0 !important;
+    padding-top: 3rem !important;
+  }
+  .prose-code-frame .expressive-code {
+    margin: 0 !important;
+  }
+  .prose-code-frame .expressive-code pre > code {
+    padding-top: 3rem !important;
+  }
+  .prose-code-frame .expressive-code .copy {
+    display: none !important;
+  }
+  .code-glass-lang {
+    position: absolute;
+    top: 0.75rem;
+    left: 1rem;
+    z-index: 5;
+    padding: 0.18rem 0.72rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: lowercase;
+    color: var(--text-secondary);
+    background: color-mix(in srgb, var(--lg-surface-strong) 84%, transparent);
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    box-shadow:
+      0 4px 12px -4px var(--lg-shadow),
+      inset 0 1px 0 var(--lg-rim-top),
+      inset 0 -1px 0 var(--lg-rim-bottom);
+    pointer-events: none;
+  }
+  .code-glass-copy {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.85rem;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.28rem 0.8rem;
+    border: none;
+    border-radius: 9999px;
+    corner-shape: round;
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text-heading);
+    background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid) 58%, var(--lg-pill-bottom));
+    backdrop-filter: blur(16px) saturate(190%);
+    -webkit-backdrop-filter: blur(16px) saturate(190%);
+    box-shadow:
+      0 8px 18px -6px var(--lg-shadow),
+      inset 0 1.25px 0.5px var(--lg-rim-top),
+      inset 0 -1px 0.75px var(--lg-rim-bottom);
+    transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1), color 200ms ease, box-shadow 200ms ease;
+  }
+  .code-glass-copy:hover {
+    transform: translateY(-1px);
+  }
+  .code-glass-copy.is-copied {
+    color: var(--nav-proj-text-hover);
+    transform: scale(1.06);
+  }
+  .cgc-icon {
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  /* =========================================================================
+     13. SELECTION LIQUID GLASS QUOTE BAR
+     ========================================================================= */
+  .selection-glass-bar {
+    position: fixed;
+    z-index: 1200;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.28rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    background: var(--lg-surface-strong);
+    backdrop-filter: blur(20px) saturate(190%);
+    -webkit-backdrop-filter: blur(20px) saturate(190%);
+    box-shadow:
+      0 14px 32px -8px var(--lg-shadow),
+      inset 0 1.5px 0 var(--lg-rim-top),
+      inset 0 -1px 0 var(--lg-rim-bottom);
+    transform: translate3d(-50%, -100%, 0) scale(0.86);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .selection-glass-bar.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(-50%, -108%, 0) scale(1);
+  }
+  .sel-glass-btn {
+    border: none;
+    background: transparent;
+    padding: 0.34rem 0.75rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .sel-glass-btn:hover {
+    background: color-mix(in srgb, var(--lg-pill-mid) 75%, transparent);
+    color: var(--text-link);
+  }
+
+  /* =========================================================================
+     14. PROSE IMAGE LIQUID GLASS LIGHTBOX
+     ========================================================================= */
+  .prose-zoomable-img {
+    cursor: zoom-in;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+  }
+  .prose-zoomable-img:hover {
+    transform: translateY(-2px);
+  }
+  .blog-glass-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 2400;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1.5rem 5.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease;
+  }
+  .blog-glass-lightbox.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .bgl-backdrop {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--neu-bg) 42%, rgba(15, 23, 42, 0.56));
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+  }
+  .bgl-stage {
+    position: relative;
+    z-index: 1;
+    max-width: min(92vw, 1180px);
+    max-height: 78vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    border-radius: 1.75rem;
+    corner-shape: var(--corner-shape-g2);
+    scrollbar-width: none;
+  }
+  .bgl-stage::-webkit-scrollbar { display: none; }
+  .bgl-img {
+    max-width: 100%;
+    max-height: 78vh;
+    border-radius: 1.5rem;
+    corner-shape: var(--corner-shape-g2);
+    box-shadow: 0 28px 64px -14px rgba(0, 0, 0, 0.45);
+    cursor: zoom-in;
+    transform: scale(0.92);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .blog-glass-lightbox.is-open .bgl-img {
+    transform: scale(1);
+  }
+  .blog-glass-lightbox.is-open .bgl-img.is-zoomed {
+    transform: scale(1.75);
+    cursor: zoom-out;
+  }
+  .bgl-toolbar {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    max-width: calc(100vw - 2rem);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 0.55rem 0.45rem 1.05rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    background: var(--lg-surface-strong);
+    backdrop-filter: blur(22px) saturate(190%);
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    box-shadow:
+      0 16px 36px -10px var(--lg-shadow),
+      inset 0 1.5px 0 var(--lg-rim-top),
+      inset 0 -1px 0 var(--lg-rim-bottom);
+  }
+  .bgl-caption {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-heading);
+    max-width: min(52vw, 24rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bgl-btn {
+    border: none;
+    border-radius: 9999px;
+    corner-shape: round;
+    padding: 0.35rem 0.8rem;
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid));
+    box-shadow:
+      0 6px 14px -5px var(--lg-shadow),
+      inset 0 1px 0 var(--lg-rim-top);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* =========================================================================
+     16. INTERNAL LINK HOVER LIQUID GLASS PREVIEW CARD
+     ========================================================================= */
+  .link-glass-popover {
+    position: fixed;
+    z-index: 1150;
+    width: 18.25rem;
+    padding: 0.85rem 1rem;
+    border-radius: 1.5rem;
+    corner-shape: var(--corner-shape-g2);
+    background: var(--lg-surface-strong);
+    backdrop-filter: blur(24px) saturate(195%);
+    -webkit-backdrop-filter: blur(24px) saturate(195%);
+    box-shadow:
+      0 20px 44px -12px var(--lg-shadow),
+      inset 0 1.5px 0 var(--lg-rim-top),
+      inset 0 -1px 0 var(--lg-rim-bottom),
+      inset 1px 0 0 var(--lg-rim-side);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.95);
+    transition: opacity 180ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .link-glass-popover.is-above {
+    transform: translate3d(0, calc(-100% + 6px), 0) scale(0.95);
+  }
+  .link-glass-popover.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  .link-glass-popover.is-above.is-visible {
+    transform: translate3d(0, -100%, 0) scale(1);
+  }
+  .lgp-kicker {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--text-link);
+    margin-bottom: 0.2rem;
+  }
+  .lgp-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    line-height: 1.35;
+  }
+  .lgp-desc {
+    margin-top: 0.28rem;
+    font-size: 0.74rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reading-island-wrap,
+    .reading-island-fill,
+    .reading-island-toc,
+    .selection-glass-bar,
+    .blog-glass-lightbox,
+    .bgl-img,
+    .link-glass-popover {
+      transition: none !important;
+    }
+  }
+</style>
