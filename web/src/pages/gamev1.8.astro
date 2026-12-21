@@ -1,12 +1,1499 @@
 ---
-import Layout from '~/layouts/BlogPost.astro';
-import GameHTML from '~/components/gameV1.8.html';
+import BaseHead from '~/components/layout/BaseHead.astro';
+import Header from '~/components/layout/Header.astro';
+import Footer from '~/components/layout/Footer.astro';
+import { NICK_NAME, SITE_LANG } from '~/consts';
 ---
 
-<Layout
-        title="猜数字游戏"
-        description="一个不大点儿的游戏"
-        pubDate={new Date()}
+<html lang={SITE_LANG}>
+<head>
+  <BaseHead
+    title={`猜数字游戏 | ${NICK_NAME}`}
+    description="一个不大点儿的 4A0B 猜数字游戏（0–6 不重复四位密码破译）"
+  />
+</head>
+
+<body class="neu-bg">
+<Header />
+
+<main class="w-full max-w-3xl mx-auto px-5 sm:px-6 py-6 sm:py-12">
+  <header class="mb-7 anim-fade" style="--delay:0">
+    <h1 class="page-title">🎮 猜数字游戏</h1>
+    <p class="page-subtitle">
+      从 <strong>0–6</strong> 中选 4 个互不重复的数字排序，直到 <strong>4A0B</strong> 破译成功
+    </p>
+  </header>
+
+  <!-- Main Ceramic Game Console -->
+  <section class="neu-card game-panel anim-fade mb-7" style="--delay:1" aria-label="猜数字主面板">
+    <!-- Top Controls & Sculpted Chronometer -->
+    <div class="game-top-bar">
+      <div class="game-actions">
+        <button
+          type="button"
+          id="game-reset-btn"
+          class="game-glass-pill game-pill-primary"
+          data-lg-touch="glass"
+        >
+          <span>↻</span>
+          <span>重新开始</span>
+        </button>
+        <button
+          type="button"
+          id="game-help-btn"
+          class="game-glass-pill"
+          data-lg-touch="glass"
+        >
+          <span>📖</span>
+          <span>游戏说明</span>
+        </button>
+      </div>
+
+      <!-- Sculpted Recessed Chronometer -->
+      <div class="game-timer-pill" id="game-timer" aria-live="off">
+        <span class="game-timer-dot" id="game-timer-dot" title="等待开始"></span>
+        <span class="game-timer-val tabular-nums" id="game-timer-text">00:00.00</span>
+        <span class="game-timer-tag">计时</span>
+      </div>
+    </div>
+
+    <!-- Status / Win Message Banner -->
+    <div id="game-message" class="game-message" role="status" aria-live="polite"></div>
+
+    <!-- Guess Rows & History Well -->
+    <div class="game-history-well neu-inset-subtle">
+      <div id="game-history" class="game-history"></div>
+    </div>
+
+    <!-- Tactile Quick-Tap Digit Keypad (0-6) for effortless mobile & mouse play -->
+    <div class="game-keypad-wrap" aria-label="快捷数字键盘">
+      <div class="game-keypad" id="game-keypad">
+        {[0, 1, 2, 3, 4, 5, 6].map((n) => (
+          <button
+            type="button"
+            class={`game-key game-color-${n}`}
+            data-key-digit={String(n)}
+            data-lg-touch="glass"
+            aria-label={`输入数字 ${n}`}
+          >
+            {n}
+          </button>
+        ))}
+        <button
+          type="button"
+          class="game-key game-key-back"
+          data-key-action="backspace"
+          data-lg-touch="glass"
+          aria-label="退格删除"
+          title="退格"
+        >
+          ⌫
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sculpted Leaderboard Card -->
+  <section class="neu-card game-panel anim-fade" style="--delay:2" aria-labelledby="game-board-heading">
+    <div class="game-board-head">
+      <h2 id="game-board-heading" class="neu-section-title m-0">
+        🏆 破译排行榜
+        <span class="game-board-badge">按用时升序</span>
+        <span class="neu-section-divider"></span>
+      </h2>
+      <button
+        type="button"
+        id="game-clear-board"
+        class="game-clear-btn"
+        hidden
+      >
+        清空记录
+      </button>
+    </div>
+
+    <div class="game-board-well neu-inset-subtle">
+      <div id="game-board-list" class="game-board-list"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Apple Liquid Glass Rules Modal -->
+<div
+  id="game-help-modal"
+  class="game-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="game-help-title"
+  aria-hidden="true"
 >
-    <GameHTML></GameHTML>
-</Layout>
+  <div class="game-modal-backdrop" data-help-close></div>
+  <div class="game-modal-card">
+    <div class="game-modal-header">
+      <h2 id="game-help-title" class="game-modal-title">📖 游戏说明</h2>
+      <button
+        type="button"
+        class="game-modal-close"
+        data-help-close
+        data-lg-touch="glass"
+        aria-label="关闭说明"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="game-modal-body">
+      <p>系统会在 <strong>0–6</strong> 中随机生成 4 个互不重复的数字；每轮填入 4 个不同数字并提交。</p>
+
+      <div class="game-rule-legend">
+        <div class="game-rule-item">
+          <span class="game-dot game-dot-a is-static" aria-hidden="true"></span>
+          <div>
+            <strong>翡翠绿点（A）</strong>
+            <p>数字与位置完全正确。</p>
+          </div>
+        </div>
+        <div class="game-rule-item">
+          <span class="game-dot game-dot-b is-static" aria-hidden="true"></span>
+          <div>
+            <strong>陶瓷白点（B）</strong>
+            <p>数字猜对了，但位置还没放对。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-rule-example neu-inset-subtle">
+        <span>例：答案 <code>1234</code>，猜测 <code>1325</code></span>
+        <span>→ <strong>1 绿 + 2 白</strong>（即 <code>1A2B</code>）</span>
+      </div>
+
+      <p class="game-rule-tip">
+        支持直接键盘敲击 <code>0–6</code>、<code>Backspace</code>、<code>←/→</code> 与 <code>Enter</code> 提交，也可点下方数字键快捷输入。
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Restrained Glass-Prism Confetti Container -->
+<div id="game-confetti" class="game-confetti" aria-hidden="true"></div>
+
+<Footer />
+
+<script>
+  import { playMicroSfx } from '~/lib/micro-acoustics';
+
+  interface BoardRecord {
+    timeMs: number;
+    tries: number;
+    date: string;
+  }
+
+  const LS_KEY = 'guess_game_leaderboard_v1';
+  let disposeGame: (() => void) | null = null;
+
+  function msToText(ms: number): string {
+    const s = Math.floor(ms / 1000);
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    const cs = Math.floor((ms % 1000) / 10);
+    return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+  }
+
+  function formatRecordDate(iso: string): string {
+    try {
+      const d = new Date(iso);
+      const pad = (n: number) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    } catch {
+      return iso;
+    }
+  }
+
+  function initGuessGame() {
+    if (disposeGame) {
+      disposeGame();
+      disposeGame = null;
+    }
+
+    const historyBox = document.getElementById('game-history');
+    const messageBox = document.getElementById('game-message');
+    const timerTextEl = document.getElementById('game-timer-text');
+    const timerDotEl = document.getElementById('game-timer-dot');
+    const resetBtn = document.getElementById('game-reset-btn');
+    const helpBtn = document.getElementById('game-help-btn');
+    const helpModal = document.getElementById('game-help-modal');
+    const boardList = document.getElementById('game-board-list');
+    const clearBoardBtn = document.getElementById('game-clear-board') as HTMLButtonElement | null;
+    const keypad = document.getElementById('game-keypad');
+    const confettiBox = document.getElementById('game-confetti');
+
+    if (!historyBox || !messageBox || !timerTextEl || !timerDotEl || !boardList) return;
+
+    let answer: number[] = [];
+    let tries = 1;
+    let gameOver = false;
+    let timerStarted = false;
+    let startTime = 0;
+    let timerInterval: number | null = null;
+    let activeRow: HTMLElement | null = null;
+    let focusedInput: HTMLInputElement | null = null;
+
+    const ac = new AbortController();
+    const { signal } = ac;
+
+    // ------------------------------------------------------------------
+    // Chronometer
+    // ------------------------------------------------------------------
+    function startTimer() {
+      if (timerStarted) return;
+      timerStarted = true;
+      startTime = Date.now();
+      if (timerInterval !== null) window.clearInterval(timerInterval);
+      timerInterval = window.setInterval(() => {
+        if (!timerStarted) return;
+        timerTextEl!.textContent = msToText(Date.now() - startTime);
+      }, 60);
+      timerDotEl!.classList.add('is-running');
+      timerDotEl!.title = '计时中';
+    }
+
+    function stopTimer() {
+      timerStarted = false;
+      if (timerInterval !== null) {
+        window.clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerDotEl!.classList.remove('is-running');
+      timerDotEl!.title = '已停止';
+    }
+
+    function resetTimer() {
+      stopTimer();
+      timerTextEl!.textContent = '00:00.00';
+      timerDotEl!.title = '等待开始';
+    }
+
+    // ------------------------------------------------------------------
+    // Core Logic
+    // ------------------------------------------------------------------
+    function generateAnswer() {
+      const pool = [0, 1, 2, 3, 4, 5, 6];
+      answer = [];
+      for (let i = 0; i < 4; i++) {
+        const idx = Math.floor(Math.random() * pool.length);
+        answer.push(pool[idx]);
+        pool.splice(idx, 1);
+      }
+    }
+
+    function clearColorClasses(el: HTMLElement) {
+      for (let n = 0; n <= 6; n++) el.classList.remove(`game-color-${n}`);
+    }
+
+    function syncKeypadUsedState() {
+      if (!keypad) return;
+      const used = new Set<string>();
+      if (activeRow && !gameOver) {
+        activeRow.querySelectorAll<HTMLInputElement>('.game-digit-input').forEach((inp) => {
+          if (/^[0-6]$/.test(inp.value)) used.add(inp.value);
+        });
+      }
+      keypad.querySelectorAll<HTMLButtonElement>('[data-key-digit]').forEach((btn) => {
+        btn.classList.toggle('is-used', used.has(btn.dataset.keyDigit || ''));
+      });
+    }
+
+    function showErrorBubble(target: HTMLElement, text: string) {
+      const cell = target.closest('.game-cell') || target.parentElement || target;
+      cell.querySelector('.game-error-bubble')?.remove();
+      const b = document.createElement('div');
+      b.className = 'game-error-bubble';
+      b.textContent = text;
+      cell.appendChild(b);
+      window.setTimeout(() => b.remove(), 1750);
+    }
+
+    function setMessage(text: string, state: 'idle' | 'error' | 'win' = 'idle') {
+      messageBox!.textContent = text;
+      messageBox!.dataset.state = state;
+    }
+
+    function validateRow(row: HTMLElement): { ok: true; nums: number[] } | { ok: false; reason: string; idxs: number[] } {
+      const inputs = Array.from(row.querySelectorAll<HTMLInputElement>('.game-digit-input'));
+      const vals = inputs.map((el) => el.value);
+      if (vals.some((v) => v === '')) {
+        return {
+          ok: false,
+          reason: '请输入完整的 4 个数字',
+          idxs: vals.map((v, i) => (v === '' ? i : -1)).filter((i) => i >= 0),
+        };
+      }
+      if (vals.some((v) => !/^[0-6]$/.test(v))) {
+        return {
+          ok: false,
+          reason: '只允许 0–6 的数字',
+          idxs: vals.map((v, i) => (!/^[0-6]$/.test(v) ? i : -1)).filter((i) => i >= 0),
+        };
+      }
+      const nums = vals.map(Number);
+      const seen = new Map<number, number>();
+      const dup: number[] = [];
+      nums.forEach((n, i) => {
+        const prev = seen.get(n);
+        if (prev !== undefined) dup.push(i, prev);
+        else seen.set(n, i);
+      });
+      if (dup.length) {
+        return { ok: false, reason: '不能有重复数字', idxs: Array.from(new Set(dup)) };
+      }
+      return { ok: true, nums };
+    }
+
+    function markErrors(row: HTMLElement, idxs: number[], msg: string) {
+      const inputs = Array.from(row.querySelectorAll<HTMLInputElement>('.game-digit-input'));
+      idxs.forEach((i) => {
+        const el = inputs[i];
+        if (!el) return;
+        el.classList.remove('is-error', 'is-shake');
+        void el.offsetWidth;
+        el.classList.add('is-error', 'is-shake');
+        showErrorBubble(el, msg);
+      });
+      if (idxs.length && inputs[idxs[0]]) {
+        inputs[idxs[0]].focus();
+      }
+    }
+
+    function score(guess: number[]) {
+      let bulls = 0;
+      let cows = 0;
+      for (let i = 0; i < 4; i++) {
+        if (guess[i] === answer[i]) bulls++;
+        else if (answer.includes(guess[i])) cows++;
+      }
+      return { bulls, cows };
+    }
+
+    function renderDots2x2(bulls: number, cows: number): HTMLElement {
+      const socket = document.createElement('div');
+      socket.className = 'game-dots-socket';
+      socket.setAttribute('aria-label', `${bulls}A${cows}B`);
+      const nodes: ('a' | 'b' | 'x')[] = [];
+      for (let i = 0; i < bulls; i++) nodes.push('a');
+      for (let i = 0; i < cows; i++) nodes.push('b');
+      while (nodes.length < 4) nodes.push('x');
+
+      nodes.forEach((t, i) => {
+        const d = document.createElement('span');
+        if (t === 'x') {
+          d.className = 'game-dot game-dot-empty';
+        } else {
+          d.className = `game-dot ${t === 'a' ? 'game-dot-a' : 'game-dot-b'}`;
+          d.style.animationDelay = `${i * 75}ms`;
+        }
+        socket.appendChild(d);
+      });
+      return socket;
+    }
+
+    function lockRow(row: HTMLElement, guess: number[], fb: { bulls: number; cows: number }) {
+      row.classList.remove('is-active-row');
+      row.classList.add('is-locked-row');
+      row.innerHTML = '';
+
+      const left = document.createElement('div');
+      left.className = 'game-tiles-group';
+      guess.forEach((n) => {
+        const tile = document.createElement('div');
+        tile.className = `game-tile game-color-${n} is-pop`;
+        tile.textContent = String(n);
+        left.appendChild(tile);
+      });
+
+      const right = document.createElement('div');
+      right.className = 'game-feedback';
+      right.appendChild(renderDots2x2(fb.bulls, fb.cows));
+
+      const meta = document.createElement('div');
+      meta.className = 'game-try-meta';
+      const ab = document.createElement('span');
+      ab.className = `game-ab-tag${fb.bulls === 4 ? ' is-win' : ''}`;
+      ab.textContent = `${fb.bulls}A${fb.cows}B`;
+      const tag = document.createElement('span');
+      tag.className = 'game-try-num tabular-nums';
+      tag.textContent = `#${tries}`;
+      meta.append(ab, tag);
+      right.appendChild(meta);
+
+      row.append(left, right);
+    }
+
+    function applyDigitToInput(inp: HTMLInputElement, digit: string) {
+      if (/\d/.test(digit)) {
+        inp.value = digit;
+        if (!timerStarted) startTimer();
+      } else {
+        inp.value = '';
+      }
+      inp.classList.remove('is-error', 'is-shake');
+      clearColorClasses(inp);
+      if (/^[0-6]$/.test(inp.value)) {
+        inp.classList.add(`game-color-${inp.value}`, 'is-pop');
+        playMicroSfx('ceramic');
+      }
+      syncKeypadUsedState();
+
+      if (inp.value) {
+        const nextInput = inp.closest('.game-cell')?.nextElementSibling?.querySelector<HTMLInputElement>('.game-digit-input');
+        if (nextInput) nextInput.focus();
+      }
+    }
+
+    function newGuessRow() {
+      const row = document.createElement('div');
+      row.className = 'game-row is-active-row is-enter';
+      activeRow = row;
+
+      const cellsWrap = document.createElement('div');
+      cellsWrap.className = 'game-tiles-group';
+
+      const inputs: HTMLInputElement[] = [];
+
+      for (let i = 0; i < 4; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'game-cell';
+
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'game-digit-input';
+        inp.maxLength = 1;
+        inp.inputMode = 'numeric';
+        inp.autocomplete = 'off';
+        inp.setAttribute('aria-label', `第 ${i + 1} 位数字`);
+
+        inp.addEventListener('focus', () => {
+          focusedInput = inp;
+        });
+
+        inp.addEventListener('input', () => {
+          const last = inp.value.slice(-1);
+          applyDigitToInput(inp, last);
+        });
+
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !inp.value) {
+            const prev = cell.previousElementSibling?.querySelector<HTMLInputElement>('.game-digit-input');
+            if (prev) {
+              prev.focus();
+              prev.value = '';
+              prev.classList.remove('is-error', 'is-shake');
+              clearColorClasses(prev);
+              syncKeypadUsedState();
+            }
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            makeGuess(row);
+          } else if (e.key === 'ArrowLeft') {
+            cell.previousElementSibling?.querySelector<HTMLInputElement>('.game-digit-input')?.focus();
+          } else if (e.key === 'ArrowRight') {
+            cell.nextElementSibling?.querySelector<HTMLInputElement>('.game-digit-input')?.focus();
+          }
+        });
+
+        inputs.push(inp);
+        cell.appendChild(inp);
+        cellsWrap.appendChild(cell);
+      }
+
+      const submitBtn = document.createElement('button');
+      submitBtn.type = 'button';
+      submitBtn.className = 'game-submit-btn';
+      submitBtn.dataset.lgTouch = 'glass';
+      submitBtn.textContent = '提交 ↵';
+      submitBtn.addEventListener('click', () => makeGuess(row));
+
+      row.append(cellsWrap, submitBtn);
+      historyBox!.appendChild(row);
+      historyBox!.scrollTop = historyBox!.scrollHeight;
+      focusedInput = inputs[0] ?? null;
+      syncKeypadUsedState();
+      inputs[0]?.focus({ preventScroll: true });
+    }
+
+    function launchGlassConfetti() {
+      if (!confettiBox || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      confettiBox.innerHTML = '';
+      const palette = ['#60a5fa', '#34d399', '#fbbf24', '#f472b6', '#a78bfa', '#ffffff'];
+      for (let i = 0; i < 64; i++) {
+        const p = document.createElement('span');
+        p.className = 'game-confetti-piece';
+        p.style.left = `${(Math.random() * 100).toFixed(1)}%`;
+        p.style.background = palette[i % palette.length];
+        p.style.animationDuration = `${(1.8 + Math.random() * 1.6).toFixed(2)}s`;
+        p.style.animationDelay = `${(Math.random() * 0.35).toFixed(2)}s`;
+        confettiBox.appendChild(p);
+      }
+      window.setTimeout(() => {
+        if (confettiBox) confettiBox.innerHTML = '';
+      }, 3800);
+    }
+
+    function makeGuess(row: HTMLElement) {
+      if (gameOver) return;
+      row.querySelectorAll('.game-digit-input').forEach((el) => el.classList.remove('is-error', 'is-shake'));
+      const res = validateRow(row);
+      if (!res.ok) {
+        markErrors(row, res.idxs, res.reason);
+        setMessage(res.reason, 'error');
+        return;
+      }
+
+      const fb = score(res.nums);
+      lockRow(row, res.nums, fb);
+      playMicroSfx('glass');
+
+      if (fb.bulls === 4) {
+        const elapsed = timerStarted ? Date.now() - startTime : 0;
+        gameOver = true;
+        activeRow = null;
+        focusedInput = null;
+        stopTimer();
+        timerTextEl!.textContent = msToText(elapsed);
+        setMessage(`🎉 破译成功！答案 ${answer.join('')} · 用时 ${msToText(elapsed)} · 共 ${tries} 次`, 'win');
+        saveRecord(elapsed, tries);
+        renderBoard();
+        syncKeypadUsedState();
+        launchGlassConfetti();
+        playMicroSfx('theme');
+      } else {
+        tries += 1;
+        setMessage(`本轮结果 ${fb.bulls}A${fb.cows}B，继续破译…`, 'idle');
+        window.setTimeout(() => newGuessRow(), 85);
+      }
+    }
+
+    function resetGame() {
+      historyBox!.innerHTML = '';
+      setMessage('输入 4 个 0–6 互不重复的数字开始计时', 'idle');
+      tries = 1;
+      gameOver = false;
+      resetTimer();
+      generateAnswer();
+      newGuessRow();
+      renderBoard();
+    }
+
+    // ------------------------------------------------------------------
+    // Leaderboard (compatible with existing localStorage key)
+    // ------------------------------------------------------------------
+    function loadBoard(): BoardRecord[] {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveBoard(list: BoardRecord[]) {
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify(list));
+      } catch { /* ignore private mode */ }
+    }
+
+    function saveRecord(timeMs: number, triesUsed: number) {
+      const list = loadBoard();
+      list.push({ timeMs, tries: triesUsed, date: new Date().toISOString() });
+      list.sort((a, b) => a.timeMs - b.timeMs || a.tries - b.tries);
+      saveBoard(list.slice(0, 10));
+    }
+
+    function renderBoard() {
+      boardList!.innerHTML = '';
+      const list = loadBoard();
+      if (clearBoardBtn) clearBoardBtn.hidden = list.length === 0;
+
+      if (list.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'game-board-empty';
+        empty.textContent = '暂无破译记录，来一把刷新你的最快成绩吧！';
+        boardList!.appendChild(empty);
+        return;
+      }
+
+      list.forEach((rec, i) => {
+        const row = document.createElement('div');
+        row.className = 'game-board-row';
+
+        const rank = document.createElement('span');
+        rank.className = `game-rank-orb${i === 0 ? ' is-gold' : i === 1 ? ' is-silver' : i === 2 ? ' is-bronze' : ''}`;
+        rank.textContent = String(i + 1);
+
+        const time = document.createElement('span');
+        time.className = 'game-board-time tabular-nums';
+        time.textContent = msToText(rec.timeMs);
+
+        const triesBadge = document.createElement('span');
+        triesBadge.className = 'game-board-tries tabular-nums';
+        triesBadge.textContent = `${rec.tries} 次`;
+
+        const date = document.createElement('span');
+        date.className = 'game-board-date tabular-nums';
+        date.textContent = formatRecordDate(rec.date);
+
+        row.append(rank, time, triesBadge, date);
+        boardList!.appendChild(row);
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // Keypad & Modal Controls
+    // ------------------------------------------------------------------
+    keypad?.addEventListener(
+      'click',
+      (e) => {
+        if (gameOver || !activeRow) return;
+        const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('button');
+        if (!btn) return;
+        const inputs = Array.from(activeRow.querySelectorAll<HTMLInputElement>('.game-digit-input'));
+        if (inputs.length === 0) return;
+
+        if (btn.dataset.keyAction === 'backspace') {
+          let target = focusedInput && activeRow.contains(focusedInput) ? focusedInput : inputs[inputs.length - 1];
+          if (!target.value) {
+            const idx = inputs.indexOf(target);
+            if (idx > 0) target = inputs[idx - 1];
+          }
+          target.value = '';
+          target.classList.remove('is-error', 'is-shake');
+          clearColorClasses(target);
+          target.focus();
+          syncKeypadUsedState();
+          return;
+        }
+
+        const digit = btn.dataset.keyDigit;
+        if (digit !== undefined) {
+          const target =
+            (focusedInput && activeRow.contains(focusedInput) && !focusedInput.value ? focusedInput : null) ||
+            inputs.find((inp) => !inp.value) ||
+            focusedInput ||
+            inputs[inputs.length - 1];
+          applyDigitToInput(target, digit);
+        }
+      },
+      { signal },
+    );
+
+    const openHelp = () => {
+      if (!helpModal) return;
+      helpModal.classList.add('is-open');
+      helpModal.setAttribute('aria-hidden', 'false');
+    };
+    const closeHelp = () => {
+      if (!helpModal) return;
+      helpModal.classList.remove('is-open');
+      helpModal.setAttribute('aria-hidden', 'true');
+    };
+
+    resetBtn?.addEventListener('click', resetGame, { signal });
+    helpBtn?.addEventListener('click', openHelp, { signal });
+    helpModal?.addEventListener(
+      'click',
+      (e) => {
+        if ((e.target as HTMLElement | null)?.closest('[data-help-close]')) closeHelp();
+      },
+      { signal },
+    );
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Escape' && helpModal?.classList.contains('is-open')) closeHelp();
+      },
+      { signal },
+    );
+
+    let confirmClear = false;
+    let clearTimer: number | null = null;
+    clearBoardBtn?.addEventListener(
+      'click',
+      () => {
+        if (!confirmClear) {
+          confirmClear = true;
+          clearBoardBtn.textContent = '确认清空？';
+          clearBoardBtn.classList.add('is-confirm');
+          clearTimer = window.setTimeout(() => {
+            confirmClear = false;
+            clearBoardBtn.textContent = '清空记录';
+            clearBoardBtn.classList.remove('is-confirm');
+          }, 2600);
+        } else {
+          if (clearTimer !== null) window.clearTimeout(clearTimer);
+          confirmClear = false;
+          clearBoardBtn.textContent = '清空记录';
+          clearBoardBtn.classList.remove('is-confirm');
+          saveBoard([]);
+          renderBoard();
+        }
+      },
+      { signal },
+    );
+
+    resetGame();
+
+    disposeGame = () => {
+      stopTimer();
+      if (clearTimer !== null) window.clearTimeout(clearTimer);
+      ac.abort();
+    };
+  }
+
+  document.addEventListener('astro:page-load', initGuessGame);
+  document.addEventListener('astro:before-swap', () => {
+    if (disposeGame) {
+      disposeGame();
+      disposeGame = null;
+    }
+  });
+</script>
+
+<style is:global>
+  /* =========================================================================
+     PRECISION CERAMIC NEUMORPHISM × APPLE LIQUID GLASS — GUESS GAME CONSOLE
+     ========================================================================= */
+  .game-panel {
+    box-sizing: border-box;
+    border-radius: 2.25rem;
+    corner-shape: var(--corner-shape-g2);
+    padding: 1.35rem;
+    background: linear-gradient(135deg, var(--bg-surface-gradient-from), var(--bg-surface-gradient-to));
+  }
+  @media (min-width: 640px) {
+    .game-panel {
+      border-radius: 2.65rem;
+      padding: 1.75rem 2rem;
+    }
+  }
+
+  .game-top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+  .game-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .game-glass-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.48rem 1rem;
+    border: none;
+    border-radius: 9999px;
+    corner-shape: round;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text-primary);
+    background: var(--neu-bg);
+    box-shadow:
+      5px 5px 10px var(--neu-shadow-dark),
+      -5px -5px 10px var(--neu-shadow-light),
+      inset 0.75px 0.75px 0 var(--neu-rim-top);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, color 180ms ease;
+  }
+  .game-glass-pill:hover {
+    color: var(--text-heading);
+    transform: translateY(-1px);
+  }
+  .game-pill-primary {
+    color: var(--text-heading);
+    background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid) 58%, var(--lg-pill-bottom));
+    backdrop-filter: blur(14px) saturate(185%);
+    -webkit-backdrop-filter: blur(14px) saturate(185%);
+    box-shadow:
+      0 8px 18px -6px var(--lg-shadow),
+      inset 0 1.25px 0.5px var(--lg-rim-top),
+      inset 0 -1px 0.75px var(--lg-rim-bottom);
+  }
+
+  /* Sculpted Recessed Chronometer Pill */
+  .game-timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.46rem 1.05rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    background: color-mix(in srgb, var(--neu-bg) 72%, transparent);
+    box-shadow:
+      inset 3px 3px 6px var(--neu-shadow-dark-strong),
+      inset -3px -3px 6px var(--neu-shadow-light-strong),
+      0 1px 0 var(--neu-rim-top);
+  }
+  .game-timer-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    background: var(--text-muted);
+    opacity: 0.45;
+    transition: background 240ms ease, opacity 240ms ease, box-shadow 240ms ease;
+  }
+  .game-timer-dot.is-running {
+    background: var(--nav-proj-text);
+    opacity: 1;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--nav-proj-text) 55%, transparent);
+    animation: game-live-pulse 1.6s ease-out infinite;
+  }
+  @keyframes game-live-pulse {
+    0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--nav-proj-text) 55%, transparent); }
+    70%  { box-shadow: 0 0 0 8px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+  .game-timer-val {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--text-heading);
+    min-width: 5.5rem;
+    text-align: right;
+  }
+  .game-timer-tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  /* Message Banner */
+  .game-message {
+    min-height: 1.65rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: color 200ms ease;
+  }
+  .game-message[data-state='error'] {
+    color: #ef4444;
+  }
+  .game-message[data-state='win'] {
+    color: var(--nav-proj-text-hover);
+    font-weight: 700;
+  }
+
+  /* Concentric Recessed History Well */
+  .game-history-well {
+    border-radius: 1.5rem;
+    corner-shape: var(--corner-shape-g2);
+    padding: 1rem 0.9rem;
+    margin-bottom: 1rem;
+  }
+  @media (min-width: 640px) {
+    .game-history-well {
+      border-radius: 1.75rem;
+      padding: 1.2rem 1.35rem;
+    }
+  }
+  .game-history {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-height: 24rem;
+    overflow-y: auto;
+    padding: 0.25rem 0.15rem;
+    scrollbar-width: none;
+  }
+  .game-history::-webkit-scrollbar {
+    display: none;
+  }
+
+  .game-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .game-row.is-enter {
+    animation: game-row-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes game-row-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .game-tiles-group {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  @media (min-width: 640px) {
+    .game-tiles-group {
+      gap: 0.7rem;
+    }
+  }
+  .game-cell {
+    position: relative;
+  }
+
+  /* Recessed Ceramic Digit Input & Sculpted Locked Tile */
+  .game-digit-input,
+  .game-tile {
+    box-sizing: border-box;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 1.05rem;
+    corner-shape: var(--corner-shape-g2);
+    font-family: inherit;
+    font-size: 1.25rem;
+    font-weight: 800;
+    text-align: center;
+  }
+  @media (min-width: 640px) {
+    .game-digit-input,
+    .game-tile {
+      width: 3.3rem;
+      height: 3.3rem;
+      border-radius: 1.15rem;
+      font-size: 1.35rem;
+    }
+  }
+
+  .game-digit-input {
+    border: none;
+    outline: none;
+    color: var(--text-heading);
+    background: color-mix(in srgb, var(--neu-bg) 88%, transparent);
+    box-shadow:
+      inset 3px 3px 6px var(--neu-shadow-dark-strong),
+      inset -3px -3px 6px var(--neu-shadow-light-strong),
+      0 1px 0 var(--neu-rim-top);
+    transition: box-shadow 180ms ease, transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), background 180ms ease, color 180ms ease;
+  }
+  .game-digit-input:focus {
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--scroll-accent) 65%, transparent),
+      inset 2px 2px 4px var(--neu-shadow-dark),
+      inset -2px -2px 4px var(--neu-shadow-light);
+    transform: translateY(-1px);
+  }
+  .game-digit-input[class*='game-color-'] {
+    box-shadow:
+      4px 5px 10px var(--neu-shadow-dark),
+      -3px -3px 8px var(--neu-shadow-light),
+      inset 1px 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  .game-digit-input[class*='game-color-']:focus {
+    box-shadow:
+      0 0 0 2.5px color-mix(in srgb, var(--scroll-accent) 70%, transparent),
+      4px 5px 10px var(--neu-shadow-dark),
+      -3px -3px 8px var(--neu-shadow-light),
+      inset 1px 1px 0 rgba(255, 255, 255, 0.42);
+  }
+  .game-digit-input.is-error {
+    box-shadow:
+      0 0 0 2px rgba(239, 68, 68, 0.78),
+      inset 2px 2px 5px var(--neu-shadow-dark-strong) !important;
+  }
+  .game-digit-input.is-shake {
+    animation: game-shake 340ms ease-in-out;
+  }
+  @keyframes game-shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(3px); }
+  }
+
+  .game-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      4px 5px 10px var(--neu-shadow-dark),
+      -3px -3px 8px var(--neu-shadow-light),
+      inset 1px 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  .is-pop {
+    animation: game-pop 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes game-pop {
+    0%   { transform: scale(0.88); }
+    65%  { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+
+  /* Harmonious Ceramic Enamel Jewel Tints (0–6) — balanced in both Light & Dark */
+  .game-color-0 { background: linear-gradient(145deg, #7c899b, #64748b) !important; color: #fff !important; }
+  .game-color-1 { background: linear-gradient(145deg, #5b9cf6, #3b82f6) !important; color: #fff !important; }
+  .game-color-2 { background: linear-gradient(145deg, #34d399, #10b981) !important; color: #fff !important; }
+  .game-color-3 { background: linear-gradient(145deg, #a78bfa, #7c3aed) !important; color: #fff !important; }
+  .game-color-4 { background: linear-gradient(145deg, #fbbf24, #d97706) !important; color: #fff !important; }
+  .game-color-5 { background: linear-gradient(145deg, #fb7185, #e11d48) !important; color: #fff !important; }
+  .game-color-6 { background: linear-gradient(145deg, #2dd4bf, #0d9488) !important; color: #fff !important; }
+
+  /* Liquid Glass Submit Pill */
+  .game-submit-btn {
+    border: none;
+    border-radius: 9999px;
+    corner-shape: round;
+    padding: 0.62rem 1.25rem;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text-heading);
+    background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid) 58%, var(--lg-pill-bottom));
+    backdrop-filter: blur(14px) saturate(185%);
+    -webkit-backdrop-filter: blur(14px) saturate(185%);
+    box-shadow:
+      0 8px 20px -6px var(--lg-shadow),
+      inset 0 1.25px 0.5px var(--lg-rim-top),
+      inset 0 -1px 0.75px var(--lg-rim-bottom);
+  }
+
+  /* 2x2 Sculpted Mastermind Feedback Socket */
+  .game-feedback {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .game-dots-socket {
+    display: grid;
+    grid-template-columns: repeat(2, 0.95rem);
+    grid-auto-rows: 0.95rem;
+    gap: 0.35rem;
+    padding: 0.45rem;
+    border-radius: 0.95rem;
+    corner-shape: var(--corner-shape-g2);
+    background: color-mix(in srgb, var(--neu-bg) 78%, transparent);
+    box-shadow:
+      inset 2px 2px 5px var(--neu-shadow-dark-strong),
+      inset -2px -2px 5px var(--neu-shadow-light-strong);
+  }
+  .game-dot {
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .game-dot:not(.is-static):not(.game-dot-empty) {
+    opacity: 0;
+    transform: scale(0.7);
+    animation: game-dot-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+  @keyframes game-dot-in {
+    to { opacity: 1; transform: scale(1); }
+  }
+  .game-dot-a {
+    background: radial-gradient(circle at 32% 30%, #86efac, #10b981 68%, #047857);
+    box-shadow:
+      0 0 8px color-mix(in srgb, #10b981 55%, transparent),
+      inset 0 1px 1px rgba(255, 255, 255, 0.75);
+  }
+  .game-dot-b {
+    background: radial-gradient(circle at 32% 30%, #ffffff, #e2e8f0 70%, #cbd5e1);
+    box-shadow:
+      1px 2px 4px var(--neu-shadow-dark),
+      inset 0 1px 1px rgba(255, 255, 255, 0.95);
+  }
+  .game-dot-empty {
+    background: color-mix(in srgb, var(--neu-shadow-dark) 26%, transparent);
+    box-shadow: inset 1px 1px 2px var(--neu-shadow-dark-strong);
+  }
+
+  .game-try-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.1rem;
+    min-width: 3rem;
+  }
+  .game-ab-tag {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--text-heading);
+  }
+  .game-ab-tag.is-win {
+    color: var(--nav-proj-text-hover);
+  }
+  .game-try-num {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+  }
+
+  /* Liquid Glass Error Tooltip Bubble */
+  .game-error-bubble {
+    position: absolute;
+    left: 50%;
+    top: -2.45rem;
+    transform: translateX(-50%);
+    padding: 0.3rem 0.72rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    white-space: nowrap;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    background: var(--lg-surface-strong);
+    backdrop-filter: blur(16px) saturate(190%);
+    -webkit-backdrop-filter: blur(16px) saturate(190%);
+    box-shadow:
+      0 10px 24px -6px var(--lg-shadow),
+      inset 0 1px 0 var(--lg-rim-top),
+      inset 0 -1px 0 var(--lg-rim-bottom);
+    pointer-events: none;
+    z-index: 20;
+    animation: game-bubble-in 180ms ease-out forwards, game-bubble-out 200ms ease-in forwards 1.5s;
+  }
+  @keyframes game-bubble-in {
+    from { opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.92); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  }
+  @keyframes game-bubble-out {
+    to   { opacity: 0; transform: translateX(-50%) translateY(-3px) scale(0.95); }
+  }
+
+  /* Quick-Tap Keypad Strip */
+  .game-keypad-wrap {
+    display: flex;
+    justify-content: center;
+  }
+  .game-keypad {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: 1.5rem;
+    corner-shape: var(--corner-shape-g2);
+    background: color-mix(in srgb, var(--neu-bg) 68%, transparent);
+    box-shadow:
+      inset 2px 2px 5px var(--neu-shadow-dark-strong),
+      inset -2px -2px 5px var(--neu-shadow-light-strong),
+      0 1px 0 var(--neu-rim-top);
+  }
+  @media (max-width: 480px) {
+    .game-keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 2.55rem);
+      gap: 0.5rem;
+      padding: 0.55rem;
+    }
+    .game-key {
+      width: 2.55rem;
+      height: 2.55rem;
+    }
+  }
+  .game-key {
+    width: 2.35rem;
+    height: 2.35rem;
+    border: none;
+    border-radius: 0.9rem;
+    corner-shape: var(--corner-shape-g2);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow:
+      3px 4px 8px var(--neu-shadow-dark),
+      -2px -2px 6px var(--neu-shadow-light),
+      inset 1px 1px 0 rgba(255, 255, 255, 0.32);
+    transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 180ms ease, filter 180ms ease;
+  }
+  .game-key:hover {
+    transform: translateY(-1.5px);
+  }
+  .game-key.is-used {
+    opacity: 0.34;
+    filter: saturate(0.45);
+  }
+  .game-key-back {
+    color: var(--text-heading);
+    background: var(--neu-bg);
+    box-shadow:
+      3px 3px 7px var(--neu-shadow-dark),
+      -3px -3px 7px var(--neu-shadow-light),
+      inset 0.75px 0.75px 0 var(--neu-rim-top);
+  }
+
+  /* Leaderboard Card */
+  .game-board-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .game-board-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.18rem 0.62rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    color: var(--text-secondary);
+    background: color-mix(in srgb, var(--neu-bg) 72%, transparent);
+    box-shadow:
+      inset 1.5px 1.5px 3px var(--neu-shadow-dark-strong),
+      inset -1.5px -1.5px 3px var(--neu-shadow-light-strong);
+  }
+  .game-clear-btn {
+    border: none;
+    background: transparent;
+    padding: 0.25rem 0.7rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 180ms ease, background 180ms ease;
+  }
+  .game-clear-btn:hover {
+    color: var(--text-heading);
+    background: var(--hover-bg);
+  }
+  .game-clear-btn.is-confirm {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.12);
+  }
+
+  .game-board-well {
+    border-radius: 1.5rem;
+    corner-shape: var(--corner-shape-g2);
+    padding: 0.75rem;
+  }
+  .game-board-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .game-board-empty {
+    margin: 0;
+    padding: 1.4rem 0.75rem;
+    text-align: center;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+  .game-board-row {
+    display: grid;
+    grid-template-columns: 2rem 1fr auto auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.85rem;
+    border-radius: 1.15rem;
+    corner-shape: var(--corner-shape-g2);
+    background: color-mix(in srgb, var(--neu-bg) 82%, transparent);
+    box-shadow:
+      3px 3px 7px var(--neu-shadow-dark),
+      -3px -3px 7px var(--neu-shadow-light),
+      inset 0.75px 0.75px 0 var(--neu-rim-top);
+  }
+  .game-rank-orb {
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--text-secondary);
+    background: var(--neu-bg);
+    box-shadow:
+      inset 1.5px 1.5px 3px var(--neu-shadow-dark-strong),
+      inset -1.5px -1.5px 3px var(--neu-shadow-light-strong);
+  }
+  .game-rank-orb.is-gold   { background: linear-gradient(145deg, #fde68a, #f59e0b); color: #78350f; box-shadow: none; }
+  .game-rank-orb.is-silver { background: linear-gradient(145deg, #f1f5f9, #94a3b8); color: #1e293b; box-shadow: none; }
+  .game-rank-orb.is-bronze { background: linear-gradient(145deg, #fed7aa, #d97706); color: #7c2d12; box-shadow: none; }
+  .game-board-time {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--text-heading);
+  }
+  .game-board-tries {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.15rem 0.58rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    color: var(--text-link);
+    background: color-mix(in srgb, var(--scroll-accent) 14%, transparent);
+  }
+  .game-board-date {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  /* Liquid Glass Rules Modal */
+  .game-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+  }
+  .game-modal.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .game-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--overlay-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .game-modal-card {
+    position: relative;
+    z-index: 1;
+    width: min(32rem, 100%);
+    padding: 1.5rem 1.65rem;
+    border-radius: 2.25rem;
+    corner-shape: var(--corner-shape-g2);
+    background: var(--lg-surface-strong);
+    backdrop-filter: blur(26px) saturate(195%);
+    -webkit-backdrop-filter: blur(26px) saturate(195%);
+    box-shadow:
+      0 26px 60px -14px var(--lg-shadow),
+      inset 0 1.5px 0 var(--lg-rim-top),
+      inset 0 -1px 0 var(--lg-rim-bottom),
+      inset 1px 0 0 var(--lg-rim-side);
+    transform: translateY(10px) scale(0.95);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .game-modal.is-open .game-modal-card {
+    transform: translateY(0) scale(1);
+  }
+  .game-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.9rem;
+  }
+  .game-modal-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-heading);
+  }
+  .game-modal-close {
+    width: 2rem;
+    height: 2rem;
+    border: none;
+    border-radius: 9999px;
+    corner-shape: round;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid));
+    box-shadow:
+      0 5px 12px -4px var(--lg-shadow),
+      inset 0 1px 0 var(--lg-rim-top);
+  }
+  .game-modal-body {
+    font-size: 0.86rem;
+    line-height: 1.7;
+    color: var(--text-primary);
+  }
+  .game-modal-body p {
+    margin: 0 0 0.85rem;
+  }
+  .game-rule-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+  @media (max-width: 480px) {
+    .game-rule-legend {
+      grid-template-columns: 1fr;
+    }
+  }
+  .game-rule-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.75rem 0.85rem;
+    border-radius: 1.25rem;
+    corner-shape: var(--corner-shape-g2);
+    background: color-mix(in srgb, var(--neu-bg) 72%, transparent);
+    box-shadow:
+      inset 2px 2px 5px var(--neu-shadow-dark-strong),
+      inset -2px -2px 5px var(--neu-shadow-light-strong);
+  }
+  .game-rule-item strong {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--text-heading);
+  }
+  .game-rule-item p {
+    margin: 0.15rem 0 0;
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+  }
+  .game-rule-example {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding: 0.75rem 1rem;
+    border-radius: 1.25rem;
+    corner-shape: var(--corner-shape-g2);
+    font-size: 0.8rem;
+    margin-bottom: 0.8rem;
+  }
+  .game-rule-tip {
+    margin: 0 !important;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  /* Restrained Glass-Prism Confetti */
+  .game-confetti {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1500;
+    overflow: hidden;
+  }
+  .game-confetti-piece {
+    position: absolute;
+    top: -12px;
+    width: 7px;
+    height: 11px;
+    border-radius: 3px;
+    opacity: 0.82;
+    animation: game-confetti-fall 2.6s cubic-bezier(0.22, 0.72, 0.36, 1) forwards;
+  }
+  @keyframes game-confetti-fall {
+    to {
+      transform: translateY(105vh) rotate(420deg);
+      opacity: 0;
+    }
+  }
+</style>
+</body>
+</html>
