@@ -288,7 +288,10 @@ const ShareCard: FC<ShareCardProps> = ({ ogUrl, pageUrl, title, avatarUrl }) => 
                 0 1px 0 var(--lg-rim-top);
             }
             .share-primary-pill {
+              color: var(--text-heading);
               background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid) 58%, var(--lg-pill-bottom));
+              backdrop-filter: blur(12px) saturate(185%);
+              -webkit-backdrop-filter: blur(12px) saturate(185%);
               box-shadow:
                 0 8px 18px -6px var(--lg-shadow),
                 inset 0 1.25px 0.5px var(--lg-rim-top),

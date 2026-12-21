@@ -38,13 +38,13 @@ const posts = (await getCollection('blog')).sort(
 
 	<!-- Active filter indicator bar -->
 	<div id="filter-bar" class="hidden mb-6 anim-fade">
-		<div class="neu-inset-subtle flex items-center gap-2 px-4 py-2.5 rounded-[1.5rem] flex-wrap">
+		<div class="neu-inset-subtle flex items-center gap-2 px-4 py-2.5 rounded-[1.75rem] flex-wrap" style="background: color-mix(in srgb, var(--neu-bg) 72%, transparent);">
 			<span class="text-[var(--text-muted)] text-xs flex-shrink-0">筛选：</span>
 			<div id="filter-chips" class="flex flex-wrap gap-1.5 flex-1"></div>
 			<button
 				id="filter-clear"
 				type="button"
-				class="neu-tag-chip ml-auto cursor-pointer text-xs flex-shrink-0"
+				class="neu-tag-chip ml-auto cursor-pointer text-xs flex-shrink-0 rounded-full"
 			>✕ 清除全部</button>
 		</div>
 	</div>

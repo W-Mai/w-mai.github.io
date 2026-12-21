@@ -60,9 +60,14 @@ const monthLabel = `${year} 年 ${month} 月`;
 				const wc = countWords(stripMarkdown(post.body ?? '')).total;
 				const postHref = `/blog/${post.id}/`;
 				return (
-					<a href={postHref} class="blog-post-card neu-card neu-card-hover group block rounded-2xl overflow-hidden
+					<a href={postHref} class="blog-post-card neu-card neu-card-hover group block rounded-[1.85rem] md:rounded-[2.25rem] overflow-hidden
 					            transition-all duration-300 ease-out cursor-pointer no-underline">
-						<div class="overflow-hidden h-44">
+						<div class="relative overflow-hidden h-44">
+							{post.data.category && (
+								<span class="blog-cover-pill absolute top-3 right-3 z-10 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+									{post.data.category}
+								</span>
+							)}
 							{post.data.heroImage ? (
 								<Image
 									width={720} height={360}
@@ -82,7 +87,7 @@ const monthLabel = `${year} 年 ${month} 月`;
 							)}
 						</div>
 						<div class="p-5">
-							<p class="text-[var(--text-muted)] text-xs mb-1">
+							<p class="text-[var(--text-muted)] text-xs mb-1 tabular-nums">
 								<FormattedDate date={post.data.pubDate} />
 								<span class="mx-1">·</span>
 								<span>{readMin} 分钟</span>
@@ -120,4 +125,13 @@ const monthLabel = `${year} 年 ${month} 月`;
 </WithSidebar>
 
 <style>
+	.blog-cover-pill {
+		background: color-mix(in srgb, var(--neu-bg) 56%, rgba(15, 23, 42, 0.34));
+		color: #f8fafc;
+		backdrop-filter: blur(14px) saturate(185%);
+		-webkit-backdrop-filter: blur(14px) saturate(185%);
+		box-shadow:
+			0 6px 14px -4px rgba(15, 23, 42, 0.32),
+			inset 0 1px 0 rgba(255, 255, 255, 0.42);
+	}
 </style>

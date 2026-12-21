@@ -19,6 +19,10 @@ const series = getAllSeries(posts);
 	<body class="neu-bg">
 		<Header />
 		<main class="max-w-4xl mx-auto px-4 py-10">
+			<a href="/blog" class="neu-btn neu-link-btn gap-1.5 mb-6 text-[var(--text-link)] hover:text-[var(--text-heading)] text-sm">
+				← 返回文章列表
+			</a>
+
 			<h1 class="text-[var(--text-heading)] text-4xl md:text-5xl font-bold mb-2 anim-fade" style="--delay:0">📚 系列</h1>
 			<p class="text-[var(--text-secondary)] mb-10 text-lg anim-fade" style="--delay:1">
 				共 {series.length} 个系列
@@ -28,17 +32,17 @@ const series = getAllSeries(posts);
 				<div class="grid grid-cols-1 md:grid-cols-2 gap-6 anim-fade" style="--delay:2">
 					{series.map((s) => (
 						<a href={`/blog/series/${s.slug}/`}
-						   class="series-card neu-card neu-card-hover rounded-2xl p-6 no-underline
+						   class="series-card neu-card neu-card-hover rounded-[2rem] p-6 no-underline
 						          transition-all duration-300 ease-out">
 							<div class="flex items-start justify-between gap-2 mb-2">
 								<h2 class="text-[var(--text-heading)] text-lg font-bold m-0 leading-snug">
 									{s.title}
 								</h2>
-								<span class="text-[var(--text-muted)] text-xs whitespace-nowrap mt-1">
+								<span class="neu-inset-subtle rounded-full px-2.5 py-0.5 text-[var(--text-secondary)] text-xs font-semibold tabular-nums whitespace-nowrap mt-0.5">
 									{s.count} 篇
 								</span>
 							</div>
-							<p class="text-[var(--text-muted)] text-xs m-0">
+							<p class="text-[var(--text-muted)] text-xs m-0 tabular-nums">
 								最近更新：<FormattedDate date={s.latestDate} />
 							</p>
 						</a>

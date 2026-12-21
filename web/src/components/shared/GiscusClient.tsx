@@ -269,6 +269,7 @@ const GiscusClient: FC<GiscusClientProps> = ({
       }}>
         <button
           type="button"
+          className="rounded-full"
           onClick={handleReactionClick}
           aria-label="Scroll to reactions"
           style={{
@@ -285,7 +286,8 @@ const GiscusClient: FC<GiscusClientProps> = ({
           <img
             src="/social/reaction-heart.jpg"
             alt="reaction"
-            style={{ width: '64px', height: '64px', borderRadius: '50%', display: 'block' }}
+            className="rounded-full"
+            style={{ width: '64px', height: '64px', borderRadius: '50%', display: 'block', objectFit: 'cover' }}
           />
         </button>
         <span style={{ fontSize: '1.3rem', fontWeight: 700, color: fgDefault }}>
@@ -312,8 +314,10 @@ const GiscusClient: FC<GiscusClientProps> = ({
                 <img
                   src={`${r.avatarUrl}&s=40`}
                   alt={r.login}
+                  className="rounded-full"
                   style={{
                     width: '28px', height: '28px', borderRadius: '50%',
+                    objectFit: 'cover',
                     border: `2px solid ${bg}`,
                     boxShadow: `2px 2px 4px ${sd}, -2px -2px 4px ${sl}`,
                   }}
@@ -321,7 +325,7 @@ const GiscusClient: FC<GiscusClientProps> = ({
               </a>
             ))}
             {reactors.length > 8 && (
-              <span style={{
+              <span className="rounded-full" style={{
                 marginLeft: '-6px', width: '28px', height: '28px',
                 borderRadius: '50%', background: bg,
                 border: `2px solid ${bg}`,
@@ -348,23 +352,23 @@ const GiscusClient: FC<GiscusClientProps> = ({
         <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: fgDefault }}>
           💬 评论
         </h3>
-        <div style={{
-          background: bg, borderRadius: '12px', padding: '6px 14px',
-          boxShadow: `3px 3px 6px ${sd}, -3px -3px 6px ${sl}`,
-          fontSize: '0.8rem', color: fgMuted,
+        <div className="rounded-full" style={{
+          background: bg, borderRadius: '9999px', padding: '6px 14px',
+          boxShadow: `3px 3px 6px ${sd}, -3px -3px 6px ${sl}, inset 1px 1px 0 var(--neu-rim-top)`,
+          fontSize: '0.8rem', color: fgMuted, fontVariantNumeric: 'tabular-nums',
         }}>
           🗨 {meta ? meta.totalCommentCount + meta.totalReplyCount : 0}
         </div>
       </div>
 
-      {/* Raised card container */}
-      <div style={{
+      {/* Raised card container — concentric Apple G2 (2.25rem outer = 1.5rem inner + 0.75rem padding) */}
+      <div className="rounded-[2.25rem]" style={{
         background: bg,
-        borderRadius: '1.5rem',
+        borderRadius: '2.25rem',
         boxShadow: glowing
-          ? `0 0 0 5px ${glowBorderRgba}, 9px 9px 16px ${sd}, -9px -9px 16px ${sl}`
-          : `9px 9px 16px ${sd}, -9px -9px 16px ${sl}`,
-        padding: '0.5rem',
+          ? `0 0 0 5px ${glowBorderRgba}, 9px 9px 16px ${sd}, -9px -9px 16px ${sl}, inset 1px 1px 0 var(--neu-rim-top), inset -1px -1px 0 var(--neu-rim-bottom)`
+          : `9px 9px 16px ${sd}, -9px -9px 16px ${sl}, inset 1px 1px 0 var(--neu-rim-top), inset -1px -1px 0 var(--neu-rim-bottom)`,
+        padding: '0.75rem',
         transition: 'box-shadow 0.4s ease',
         overflow: 'hidden',
         minHeight: loaded ? undefined : '200px',
@@ -372,9 +376,9 @@ const GiscusClient: FC<GiscusClientProps> = ({
       }}>
         {/* Glow overlay — visible when hero is clicked */}
         {glowing && (
-          <div style={{
+          <div className="rounded-[2.25rem]" style={{
             position: 'absolute', inset: 0, zIndex: 1,
-            borderRadius: '1.5rem',
+            borderRadius: '2.25rem',
             pointerEvents: 'none',
             animation: 'neu-container-glow 0.6s ease 3',
             background: 'transparent',
@@ -382,10 +386,10 @@ const GiscusClient: FC<GiscusClientProps> = ({
         )}
         {/* Spotlight on reaction area — top of iframe */}
         {glowing && (
-          <div style={{
+          <div className="rounded-[2.25rem]" style={{
             position: 'absolute', top: 0, left: 0, right: 0,
             height: '140px', zIndex: 2,
-            borderRadius: '1.5rem',
+            borderRadius: '2.25rem',
             pointerEvents: 'none',
             background: `radial-gradient(ellipse 100% 160% at 50% 0%, ${spotRgba} 0%, transparent 55%)`,
             animation: 'neu-spot-pulse 0.6s ease 3',
@@ -402,7 +406,7 @@ const GiscusClient: FC<GiscusClientProps> = ({
         )}
         <iframe
           ref={iframeRef}
-          className="giscus-frame"
+          className="giscus-frame rounded-[1.5rem]"
           title="Comments"
           src={buildSrc()}
           loading={loading}
@@ -410,7 +414,7 @@ const GiscusClient: FC<GiscusClientProps> = ({
           style={{
             width: '100%', border: 'none',
             height: '150px', colorScheme: dark ? 'dark' : 'light',
-            borderRadius: '1rem',
+            borderRadius: '1.5rem',
             opacity: loaded ? 1 : 0,
             transition: 'opacity 0.3s ease, height 0.2s ease',
           }}

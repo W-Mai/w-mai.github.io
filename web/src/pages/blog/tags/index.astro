@@ -3,7 +3,6 @@ import { getCollection } from 'astro:content';
 import BaseHead from '~/components/layout/BaseHead.astro';
 import Footer from '~/components/layout/Footer.astro';
 import Header from '~/components/layout/Header.astro';
-import TagChip from '~/components/blog/TagChip.astro';
 import { SITE_TITLE, SITE_LANG } from '~/consts';
 import { getAllTags } from '~/lib/blog/tags';
 
@@ -19,20 +18,29 @@ const tags = getAllTags(posts);
 	<body class="neu-bg">
 		<Header />
 		<main class="max-w-4xl mx-auto px-4 py-10">
+			<a href="/blog" class="neu-btn neu-link-btn gap-1.5 mb-6 text-[var(--text-link)] hover:text-[var(--text-heading)] text-sm">
+				← 返回文章列表
+			</a>
+
 			<h1 class="text-[var(--text-heading)] text-4xl md:text-5xl font-bold mb-2 anim-fade" style="--delay:0">🏷️ 标签</h1>
 			<p class="text-[var(--text-secondary)] mb-10 text-lg anim-fade" style="--delay:1">
 				共 {tags.length} 个标签
 			</p>
 
 			{tags.length > 0 ? (
-				<div class="flex flex-wrap gap-3 anim-fade" style="--delay:2">
-					{tags.map(({ tag, count }) => (
-						<div class="inline-flex items-center gap-1.5">
-							<TagChip tag={tag} interactive={true} />
-							<span class="text-[var(--text-muted)] text-xs font-medium">{count}</span>
-						</div>
-					))}
-				</div>
+				<section class="neu-card neu-card-section anim-fade" style="--delay:2">
+					<div class="flex flex-wrap gap-3">
+						{tags.map(({ tag, count }) => (
+							<a
+								href={`/blog/tags/${tag}/`}
+								class="neu-btn neu-link-btn gap-1.5 text-xs sm:text-sm text-[var(--text-secondary)] hover:text-[var(--text-heading)]"
+							>
+								<span>#{tag}</span>
+								<span class="text-[var(--text-muted)] text-[11px] font-semibold tabular-nums">{count}</span>
+							</a>
+						))}
+					</div>
+				</section>
 			) : (
 				<p class="text-[var(--text-muted)] text-center py-10">暂无标签</p>
 			)}

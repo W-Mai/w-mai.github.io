@@ -37,58 +37,103 @@ const monthLabels = ['1','2','3','4','5','6','7','8','9','10','11','12']
 ---
 
 <nav aria-label="Archive calendar">
-  <h3 class="neu-section-title mb-5">
+  <h3 class="neu-section-title mb-3">
     {title}
     <span class="neu-section-divider"></span>
   </h3>
 
-  <!-- Month header -->
-  <div class="archive-grid mb-1">
-    <span class="year-label"></span>
-    {monthLabels.map((l) => (
-      <span class="text-[var(--text-muted)] text-[0.5rem] text-center leading-none">{l}</span>
-    ))}
-  </div>
+  <div class="archive-panel">
+    <!-- Month header -->
+    <div class="archive-grid mb-1.5">
+      <span class="year-label"></span>
+      {monthLabels.map((l) => (
+        <span class="text-[var(--text-muted)] text-[0.55rem] text-center leading-none tabular-nums">{l}</span>
+      ))}
+    </div>
 
-  {archives.map((group) => {
-    const mm = countMap.get(group.year)!
-    return (
-      <div class="archive-grid mb-1.5">
-        <span class="year-label text-[var(--text-secondary)] text-xs font-semibold tabular-nums">
-          {group.year}
-        </span>
-        {Array.from({ length: 12 }, (_, i) => {
-          const month = i + 1
-          const count = mm.get(month) ?? 0
-          const level = intensity(count)
-          return count > 0 ? (
-            <button
-              type="button"
-              data-filter-type="archive"
-              data-filter-value={`${group.year}-${month}`}
-              class:list={[
-                'archive-cell',
-                `level-${level}`,
-                'has-posts',
-              ]}
-              title={`${group.year}年${month}月 · ${count}篇`}
-            />
-          ) : (
-            <span
-              class:list={['archive-cell', 'level-0']}
-              title={`${group.year}年${month}月`}
-            />
-          )
-        })}
-      </div>
-    )
-  })}
+    {archives.map((group) => {
+      const mm = countMap.get(group.year)!
+      return (
+        <div class="archive-grid mb-1.5 last:mb-0">
+          <span class="year-label text-[var(--text-secondary)] text-xs font-semibold tabular-nums">
+            {group.year}
+          </span>
+          {Array.from({ length: 12 }, (_, i) => {
+            const month = i + 1
+            const count = mm.get(month) ?? 0
+            const level = intensity(count)
+            return count > 0 ? (
+              <button
+                type="button"
+                data-filter-type="archive"
+                data-filter-value={`${group.year}-${month}`}
+                data-archive-tip={`${group.year}年${month}月 · ${count}篇`}
+                aria-label={`${group.year}年${month}月 · ${count}篇`}
+                class:list={[
+                  'archive-cell',
+                  `level-${level}`,
+                  'has-posts',
+                ]}
+              />
+            ) : (
+              <span
+                class:list={['archive-cell', 'level-0']}
+                data-archive-tip={`${group.year}年${month}月`}
+              />
+            )
+          })}
+        </div>
+      )
+    })}
+  </div>
 </nav>
 
+<div id="archive-glass-tip" class="archive-glass-tip" role="tooltip" aria-hidden="true"></div>
+
+<script>
+  let archiveTipAbort: AbortController | null = null
+  function initArchiveTips() {
+    if (archiveTipAbort) archiveTipAbort.abort()
+    const tip = document.getElementById('archive-glass-tip')
+    if (!tip) return
+    archiveTipAbort = new AbortController()
+    const { signal } = archiveTipAbort
+
+    document.querySelectorAll<HTMLElement>('[data-archive-tip]').forEach((el) => {
+      const show = () => {
+        const text = el.dataset.archiveTip
+        if (!text) return
+        tip.textContent = text
+        const r = el.getBoundingClientRect()
+        tip.style.left = `${Math.round(r.left + r.width / 2)}px`
+        tip.style.top = `${Math.round(r.top - 8)}px`
+        tip.classList.add('visible')
+      }
+      const hide = () => tip.classList.remove('visible')
+      el.addEventListener('mouseenter', show, { signal })
+      el.addEventListener('mouseleave', hide, { signal })
+      el.addEventListener('focus', show, { signal })
+      el.addEventListener('blur', hide, { signal })
+    })
+  }
+  document.addEventListener('astro:page-load', initArchiveTips)
+</script>
+
 <style>
+  .archive-panel {
+    padding: 0.75rem 0.7rem;
+    border-radius: 1.75rem;
+    corner-shape: var(--corner-shape-g2);
+    background: color-mix(in srgb, var(--neu-bg) 72%, transparent);
+    box-shadow:
+      inset 3px 3px 7px var(--neu-shadow-dark-strong),
+      inset -3px -3px 7px var(--neu-shadow-light-strong),
+      0 1px 0 var(--neu-rim-top);
+  }
+
   .archive-grid {
     display: grid;
-    grid-template-columns: 2.5rem repeat(12, 1fr);
+    grid-template-columns: 2.35rem repeat(12, 1fr);
     gap: 3px;
     align-items: center;
   }
@@ -100,15 +145,16 @@ const monthLabels = ['1','2','3','4','5','6','7','8','9','10','11','12']
 
   .archive-cell {
     aspect-ratio: 1;
-    border-radius: 4px;
+    border-radius: 5px;
+    corner-shape: var(--corner-shape-g2);
     border: none;
     padding: 0;
-    transition: transform 200ms ease, box-shadow 200ms ease, background 200ms ease;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, background 200ms ease;
   }
 
   /* Level 0: empty month — subtle inset */
   .archive-cell.level-0 {
-    background: var(--neu-bg);
+    background: color-mix(in srgb, var(--neu-bg) 78%, transparent);
     box-shadow: inset 1px 1px 2px var(--neu-shadow-dark),
                 inset -1px -1px 2px var(--neu-shadow-light);
   }
@@ -116,11 +162,11 @@ const monthLabels = ['1','2','3','4','5','6','7','8','9','10','11','12']
   /* Level 1-3: progressively stronger gradient */
   .archive-cell.level-1 {
     background: var(--archive-cell-light);
-    opacity: 0.6;
+    opacity: 0.65;
   }
   .archive-cell.level-2 {
     background: linear-gradient(145deg, var(--archive-cell-light), var(--archive-cell-dark));
-    opacity: 0.8;
+    opacity: 0.84;
   }
   .archive-cell.level-3 {
     background: linear-gradient(145deg, var(--archive-cell-light), var(--archive-cell-dark));
@@ -132,23 +178,51 @@ const monthLabels = ['1','2','3','4','5','6','7','8','9','10','11','12']
     cursor: pointer;
   }
   .archive-cell.has-posts:hover {
-    transform: scale(1.2);
+    transform: scale(1.22);
     box-shadow: 2px 2px 4px var(--neu-shadow-dark),
                 -2px -2px 4px var(--neu-shadow-light);
   }
   .archive-cell.has-posts:active {
     transform: scale(0.95);
-    box-shadow: inset 1.5px 1.5px 3px var(--neu-shadow-dark-strong),
-                inset -1.5px -1.5px 3px var(--neu-shadow-light-strong);
   }
 
-  /* Active/selected state — inset depression */
+  /* Active/selected state — luminous optical highlight ring */
   .archive-cell.has-posts.active {
-    transform: scale(1);
-    box-shadow: inset 1.5px 1.5px 3px var(--neu-shadow-dark-strong),
-                inset -1.5px -1.5px 3px var(--neu-shadow-light-strong);
+    transform: scale(1.12);
+    box-shadow:
+      0 0 0 2px var(--lg-rim-top),
+      0 0 0 3.5px var(--archive-cell-dark),
+      0 4px 10px -2px var(--lg-shadow);
   }
   .archive-cell.has-posts.active:hover {
-    transform: scale(1);
+    transform: scale(1.18);
+  }
+
+  .archive-glass-tip {
+    position: fixed;
+    z-index: 1200;
+    pointer-events: none;
+    transform: translate(-50%, -100%) translateY(4px);
+    opacity: 0;
+    padding: 0.35rem 0.78rem;
+    border-radius: 9999px;
+    corner-shape: round;
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--text-heading);
+    background: var(--lg-surface-strong);
+    backdrop-filter: blur(18px) saturate(190%);
+    -webkit-backdrop-filter: blur(18px) saturate(190%);
+    box-shadow:
+      0 10px 24px -6px var(--lg-shadow),
+      inset 0 1px 0 var(--lg-rim-top),
+      inset 0 -1px 0 var(--lg-rim-bottom);
+    transition: opacity 150ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .archive-glass-tip.visible {
+    opacity: 1;
+    transform: translate(-50%, -100%) translateY(0);
   }
 </style>

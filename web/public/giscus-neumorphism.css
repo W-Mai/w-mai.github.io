@@ -19,8 +19,9 @@ main {
   --sl: rgb(255 255 255 / 0.5);
   --sd-s: rgb(163 177 198 / 0.7);
   --sl-s: rgb(255 255 255 / 0.8);
-  --r: 16px;
-  --r-sm: 10px;
+  --r: 24px;
+  --r-sm: 14px;
+  --g2: superellipse(1.65);
 
   /* Primer syntax highlighting */
   --color-prettylights-syntax-comment: #6e7781;
@@ -192,14 +193,15 @@ main {
 .gsc-comment {
   background: rgba(var(--bg-default), 1) !important;
   border-radius: var(--r) !important;
-  box-shadow: 8px 8px 16px var(--sd), -8px -8px 16px var(--sl) !important;
+  corner-shape: var(--g2);
+  box-shadow: 8px 8px 16px var(--sd), -8px -8px 16px var(--sl), inset 1px 1px 0 rgba(255, 255, 255, 0.72) !important;
   padding: 1.25rem !important;
   margin: 0.75rem 0.5rem !important;
   transition: box-shadow 0.3s ease, transform 0.3s ease !important;
   overflow: visible !important;
 }
 .gsc-comment:hover {
-  box-shadow: 6px 6px 12px var(--sd), -6px -6px 12px var(--sl) !important;
+  box-shadow: 6px 6px 12px var(--sd), -6px -6px 12px var(--sl), inset 1px 1px 0 rgba(255, 255, 255, 0.72) !important;
   transform: translateY(-2px) !important;
 }
 
@@ -207,6 +209,7 @@ main {
 .gsc-comment-box {
   background: rgba(var(--bg-default), 1) !important;
   border-radius: var(--r) !important;
+  corner-shape: var(--g2);
   box-shadow: inset 6px 6px 12px var(--sd-s), inset -6px -6px 12px var(--sl-s) !important;
   padding: 1rem !important;
   margin: 0.5rem !important;
@@ -231,7 +234,8 @@ main {
   background: rgba(var(--bg-default), 1) !important;
   color: #64748b !important;
   border: none !important;
-  border-radius: var(--r-sm) var(--r-sm) 0 0 !important;
+  border-radius: 9999px !important;
+  corner-shape: round;
   box-shadow: 3px 3px 6px var(--sd), -3px -3px 6px var(--sl) !important;
   transition: box-shadow 0.3s ease, color 0.3s ease !important;
 }
@@ -247,6 +251,7 @@ main {
 textarea, .form-control {
   background: rgba(var(--bg-default), 1) !important;
   border-radius: var(--r-sm) !important;
+  corner-shape: var(--g2);
   box-shadow: inset 4px 4px 8px var(--sd-s), inset -4px -4px 8px var(--sl-s) !important;
   color: #334155 !important;
   padding: 0.75rem !important;
@@ -294,8 +299,9 @@ button:focus, button:focus-visible,
 .gsc-reply-box .btn-primary {
   background: rgba(var(--bg-default), 1) !important;
   border: none !important;
-  border-radius: var(--r-sm) !important;
-  box-shadow: 5px 5px 10px var(--sd), -5px -5px 10px var(--sl) !important;
+  border-radius: 9999px !important;
+  corner-shape: round;
+  box-shadow: 5px 5px 10px var(--sd), -5px -5px 10px var(--sl), inset 1px 1px 0 rgba(255, 255, 255, 0.72) !important;
   color: #334155 !important;
   font-weight: 600 !important;
   transition: box-shadow 0.3s ease, transform 0.3s ease !important;
@@ -313,7 +319,8 @@ button:focus, button:focus-visible,
 .btn, button.btn {
   background: rgba(var(--bg-default), 1) !important;
   border: none !important;
-  border-radius: var(--r-sm) !important;
+  border-radius: 9999px !important;
+  corner-shape: round;
   box-shadow: 4px 4px 8px var(--sd), -4px -4px 8px var(--sl) !important;
   color: #64748b !important;
   transition: box-shadow 0.3s ease, transform 0.3s ease, color 0.3s ease !important;
@@ -338,7 +345,8 @@ button:focus, button:focus-visible,
 .gsc-social-reaction-summary-item {
   background: rgba(var(--bg-default), 1) !important;
   border: none !important;
-  border-radius: var(--r-sm) !important;
+  border-radius: 9999px !important;
+  corner-shape: round;
   box-shadow: 4px 4px 8px var(--sd), -4px -4px 8px var(--sl) !important;
   transition: box-shadow 0.3s ease, transform 0.3s ease !important;
 }
@@ -358,6 +366,7 @@ button:focus, button:focus-visible,
 /* ── Avatar ── */
 img.avatar, .avatar {
   border-radius: 50% !important;
+  corner-shape: round !important;
   box-shadow: 3px 3px 6px var(--sd), -3px -3px 6px var(--sl) !important;
   padding: 2px !important;
   background: rgba(var(--bg-default), 1) !important;
@@ -373,6 +382,7 @@ img.avatar, .avatar {
   background: rgba(var(--bg-default), 1) !important;
   border: none !important;
   border-radius: var(--r-sm) !important;
+  corner-shape: var(--g2);
   box-shadow: inset 4px 4px 8px var(--sd-s), inset -4px -4px 8px var(--sl-s) !important;
   padding: 0.75rem !important;
   margin-bottom: 0.5rem !important;
@@ -417,7 +427,8 @@ a.color-text-link,
 .gsc-comment a[href*="giscus.app"] {
   cursor: pointer !important;
   background: rgba(var(--bg-default), 1) !important;
-  border-radius: var(--r-sm) !important;
+  border-radius: 9999px !important;
+  corner-shape: round;
   box-shadow: 3px 3px 6px var(--sd), -3px -3px 6px var(--sl) !important;
   padding: 4px 14px !important;
   display: inline-block !important;

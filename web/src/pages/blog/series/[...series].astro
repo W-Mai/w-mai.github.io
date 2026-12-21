@@ -45,7 +45,7 @@ function resolveBodyImage(path: string): ImageMetadata | null {
 	<body class="neu-bg">
 		<Header />
 		<main class="max-w-4xl mx-auto px-4 py-10">
-			<a href="/blog/series/" class="neu-link-btn gap-1 mb-6 text-[var(--text-link)] text-sm">
+			<a href="/blog/series/" class="neu-btn neu-link-btn gap-1.5 mb-6 text-[var(--text-link)] hover:text-[var(--text-heading)] text-sm">
 				← 所有系列
 			</a>
 
@@ -66,16 +66,16 @@ function resolveBodyImage(path: string): ImageMetadata | null {
 						return (
 							<li>
 								<a href={`/blog/${post.id}/`}
-								   class="series-post-card group flex gap-4 rounded-2xl overflow-hidden neu-card neu-card-hover
+								   class="series-post-card group flex gap-4 rounded-[2rem] overflow-hidden neu-card neu-card-hover
 								          transition-all duration-300 ease-out no-underline">
 									<div class="shrink-0 w-8 h-8 mt-5 ml-5 flex items-center justify-center
-									            rounded-full text-sm font-bold
+									            rounded-full text-sm font-bold tabular-nums
 									            text-[var(--text-muted)] bg-[var(--neu-bg)]
 									            shadow-[inset_2px_2px_4px_var(--neu-shadow-dark-strong),inset_-2px_-2px_4px_var(--neu-shadow-light-strong)]">
 										{i + 1}
 									</div>
 									<div class="flex-1 min-w-0 p-5 pl-0">
-										<p class="text-[var(--text-muted)] text-xs mb-1">
+										<p class="text-[var(--text-muted)] text-xs mb-1 tabular-nums">
 											<FormattedDate date={post.data.pubDate} />
 											<span class="mx-1">·</span>
 											<span>{readMin} 分钟</span>
@@ -93,13 +93,13 @@ function resolveBodyImage(path: string): ImageMetadata | null {
 										)}
 									</div>
 									{(post.data.heroImage || bodyImgMeta) && (
-										<div class="shrink-0 w-24 h-24 overflow-hidden self-center mr-4 rounded-xl">
+										<div class="shrink-0 w-24 h-24 overflow-hidden self-center mr-4 rounded-[1.25rem]">
 											{post.data.heroImage ? (
 												<Image width={96} height={96} src={post.data.heroImage} alt={post.data.title}
-												       class="w-full h-full object-cover" />
+												       class="w-full h-full object-cover rounded-none" />
 											) : bodyImgMeta ? (
 												<Image width={96} height={96} src={bodyImgMeta} alt={post.data.title}
-												       class="w-full h-full object-cover" />
+												       class="w-full h-full object-cover rounded-none" />
 											) : null}
 										</div>
 									)}
