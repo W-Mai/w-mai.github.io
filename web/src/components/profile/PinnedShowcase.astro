@@ -5,14 +5,21 @@ import type { FeaturedProject } from '~/lib/github'
 
 interface Props {
   projects: FeaturedProject[]
+  cardStyle?: 'apple' | 'classic'
+  restLayout?: 'marquee' | 'gallery' | 'grid'
 }
 
-const { projects } = Astro.props
+const {
+  projects,
+  cardStyle = PROJECTS_CONFIG.cardStyle,
+  restLayout = PROJECTS_CONFIG.restLayout,
+} = Astro.props
 
 const heroCount = Math.max(0, PROJECTS_CONFIG.heroCount)
 const heroProjects = projects.slice(0, heroCount)
 const restProjects = projects.slice(heroCount)
-const useMarquee = PROJECTS_CONFIG.restLayout === 'marquee' && restProjects.length > 0
+const useMarquee = restLayout === 'marquee' && restProjects.length > 0
+const useGallery = restLayout === 'gallery' && restProjects.length > 0
 
 // Distribute remaining pinned projects evenly across 1 or 2 opposing marquee rows.
 // Repeat items inside a loop when a row has very few cards so the track always exceeds viewport width.
@@ -43,7 +50,7 @@ const marqueeRows = useMarquee ? buildMarqueeRows(restProjects, PROJECTS_CONFIG.
 {/* Leading hero projects (count driven by PROJECTS_CONFIG.heroCount) */}
 {heroProjects.length > 0 && (
   <div class:list={[
-    'grid grid-cols-1 gap-5 md:gap-7',
+    'pinned-hero-grid grid grid-cols-1 gap-5 md:gap-7',
     heroProjects.length > 1 ? 'md:grid-cols-2' : '',
     restProjects.length > 0 ? 'mb-6 md:mb-8' : '',
   ]}>
@@ -58,25 +65,33 @@ const marqueeRows = useMarquee ? buildMarqueeRows(restProjects, PROJECTS_CONFIG.
         bannerUrl={project.bannerUrl}
         bannerDarkUrl={project.bannerDarkUrl}
         bannerPosition={project.bannerPosition}
+        bannerLightSurface={project.bannerLightSurface}
         logoUrl={project.logoUrl}
         owner={project.owner}
         variant="hero"
+        cardStyle={cardStyle}
         heroBadge={project.badge}
         homepageLabel={project.homepageLabel}
         accent={project.accent}
         delay={idx * 0.5}
+        scrubIndex={idx}
       />
     ))}
   </div>
 )}
 
-{/* Remaining pinned projects: dual-row counter-scrolling marquee with compact banners, or static 3-col grid */}
+{/* Remaining pinned projects: marquee, Apple horizontal gallery, or static 3-col grid */}
 {restProjects.length > 0 && (
   useMarquee ? (
-    <div class="pinned-marquee">
+    <div class="pinned-marquee" data-scroll-marquee={PROJECTS_CONFIG.scrollScrub ? '1' : undefined}>
       {marqueeRows.map((row) => (
         <div class:list={['pinned-marquee-row', { 'is-reverse': row.reverse }]}>
-          <div class="pinned-marquee-track" style={`--marquee-duration: ${row.durationSec}s`}>
+          <div
+            class="pinned-marquee-track"
+            data-marquee-track
+            data-marquee-dir={row.reverse ? '-1' : '1'}
+            style={`--marquee-duration: ${row.durationSec}s`}
+          >
             <div class="pinned-marquee-loop">
               {row.items.map((project, idx) => (
                 <div class="pinned-marquee-slot">
@@ -90,9 +105,11 @@ const marqueeRows = useMarquee ? buildMarqueeRows(restProjects, PROJECTS_CONFIG.
                     bannerUrl={project.bannerUrl}
                     bannerDarkUrl={project.bannerDarkUrl}
                     bannerPosition={project.bannerPosition}
+                    bannerLightSurface={project.bannerLightSurface}
                     logoUrl={project.logoUrl}
                     owner={project.owner}
                     variant="marquee"
+                    cardStyle={cardStyle}
                     homepageLabel={project.homepageLabel}
                     accent={project.accent}
                     isClone={idx >= restProjects.length}
@@ -113,9 +130,11 @@ const marqueeRows = useMarquee ? buildMarqueeRows(restProjects, PROJECTS_CONFIG.
                     bannerUrl={project.bannerUrl}
                     bannerDarkUrl={project.bannerDarkUrl}
                     bannerPosition={project.bannerPosition}
+                    bannerLightSurface={project.bannerLightSurface}
                     logoUrl={project.logoUrl}
                     owner={project.owner}
                     variant="marquee"
+                    cardStyle={cardStyle}
                     homepageLabel={project.homepageLabel}
                     accent={project.accent}
                     isClone={true}
@@ -126,6 +145,46 @@ const marqueeRows = useMarquee ? buildMarqueeRows(restProjects, PROJECTS_CONFIG.
           </div>
         </div>
       ))}
+    </div>
+  ) : useGallery ? (
+    <div class="pinned-gallery-wrap" data-gallery-wrap>
+      <div class="pinned-gallery-rail" data-gallery-rail>
+        {restProjects.map((project, idx) => (
+          <div class="pinned-gallery-slot">
+            <FeaturedProjectCard
+              name={project.name}
+              description={project.description}
+              language={project.language}
+              stars={project.stargazers_count}
+              url={project.html_url}
+              homepage={project.homepage}
+              bannerUrl={project.bannerUrl}
+              bannerDarkUrl={project.bannerDarkUrl}
+              bannerPosition={project.bannerPosition}
+              bannerLightSurface={project.bannerLightSurface}
+              logoUrl={project.logoUrl}
+              owner={project.owner}
+              variant="gallery"
+              cardStyle={cardStyle}
+              homepageLabel={project.homepageLabel}
+              accent={project.accent}
+              scrubIndex={idx}
+            />
+          </div>
+        ))}
+      </div>
+      <div class="pinned-gallery-nav">
+        <button type="button" class="pinned-gallery-btn neu-btn" data-gallery-prev aria-label="向左浏览项目">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="size-4" aria-hidden="true">
+            <path fill-rule="evenodd" d="M9.78 4.22a.75.75 0 0 1 0 1.06L7.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L5.47 8.53a.75.75 0 0 1 0-1.06l3.25-3.25a.75.75 0 0 1 1.06 0Z" clip-rule="evenodd" />
+          </svg>
+        </button>
+        <button type="button" class="pinned-gallery-btn neu-btn" data-gallery-next aria-label="向右浏览项目">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="size-4" aria-hidden="true">
+            <path fill-rule="evenodd" d="M6.22 4.22a.75.75 0 0 1 1.06 0l3.25 3.25a.75.75 0 0 1 0 1.06l-3.25 3.25a.75.75 0 0 1-1.06-1.06L8.94 8 6.22 5.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
     </div>
   ) : (
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
@@ -140,12 +199,15 @@ const marqueeRows = useMarquee ? buildMarqueeRows(restProjects, PROJECTS_CONFIG.
           bannerUrl={project.bannerUrl}
           bannerDarkUrl={project.bannerDarkUrl}
           bannerPosition={project.bannerPosition}
+          bannerLightSurface={project.bannerLightSurface}
           logoUrl={project.logoUrl}
           owner={project.owner}
           variant="compact"
+          cardStyle={cardStyle}
           homepageLabel={project.homepageLabel}
           accent={project.accent}
           delay={Math.min(idx * 0.4, 2.4)}
+          scrubIndex={idx}
         />
       ))}
     </div>
@@ -161,7 +223,7 @@ const marqueeRows = useMarquee ? buildMarqueeRows(restProjects, PROJECTS_CONFIG.
     min-width: 0;
     max-width: 100%;
     overflow: hidden;
-    padding: 0.35rem 0;
+    padding: 0.25rem 0;
     -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
     mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
   }
@@ -169,7 +231,7 @@ const marqueeRows = useMarquee ? buildMarqueeRows(restProjects, PROJECTS_CONFIG.
   .pinned-marquee-row {
     width: 100%;
     min-width: 0;
-    padding: 0.9rem 0 1.2rem;
+    padding: 0.75rem 0 0.95rem;
   }
 
   .pinned-marquee-track {
@@ -193,14 +255,14 @@ const marqueeRows = useMarquee ? buildMarqueeRows(restProjects, PROJECTS_CONFIG.
     display: flex;
     align-items: stretch;
     flex: none;
-    gap: 1.25rem;
-    padding-right: 1.25rem;
+    gap: 1.15rem;
+    padding-right: 1.15rem;
   }
 
   .pinned-marquee-slot {
     box-sizing: border-box;
-    flex: 0 0 20.5rem;
-    width: 20.5rem;
+    flex: 0 0 21rem;
+    width: 21rem;
   }
 
   @keyframes pinned-marquee-left {
@@ -213,14 +275,58 @@ const marqueeRows = useMarquee ? buildMarqueeRows(restProjects, PROJECTS_CONFIG.
     to { transform: translate3d(0, 0, 0); }
   }
 
+  /* Apple-style horizontal snap gallery (restLayout: 'gallery') */
+  .pinned-gallery-wrap {
+    width: 100%;
+    min-width: 0;
+  }
+  .pinned-gallery-rail {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-behavior: smooth;
+    padding: 0.75rem 0.25rem 1.25rem;
+    scrollbar-width: none;
+  }
+  .pinned-gallery-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .pinned-gallery-slot {
+    box-sizing: border-box;
+    flex: 0 0 16.25rem;
+    width: 16.25rem;
+    scroll-snap-align: start;
+  }
+  .pinned-gallery-nav {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-top: 0.25rem;
+  }
+  .pinned-gallery-btn {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+  }
+  .pinned-gallery-btn:hover {
+    color: var(--text-heading);
+  }
+
   @media (max-width: 640px) {
     .pinned-marquee {
       -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
       mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
     }
     .pinned-marquee-loop {
-      gap: 0.9rem;
-      padding-right: 0.9rem;
+      gap: 0.85rem;
+      padding-right: 0.85rem;
     }
     .pinned-marquee-slot {
       flex: 0 0 min(18.5rem, 80vw);

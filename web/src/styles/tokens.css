@@ -102,6 +102,12 @@
   --proj-logo-plate-dark:   rgba(30, 41, 59, 0.92);
   --proj-banner-brightness: 1;
 
+  /* ---- Homepage scroll choreography & sheet ---- */
+  --home-sheet-bg:          #e0e5ec;
+  --home-sheet-lip:         rgba(255, 255, 255, 0.9);
+  --home-sheet-shadow:      rgba(100, 116, 139, 0.34);
+  --scroll-accent:          #3b82f6;
+
   /* ---- Scrollbar ---- */
   --scrollbar-thumb:       #cbd5e0;
   --scrollbar-thumb-hover: #a0aec0;
@@ -279,6 +285,12 @@ html.dark {
   --proj-logo-plate:        rgba(241, 245, 249, 0.92);
   --proj-logo-plate-dark:   rgba(27, 32, 34, 0.92);
   --proj-banner-brightness: 0.92;
+
+  /* ---- Homepage scroll choreography & sheet ---- */
+  --home-sheet-bg:          #2f3638;
+  --home-sheet-lip:         rgba(255, 255, 255, 0.13);
+  --home-sheet-shadow:      rgba(0, 0, 0, 0.56);
+  --scroll-accent:          #60a5fa;
 
   /* ---- Scrollbar ---- */
   --scrollbar-thumb:       #4a5568;

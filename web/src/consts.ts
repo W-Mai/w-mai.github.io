@@ -41,6 +41,8 @@ export interface PinnedProjectConfig {
     bannerDark?: string;
     /** Optional CSS object-position for the banner image (e.g. 'top', 'center 20%') */
     bannerPosition?: string;
+    /** Hint that the light-mode banner has a bright surface (switches full-bleed text to dark ink in light mode) */
+    bannerLightSurface?: boolean;
 }
 
 export type PinnedProjectEntry = string | PinnedProjectConfig;
@@ -55,7 +57,8 @@ export const PINNED_PROJECTS: PinnedProjectEntry[] = [
         logo: 'gallery/web/favicon.svg',
         banner: 'docs/assets/readme-hero-light.svg',
         bannerDark: 'docs/assets/readme-hero-dark.svg',
-        bannerPosition: 'top',
+        bannerPosition: '88% center',
+        bannerLightSurface: true,
     },
     'icu',
     'vegravis',
@@ -67,16 +70,34 @@ export const PINNED_PROJECTS: PinnedProjectEntry[] = [
     'macmemana',
 ];
 
+// Whole-homepage scroll flow & editorial layout configuration
+export const HOME_CONFIG = {
+    /** Hero exit transition: 'curtain' (sticky depth recede + rising sheet), 'parallax', or 'classic' */
+    heroTransition: 'curtain' as 'curtain' | 'parallax' | 'classic',
+    /** Recent posts presentation on homepage: 'editorial' (1 featured poster + 3 rows) or 'grid' */
+    recentPostsLayout: 'editorial' as 'editorial' | 'grid',
+    /** Show subtle right-edge chapter progress rail after leaving hero on desktop */
+    chapterRail: true,
+    /** Reveal mini avatar in header after leaving hero */
+    headerScrollChrome: true,
+    /** Scroll-linked staged choreography intensity: 'full' | 'subtle' | 'off' */
+    scrollChoreography: 'full' as 'full' | 'subtle' | 'off',
+} as const;
+
 // Layout & behavior configuration for the projects showcase (homepage & /projects)
 export const PROJECTS_CONFIG = {
     /** Number of leading pinned projects displayed as large hero cards (0 disables hero row) */
     heroCount: 2,
-    /** Layout for remaining pinned projects after heroCount: 'marquee' (dual-row scrolling) or 'grid' */
-    restLayout: 'marquee' as 'marquee' | 'grid',
+    /** Card visual style: 'apple' (full-bleed poster + velvety scrim + frosted orb) or 'classic' */
+    cardStyle: 'apple' as 'apple' | 'classic',
+    /** Layout for remaining pinned projects after heroCount: 'marquee', 'gallery', or 'grid' */
+    restLayout: 'marquee' as 'marquee' | 'gallery' | 'grid',
     /** Number of counter-scrolling marquee rows when restLayout === 'marquee' (1 or 2) */
     marqueeRows: 2,
     /** Base duration (seconds) for one marquee loop; reverse row offsets automatically */
     marqueeDurationSec: 42,
+    /** Link page scrolling to poster parallax & counter-scrolling marquee boost */
+    scrollScrub: true,
     /** Default text on the homepage pill button when a project omits homepageLabel */
     defaultHomepageLabel: '官网',
     /** Hide pinned repos from the "Other Open Source Projects" list below */

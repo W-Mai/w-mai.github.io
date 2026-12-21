@@ -200,6 +200,8 @@ export interface FeaturedProject {
   homepageLabel?: string
   /** Optional custom accent color configured in PINNED_PROJECTS */
   accent?: string
+  /** Optional hint that the light-mode banner has a bright surface */
+  bannerLightSurface?: boolean
 }
 
 export function normalizePinnedEntry(entry: PinnedProjectEntry): PinnedProjectConfig {
@@ -311,7 +313,7 @@ export async function fetchFeaturedProjects(
   username: string = USER_NAME,
 ): Promise<FeaturedProject[]> {
   const normalized = pinnedRepos.map(normalizePinnedEntry)
-  const cacheKey = `featured:${normalized.map((e) => [e.repo, e.badge, e.homepageLabel, e.accent, e.logo, e.banner, e.bannerDark, e.bannerPosition].map((v) => v ?? '').join('|')).join(',')}`
+  const cacheKey = `featured:${normalized.map((e) => [e.repo, e.badge, e.homepageLabel, e.accent, e.logo, e.banner, e.bannerDark, e.bannerPosition, e.bannerLightSurface ? '1' : ''].map((v) => v ?? '').join('|')).join(',')}`
 
   return cachedFetch(cacheKey, async () => {
     const headers = githubHeaders(username)
@@ -379,6 +381,7 @@ export async function fetchFeaturedProjects(
             badge: entry.badge,
             homepageLabel: entry.homepageLabel,
             accent: entry.accent,
+            bannerLightSurface: entry.bannerLightSurface,
           }
         } catch (error) {
           console.warn(`Failed to fetch featured project ${repoSpec}:`, error)

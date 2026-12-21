@@ -13,15 +13,18 @@ interface Props {
   bannerUrl: string | null
   bannerDarkUrl?: string | null
   bannerPosition?: string
+  bannerLightSurface?: boolean
   logoUrl: string | null
   owner: string
   badges?: string[]
-  variant?: 'hero' | 'compact' | 'marquee'
+  variant?: 'hero' | 'compact' | 'marquee' | 'gallery'
+  cardStyle?: 'apple' | 'classic'
   heroBadge?: string
   homepageLabel?: string
   accent?: string
   delay?: number
   isClone?: boolean
+  scrubIndex?: number
 }
 
 const {
@@ -34,20 +37,25 @@ const {
   bannerUrl,
   bannerDarkUrl,
   bannerPosition,
+  bannerLightSurface = false,
   logoUrl,
   owner,
   variant = 'compact',
+  cardStyle = PROJECTS_CONFIG.cardStyle,
   heroBadge,
   homepageLabel: customHomepageLabel,
   accent,
   delay = 0,
   isClone = false,
+  scrubIndex = 0,
 } = Astro.props
 
 const languageColor = getLanguageColor(language)
 const cardAccent = accent || languageColor
 const isHero = variant === 'hero'
 const isMarquee = variant === 'marquee'
+const isGallery = variant === 'gallery'
+const isApple = cardStyle === 'apple'
 const showOwner = owner.toLowerCase() !== USER_NAME.toLowerCase()
 
 // Optimize remote images at build time and detect low-res tiny banners (e.g. pixel GIFs)
@@ -102,163 +110,843 @@ const monogram = name
   .toUpperCase() || name.slice(0, 1).toUpperCase()
 
 const homepageLabel = customHomepageLabel || PROJECTS_CONFIG.defaultHomepageLabel
+const enableParallax = PROJECTS_CONFIG.scrollScrub && (isHero || isGallery) && !!bannerSrc && !isLowResBanner
 ---
 
-<article
-  class:list={[
-    'featured-card neu-card group',
-    {
-      'anim-fade': !isMarquee,
-      'featured-card-hero': isHero,
-      'featured-card-compact': variant === 'compact',
-      'featured-card-marquee': isMarquee,
-    },
-  ]}
-  data-spotlight
-  data-tilt
-  style={`--card-accent: ${cardAccent}; --banner-pos: ${bannerPosition ?? 'center'}; --delay: ${delay}`}
->
-  {/* Cursor-following subtle radial glow */}
-  <div class="card-spotlight" aria-hidden="true"></div>
+{isApple ? (
+  <article
+    class:list={[
+      'apple-poster neu-card group',
+      {
+        'apple-poster-hero': isHero,
+        'apple-poster-marquee': isMarquee,
+        'apple-poster-gallery': isGallery,
+        'apple-poster-compact': variant === 'compact',
+        'apple-poster-light-surface': bannerLightSurface && !!bannerSrc,
+        'apple-poster-fallback': !bannerSrc,
+      },
+    ]}
+    data-spotlight
+    data-tilt={isHero || isGallery ? '' : undefined}
+    data-scrub-card={!isMarquee ? '' : undefined}
+    style={`--card-accent: ${cardAccent}; --banner-pos: ${bannerPosition ?? 'center'}; --scrub-idx: ${scrubIndex}; --delay: ${delay}`}
+  >
+    {/* Subtle cursor radial glow */}
+    <div class="apple-spotlight" aria-hidden="true"></div>
 
-  {/* Full-card accessible link to GitHub repo */}
-  <a
-    href={url}
-    target="_blank"
-    rel="noopener noreferrer"
-    tabindex={isClone ? -1 : undefined}
-    aria-label={`${name} — 查看 GitHub 仓库`}
-    class="featured-card-overlay"
-  ></a>
+    {/* Full-card accessible link to GitHub repo */}
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      tabindex={isClone ? -1 : undefined}
+      aria-label={`${name} — 查看 GitHub 仓库`}
+      class="apple-poster-overlay"
+    ></a>
 
-  {/* Visual Banner */}
-  <div class:list={['featured-banner', { 'featured-banner-ambient': isLowResBanner, 'featured-banner-fallback': !bannerSrc }]}>
-    {bannerSrc ? (
-      isLowResBanner ? (
-        <>
-          <img src={bannerSrc} alt="" aria-hidden="true" class="featured-ambient-bg" loading="lazy" />
-          <img src={bannerSrc} alt={name} class="featured-ambient-fg" loading="lazy" />
-        </>
-      ) : (
-        <>
-          <img
-            src={bannerSrc}
-            alt={name}
-            class:list={['featured-banner-img', { 'featured-banner-light-only': !!bannerDarkSrc }]}
-            loading={isHero ? 'eager' : 'lazy'}
-          />
-          {bannerDarkSrc && (
+    {/* Full-bleed artwork canvas */}
+    <div class="apple-poster-media" aria-hidden="true">
+      {bannerSrc ? (
+        isLowResBanner ? (
+          <>
+            <img src={bannerSrc} alt="" class="apple-ambient-bg" loading="lazy" />
+            <img src={bannerSrc} alt="" class="apple-ambient-fg" loading="lazy" />
+          </>
+        ) : (
+          <div class="apple-parallax-wrap" data-parallax-img={enableParallax ? '1' : undefined}>
             <img
-              src={bannerDarkSrc}
-              alt={name}
-              class="featured-banner-img featured-banner-dark-only"
+              src={bannerSrc}
+              alt=""
+              class:list={['apple-poster-img', { 'featured-banner-light-only': !!bannerDarkSrc }]}
               loading={isHero ? 'eager' : 'lazy'}
+              decoding="async"
             />
-          )}
-        </>
-      )
-    ) : (
-      <>
-        <span class="featured-fallback-orb featured-fallback-orb-1" aria-hidden="true"></span>
-        <span class="featured-fallback-orb featured-fallback-orb-2" aria-hidden="true"></span>
-        <span class="featured-fallback-word" aria-hidden="true">{name.toUpperCase()}</span>
-      </>
-    )}
-
-    <div class="featured-banner-scrim" aria-hidden="true"></div>
-
-    {/* Top-right indicators: subtle GitHub icon on hover + Star glass pill */}
-    <div class="featured-top-badges">
-      <span class="featured-gh-hint" aria-hidden="true">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="size-3.5">
-          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
-        </svg>
-      </span>
-      {stars > 0 && (
-        <span class="featured-star-pill">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="featured-star-icon">
-            <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z" />
-          </svg>
-          {stars}
-        </span>
+            {bannerDarkSrc && (
+              <img
+                src={bannerDarkSrc}
+                alt=""
+                class="apple-poster-img featured-banner-dark-only"
+                loading={isHero ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            )}
+          </div>
+        )
+      ) : (
+        <div class="apple-fallback-canvas">
+          <span class="apple-fallback-orb apple-fallback-orb-1"></span>
+          <span class="apple-fallback-orb apple-fallback-orb-2"></span>
+          <span class="apple-fallback-word">{name.toUpperCase()}</span>
+        </div>
       )}
     </div>
-  </div>
 
-  {/* Card Body (flex-1 + mt-auto footer guarantees strict alignment across rows) */}
-  <div class="featured-body">
-    <div class="featured-head-row">
-      <div class:list={['featured-logo-box', `logo-mode-${logoMode}`]}>
-        {logoSrc ? (
-          <img
-            src={logoSrc}
-            alt={isClone ? '' : `${name} logo`}
-            class:list={['featured-logo-img', { 'featured-logo-cover': logoMode === 'cover-icon' }]}
-            loading="lazy"
-          />
-        ) : (
-          <>
-            <span class="featured-monogram" aria-hidden="true">{monogram}</span>
-            <span class="featured-monogram-accent" aria-hidden="true"></span>
-          </>
-        )}
-      </div>
+    {/* Velvety multi-stop scrim */}
+    <div class="apple-poster-scrim" aria-hidden="true"></div>
 
-      <div class="featured-title-wrap">
-        <div class="featured-title-line">
-          <h3 class="featured-title">{name}</h3>
+    {/* Foreground editorial layer */}
+    <div class="apple-poster-content">
+      <div class="apple-poster-top">
+        <div class:list={['apple-icon-tile', `logo-mode-${logoMode}`]}>
+          {logoSrc ? (
+            <img
+              src={logoSrc}
+              alt={isClone ? '' : `${name} logo`}
+              class:list={['featured-logo-img', { 'featured-logo-cover': logoMode === 'cover-icon' }]}
+              loading="lazy"
+            />
+          ) : (
+            <span class="apple-monogram" aria-hidden="true">{monogram}</span>
+          )}
+        </div>
+
+        <div class="apple-top-pills">
           {isHero && heroBadge && (
-            <span class="featured-hero-tag">
-              <span class="featured-hero-dot" aria-hidden="true"></span>
+            <span class="apple-glass-pill apple-badge-pill">
+              <span class="apple-badge-dot" aria-hidden="true"></span>
               {heroBadge}
             </span>
           )}
+          {stars > 0 && (
+            <span class="apple-glass-pill">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="featured-star-icon" aria-hidden="true">
+                <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z" />
+              </svg>
+              {stars}
+            </span>
+          )}
         </div>
-        {showOwner && ownerAvatarSrc && (
-          <div class="featured-owner-row">
-            <img src={ownerAvatarSrc} alt={owner} class="size-3.5 rounded-full opacity-70" loading="lazy" />
-            <span>{owner}</span>
+      </div>
+
+      <div class="apple-poster-bottom">
+        <div class="apple-copy">
+          <div class="apple-eyebrow">
+            {language && (
+              <span class="apple-lang-chip">
+                <span class="featured-lang-dot" style={`background-color: ${languageColor}`}></span>
+                {language}
+              </span>
+            )}
+            {showOwner && ownerAvatarSrc && (
+              <span class="apple-owner-chip">
+                <img src={ownerAvatarSrc} alt={owner} class="apple-owner-avatar" loading="lazy" />
+                {owner}
+              </span>
+            )}
           </div>
-        )}
+          <h3 class="apple-title">{name}</h3>
+          <p class="apple-desc">{description ?? '暂无项目简介'}</p>
+        </div>
+
+        <div class="apple-actions">
+          {homepage && !isMarquee ? (
+            <>
+              <a
+                href={homepage}
+                target="_blank"
+                rel="noopener noreferrer"
+                tabindex={isClone ? -1 : undefined}
+                aria-label={`打开 ${name} ${homepageLabel}`}
+                class="apple-action-pill"
+              >
+                <span>{homepageLabel}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="apple-arrow-svg" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M4.22 11.78a.75.75 0 0 1 0-1.06L9.44 5.5H5.75a.75.75 0 0 1 0-1.5h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V6.56l-5.22 5.22a.75.75 0 0 1-1.06 0Z" clip-rule="evenodd" />
+                </svg>
+              </a>
+              <span class="apple-orb apple-orb-gh" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="apple-gh-svg">
+                  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+                </svg>
+              </span>
+            </>
+          ) : (
+            <span class="apple-orb" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="apple-arrow-svg">
+                <path fill-rule="evenodd" d="M4.22 11.78a.75.75 0 0 1 0-1.06L9.44 5.5H5.75a.75.75 0 0 1 0-1.5h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V6.56l-5.22 5.22a.75.75 0 0 1-1.06 0Z" clip-rule="evenodd" />
+              </svg>
+            </span>
+          )}
+        </div>
       </div>
     </div>
+  </article>
+) : (
+  <article
+    class:list={[
+      'featured-card neu-card group',
+      {
+        'anim-fade': !isMarquee,
+        'featured-card-hero': isHero,
+        'featured-card-compact': variant === 'compact' || isGallery,
+        'featured-card-marquee': isMarquee,
+      },
+    ]}
+    data-spotlight
+    data-tilt
+    style={`--card-accent: ${cardAccent}; --banner-pos: ${bannerPosition ?? 'center'}; --delay: ${delay}`}
+  >
+    <div class="card-spotlight" aria-hidden="true"></div>
 
-    <p class="featured-desc">
-      {description ?? '暂无项目简介'}
-    </p>
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      tabindex={isClone ? -1 : undefined}
+      aria-label={`${name} — 查看 GitHub 仓库`}
+      class="featured-card-overlay"
+    ></a>
 
-    <div class="featured-footer">
-      <div class="featured-footer-inner">
-        {language ? (
-          <span class="featured-lang">
-            <span class="featured-lang-dot" style={`background-color: ${languageColor}`}></span>
-            {language}
-          </span>
+    <div class:list={['featured-banner', { 'featured-banner-ambient': isLowResBanner, 'featured-banner-fallback': !bannerSrc }]}>
+      {bannerSrc ? (
+        isLowResBanner ? (
+          <>
+            <img src={bannerSrc} alt="" aria-hidden="true" class="featured-ambient-bg" loading="lazy" />
+            <img src={bannerSrc} alt={name} class="featured-ambient-fg" loading="lazy" />
+          </>
         ) : (
-          <span></span>
-        )}
+          <>
+            <img
+              src={bannerSrc}
+              alt={name}
+              class:list={['featured-banner-img', { 'featured-banner-light-only': !!bannerDarkSrc }]}
+              loading={isHero ? 'eager' : 'lazy'}
+            />
+            {bannerDarkSrc && (
+              <img
+                src={bannerDarkSrc}
+                alt={name}
+                class="featured-banner-img featured-banner-dark-only"
+                loading={isHero ? 'eager' : 'lazy'}
+              />
+            )}
+          </>
+        )
+      ) : (
+        <>
+          <span class="featured-fallback-orb featured-fallback-orb-1" aria-hidden="true"></span>
+          <span class="featured-fallback-orb featured-fallback-orb-2" aria-hidden="true"></span>
+          <span class="featured-fallback-word" aria-hidden="true">{name.toUpperCase()}</span>
+        </>
+      )}
 
-        {homepage && (
-          <a
-            href={homepage}
-            target="_blank"
-            rel="noopener noreferrer"
-            tabindex={isClone ? -1 : undefined}
-            aria-label={`打开 ${name} ${homepageLabel}`}
-            class="featured-demo-pill neu-btn"
-          >
-            <span>{homepageLabel}</span>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="featured-demo-arrow">
-              <path fill-rule="evenodd" d="M4.22 11.78a.75.75 0 0 1 0-1.06L9.44 5.5H5.75a.75.75 0 0 1 0-1.5h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V6.56l-5.22 5.22a.75.75 0 0 1-1.06 0Z" clip-rule="evenodd" />
+      <div class="featured-banner-scrim" aria-hidden="true"></div>
+
+      <div class="featured-top-badges">
+        {stars > 0 && (
+          <span class="featured-star-pill">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="featured-star-icon">
+              <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z" />
             </svg>
-          </a>
+            {stars}
+          </span>
         )}
       </div>
     </div>
-  </div>
-</article>
+
+    <div class="featured-body">
+      <div class="featured-head-row">
+        <div class:list={['featured-logo-box', `logo-mode-${logoMode}`]}>
+          {logoSrc ? (
+            <img
+              src={logoSrc}
+              alt={isClone ? '' : `${name} logo`}
+              class:list={['featured-logo-img', { 'featured-logo-cover': logoMode === 'cover-icon' }]}
+              loading="lazy"
+            />
+          ) : (
+            <>
+              <span class="featured-monogram" aria-hidden="true">{monogram}</span>
+              <span class="featured-monogram-accent" aria-hidden="true"></span>
+            </>
+          )}
+        </div>
+
+        <div class="featured-title-wrap">
+          <div class="featured-title-line">
+            <h3 class="featured-title">{name}</h3>
+            {isHero && heroBadge && (
+              <span class="featured-hero-tag">
+                <span class="featured-hero-dot" aria-hidden="true"></span>
+                {heroBadge}
+              </span>
+            )}
+          </div>
+          {showOwner && ownerAvatarSrc && (
+            <div class="featured-owner-row">
+              <img src={ownerAvatarSrc} alt={owner} class="size-3.5 rounded-full opacity-70" loading="lazy" />
+              <span>{owner}</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <p class="featured-desc">
+        {description ?? '暂无项目简介'}
+      </p>
+
+      <div class="featured-footer">
+        <div class="featured-footer-inner">
+          {language ? (
+            <span class="featured-lang">
+              <span class="featured-lang-dot" style={`background-color: ${languageColor}`}></span>
+              {language}
+            </span>
+          ) : (
+            <span></span>
+          )}
+
+          {homepage && (
+            <a
+              href={homepage}
+              target="_blank"
+              rel="noopener noreferrer"
+              tabindex={isClone ? -1 : undefined}
+              aria-label={`打开 ${name} ${homepageLabel}`}
+              class="featured-demo-pill neu-btn"
+            >
+              <span>{homepageLabel}</span>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="featured-demo-arrow">
+                <path fill-rule="evenodd" d="M4.22 11.78a.75.75 0 0 1 0-1.06L9.44 5.5H5.75a.75.75 0 0 1 0-1.5h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V6.56l-5.22 5.22a.75.75 0 0 1-1.06 0Z" clip-rule="evenodd" />
+              </svg>
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  </article>
+)}
 
 <style>
+  /* ========================================================================
+     APPLE FULL-BLEED POSTER STYLE (cardStyle: 'apple')
+     ======================================================================== */
+  .apple-poster {
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: 1.35rem;
+    overflow: hidden;
+    background: var(--proj-fallback-from);
+    color: var(--btn-demo-text);
+    will-change: transform, box-shadow;
+    transform:
+      perspective(980px)
+      rotateX(var(--rx, 0deg))
+      rotateY(var(--ry, 0deg))
+      translate3d(0, var(--card-ty, 0px), 0)
+      scale(var(--card-scale, 1));
+    transition:
+      transform 460ms cubic-bezier(0.28, 0.11, 0.32, 1),
+      box-shadow 420ms cubic-bezier(0.28, 0.11, 0.32, 1);
+  }
+  .apple-poster-hero {
+    min-height: 17.5rem;
+    border-radius: 1.5rem;
+  }
+  .apple-poster-compact {
+    min-height: 14.25rem;
+  }
+  .apple-poster-gallery {
+    height: 20.5rem;
+    border-radius: 1.5rem;
+  }
+  .apple-poster-marquee {
+    height: 9.75rem;
+    border-radius: 1.2rem;
+    box-shadow:
+      6px 6px 14px var(--neu-shadow-dark),
+      -6px -6px 14px var(--neu-shadow-light);
+  }
+  @media (min-width: 640px) {
+    .apple-poster-hero {
+      min-height: 20.5rem;
+      border-radius: 1.65rem;
+    }
+    .apple-poster-marquee {
+      height: 10.25rem;
+    }
+  }
+  .apple-poster:hover {
+    transform:
+      perspective(980px)
+      rotateX(var(--rx, 0deg))
+      rotateY(var(--ry, 0deg))
+      translate3d(0, calc(var(--card-ty, 0px) - 5px), 0)
+      scale(var(--card-scale, 1));
+    box-shadow:
+      12px 14px 26px var(--neu-shadow-dark),
+      -10px -10px 22px var(--neu-shadow-light);
+  }
+  .apple-poster-marquee:hover {
+    box-shadow:
+      9px 10px 20px var(--neu-shadow-dark),
+      -8px -8px 18px var(--neu-shadow-light);
+  }
+  .apple-poster:active {
+    transform: perspective(980px) translate3d(0, 0, 0) scale(0.99);
+  }
+  .apple-poster:has(.apple-poster-overlay:focus-visible) {
+    outline: 2px solid var(--text-link);
+    outline-offset: 3px;
+  }
+
+  .apple-poster-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+  }
+  .apple-poster-overlay:focus-visible {
+    outline: none;
+  }
+
+  .apple-spotlight {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 35%),
+      rgba(255, 255, 255, 0.14),
+      transparent 70%
+    );
+    transition: opacity 320ms ease;
+  }
+  .apple-poster:hover .apple-spotlight {
+    opacity: 1;
+  }
+
+  /* Full-bleed image layer with vertical depth bleed for scroll parallax */
+  .apple-poster-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .apple-parallax-wrap {
+    position: absolute;
+    inset: -16px 0;
+    width: 100%;
+    height: calc(100% + 32px);
+    transform: translate3d(0, var(--img-py, 0px), 0) scale(var(--img-ps, 1.03));
+    will-change: transform;
+  }
+  .apple-poster-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--banner-pos, center);
+    border-radius: 0;
+    display: block;
+    filter: brightness(var(--proj-banner-brightness));
+    transition: transform 760ms cubic-bezier(0.28, 0.11, 0.32, 1), filter 380ms ease;
+  }
+  .apple-poster:hover .apple-poster-img {
+    transform: scale(1.055);
+    filter: brightness(1);
+  }
+
+  /* Low-res pixel sprite ambient framing inside Apple full-bleed card */
+  .apple-ambient-bg {
+    position: absolute;
+    inset: -20px;
+    width: calc(100% + 40px);
+    height: calc(100% + 40px);
+    object-fit: cover;
+    border-radius: 0;
+    filter: blur(22px) saturate(1.28) brightness(0.76);
+    opacity: 0.88;
+  }
+  .apple-ambient-fg {
+    position: absolute;
+    top: 46%;
+    right: 1.2rem;
+    height: 56%;
+    width: auto;
+    max-width: 44%;
+    object-fit: contain;
+    padding: 0.25rem;
+    border-radius: 0.9rem;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transform: translateY(-50%);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+    transition: transform 600ms cubic-bezier(0.28, 0.11, 0.32, 1);
+  }
+  .apple-poster-hero .apple-ambient-fg,
+  .apple-poster-gallery .apple-ambient-fg {
+    right: auto;
+    left: 50%;
+    top: 40%;
+    height: 44%;
+    transform: translate(-50%, -50%);
+  }
+  .apple-poster:hover .apple-ambient-fg {
+    transform: translateY(-54%) scale(1.06);
+  }
+  .apple-poster-hero:hover .apple-ambient-fg,
+  .apple-poster-gallery:hover .apple-ambient-fg {
+    transform: translate(-50%, -54%) scale(1.06);
+  }
+
+  /* Atmospheric fallback canvas when repo has no banner */
+  .apple-fallback-canvas {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(145deg, #273038 0%, #171c22 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .apple-fallback-orb {
+    position: absolute;
+    border-radius: 9999px;
+    background: var(--card-accent, var(--scroll-accent));
+    filter: blur(28px);
+    transition: transform 640ms cubic-bezier(0.28, 0.11, 0.32, 1);
+  }
+  .apple-fallback-orb-1 {
+    width: 9rem;
+    height: 9rem;
+    top: -2rem;
+    right: -1rem;
+    opacity: 0.35;
+  }
+  .apple-fallback-orb-2 {
+    width: 10rem;
+    height: 10rem;
+    bottom: -3rem;
+    left: -2rem;
+    opacity: 0.22;
+  }
+  .apple-poster:hover .apple-fallback-orb-1 {
+    transform: translate(-8px, 8px) scale(1.12);
+  }
+  .apple-fallback-word {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.12);
+    user-select: none;
+    padding: 0 1rem;
+    text-align: center;
+  }
+
+  /* Velvety multi-stop scrim */
+  .apple-poster-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(10, 14, 20, 0.28) 0%,
+      rgba(10, 14, 20, 0.14) 36%,
+      rgba(10, 14, 20, 0.54) 68%,
+      rgba(10, 14, 20, 0.90) 100%
+    );
+  }
+  .apple-poster-marquee .apple-poster-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(10, 14, 20, 0.12) 0%,
+      rgba(10, 14, 20, 0.12) 34%,
+      rgba(10, 14, 20, 0.64) 68%,
+      rgba(10, 14, 20, 0.93) 100%
+    );
+  }
+
+  /* Bright light-mode surface adaptation (e.g. light SVG banner in light mode) */
+  :global(html:not(.dark)) .apple-poster-light-surface {
+    color: var(--text-heading);
+  }
+  :global(html:not(.dark)) .apple-poster-light-surface .apple-poster-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(248, 250, 252, 0.10) 0%,
+      rgba(248, 250, 252, 0.16) 40%,
+      rgba(241, 245, 249, 0.78) 68%,
+      rgba(241, 245, 249, 0.96) 100%
+    );
+  }
+  :global(html:not(.dark)) .apple-poster-light-surface .apple-title {
+    color: #0f172a;
+    text-shadow: none;
+  }
+  :global(html:not(.dark)) .apple-poster-light-surface .apple-desc {
+    color: #334155;
+  }
+  :global(html:not(.dark)) .apple-poster-light-surface .apple-eyebrow {
+    color: #475569;
+  }
+  :global(html:not(.dark)) .apple-poster-light-surface .apple-glass-pill,
+  :global(html:not(.dark)) .apple-poster-light-surface .apple-action-pill,
+  :global(html:not(.dark)) .apple-poster-light-surface .apple-orb {
+    color: #0f172a !important;
+    background: rgba(255, 255, 255, 0.8);
+    border-color: rgba(15, 23, 42, 0.14);
+  }
+  :global(html:not(.dark)) .apple-poster-light-surface .apple-action-pill:hover,
+  :global(html:not(.dark)) .apple-poster-light-surface:hover .apple-orb {
+    background: rgba(255, 255, 255, 0.96);
+  }
+
+  /* Foreground content layout */
+  .apple-poster-content {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1rem 1.15rem;
+    gap: 0.75rem;
+  }
+  .apple-poster-hero .apple-poster-content {
+    padding: 1.2rem 1.35rem 1.3rem;
+  }
+  .apple-poster-marquee .apple-poster-content {
+    padding: 0.75rem 0.95rem 0.85rem;
+    gap: 0.4rem;
+  }
+
+  .apple-poster-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .apple-icon-tile {
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 0.7rem;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    transition: transform 420ms cubic-bezier(0.28, 0.11, 0.32, 1);
+  }
+  .apple-poster-hero .apple-icon-tile {
+    width: 2.85rem;
+    height: 2.85rem;
+    border-radius: 0.82rem;
+  }
+  .apple-poster-marquee .apple-icon-tile {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.58rem;
+  }
+  .apple-poster:hover .apple-icon-tile {
+    transform: translateY(-2px) scale(1.05);
+  }
+  .apple-monogram {
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--text-heading);
+    user-select: none;
+  }
+  .apple-poster-marquee .apple-monogram {
+    font-size: 0.72rem;
+  }
+
+  .apple-top-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .apple-glass-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.22rem 0.62rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #ffffff;
+    background: rgba(15, 23, 42, 0.52);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .apple-poster-marquee .apple-glass-pill {
+    padding: 0.16rem 0.5rem;
+    font-size: 0.68rem;
+  }
+  .apple-badge-dot {
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 9999px;
+    background: var(--card-accent, var(--scroll-accent));
+    animation: featured-dot-pulse 2.4s ease-in-out infinite;
+  }
+
+  /* Bottom copy + action row */
+  .apple-poster-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.85rem;
+    min-width: 0;
+  }
+  .apple-copy {
+    min-width: 0;
+    flex: 1;
+  }
+  .apple-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.78);
+    margin-bottom: 0.2rem;
+  }
+  .apple-poster-marquee .apple-eyebrow {
+    font-size: 0.66rem;
+    margin-bottom: 0.1rem;
+  }
+  .apple-lang-chip,
+  .apple-owner-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+  }
+  .apple-owner-avatar {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 9999px;
+    object-fit: cover;
+  }
+  .apple-title {
+    margin: 0;
+    font-size: 1.2rem !important;
+    line-height: 1.2 !important;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.32);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .apple-poster-hero .apple-title {
+    font-size: 1.55rem !important;
+    line-height: 1.15 !important;
+  }
+  .apple-poster-marquee .apple-title {
+    font-size: 1.05rem !important;
+  }
+  .apple-desc {
+    margin: 0.3rem 0 0;
+    font-size: 0.8rem;
+    line-height: 1.48;
+    color: rgba(255, 255, 255, 0.82);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .apple-poster-hero .apple-desc {
+    font-size: 0.85rem;
+  }
+  .apple-poster-marquee .apple-desc {
+    margin-top: 0.18rem;
+    font-size: 0.73rem;
+    -webkit-line-clamp: 1;
+  }
+
+  /* Bottom-right Apple circular frosted action orb + optional homepage pill */
+  .apple-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+  }
+  .apple-action-pill {
+    position: relative;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.24rem;
+    padding: 0.36rem 0.78rem;
+    min-height: 2.1rem;
+    border-radius: 9999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    white-space: nowrap;
+    transition:
+      background 240ms ease,
+      transform 320ms cubic-bezier(0.28, 0.11, 0.32, 1);
+  }
+  .apple-action-pill:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-1px);
+  }
+  .apple-orb {
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition:
+      background 260ms ease,
+      transform 380ms cubic-bezier(0.28, 0.11, 0.32, 1);
+  }
+  .apple-poster-marquee .apple-orb {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+  .apple-arrow-svg {
+    width: 0.85rem;
+    height: 0.85rem;
+    transition: transform 320ms cubic-bezier(0.28, 0.11, 0.32, 1);
+  }
+  .apple-gh-svg {
+    width: 0.92rem;
+    height: 0.92rem;
+    transition: transform 320ms cubic-bezier(0.28, 0.11, 0.32, 1);
+  }
+  .apple-poster:hover .apple-orb-gh .apple-gh-svg {
+    transform: scale(1.08);
+  }
+  .apple-poster-marquee .apple-arrow-svg {
+    width: 0.74rem;
+    height: 0.74rem;
+  }
+  .apple-poster:hover .apple-orb {
+    background: rgba(255, 255, 255, 0.34);
+    transform: scale(1.06);
+  }
+  .apple-poster:hover .apple-orb .apple-arrow-svg,
+  .apple-action-pill:hover .apple-arrow-svg {
+    transform: translate(1.5px, -1.5px);
+  }
+
+  /* ========================================================================
+     CLASSIC SPLIT CARD STYLE (cardStyle: 'classic')
+     ======================================================================== */
   .featured-card {
     box-sizing: border-box;
     position: relative;
@@ -296,7 +984,6 @@ const homepageLabel = customHomepageLabel || PROJECTS_CONFIG.defaultHomepageLabe
     outline-offset: 2px;
   }
 
-  /* Full-card overlay link */
   .featured-card-overlay {
     position: absolute;
     inset: 0;
@@ -307,7 +994,6 @@ const homepageLabel = customHomepageLabel || PROJECTS_CONFIG.defaultHomepageLabe
     outline: none;
   }
 
-  /* Cursor spotlight layer */
   .card-spotlight {
     position: absolute;
     inset: 0;
@@ -325,7 +1011,6 @@ const homepageLabel = customHomepageLabel || PROJECTS_CONFIG.defaultHomepageLabe
     opacity: 1;
   }
 
-  /* Banner area */
   .featured-banner {
     position: relative;
     overflow: hidden;
@@ -417,7 +1102,6 @@ const homepageLabel = customHomepageLabel || PROJECTS_CONFIG.defaultHomepageLabe
     filter: none;
   }
 
-  /* Ambient low-res banner treatment */
   .featured-banner-ambient {
     display: flex;
     align-items: center;
@@ -447,7 +1131,6 @@ const homepageLabel = customHomepageLabel || PROJECTS_CONFIG.defaultHomepageLabe
     transform: scale(1.07);
   }
 
-  /* Theme-aware geometric fallback */
   .featured-banner-fallback {
     display: flex;
     align-items: center;
@@ -492,7 +1175,6 @@ const homepageLabel = customHomepageLabel || PROJECTS_CONFIG.defaultHomepageLabe
     text-align: center;
   }
 
-  /* Soft bottom scrim seamlessly blending into card background */
   .featured-banner-scrim {
     position: absolute;
     inset-inline: 0;
@@ -503,7 +1185,6 @@ const homepageLabel = customHomepageLabel || PROJECTS_CONFIG.defaultHomepageLabe
     background: linear-gradient(to top, var(--neu-bg) 0%, transparent 100%);
   }
 
-  /* Inline Hero tag next to title (zero overlap with banner artwork, crisp in both themes) */
   .featured-title-line {
     display: flex;
     align-items: center;
@@ -537,7 +1218,6 @@ const homepageLabel = customHomepageLabel || PROJECTS_CONFIG.defaultHomepageLabe
     50% { opacity: 1; transform: scale(1.25); }
   }
 
-  /* Top-right badges (frosted dark glass stays legible over both bright & dark banners) */
   .featured-top-badges {
     position: absolute;
     top: 0.75rem;
@@ -546,26 +1226,6 @@ const homepageLabel = customHomepageLabel || PROJECTS_CONFIG.defaultHomepageLabe
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
-  }
-  .featured-gh-hint {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.625rem;
-    height: 1.625rem;
-    border-radius: 9999px;
-    color: var(--btn-demo-text);
-    background: rgba(15, 23, 42, 0.58);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    opacity: 0;
-    transform: translateX(4px);
-    transition: opacity 220ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .featured-card:hover .featured-gh-hint {
-    opacity: 0.95;
-    transform: translateX(0);
   }
   .featured-star-pill {
     display: inline-flex;
@@ -587,11 +1247,11 @@ const homepageLabel = customHomepageLabel || PROJECTS_CONFIG.defaultHomepageLabe
     color: var(--accent-star);
     transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  .featured-card:hover .featured-star-icon {
+  .featured-card:hover .featured-star-icon,
+  .apple-poster:hover .featured-star-icon {
     transform: rotate(22deg) scale(1.12);
   }
 
-  /* Card body */
   .featured-body {
     position: relative;
     display: flex;
@@ -652,7 +1312,7 @@ const homepageLabel = customHomepageLabel || PROJECTS_CONFIG.defaultHomepageLabe
     width: 100%;
     height: 100%;
     object-fit: contain;
-    padding: 0.3rem;
+    padding: 0.28rem;
   }
   .featured-logo-cover {
     object-fit: cover;
@@ -720,7 +1380,6 @@ const homepageLabel = customHomepageLabel || PROJECTS_CONFIG.defaultHomepageLabe
     font-size: 0.85rem;
   }
 
-  /* Aligned bottom footer */
   .featured-footer {
     margin-top: auto;
     padding-top: 0.875rem;
@@ -742,13 +1401,12 @@ const homepageLabel = customHomepageLabel || PROJECTS_CONFIG.defaultHomepageLabe
     color: var(--text-secondary);
   }
   .featured-lang-dot {
-    width: 0.55rem;
-    height: 0.55rem;
+    width: 0.52rem;
+    height: 0.52rem;
     border-radius: 9999px;
     flex-shrink: 0;
   }
 
-  /* Independent tactile neumorphic homepage pill */
   .featured-demo-pill {
     position: relative;
     z-index: 4;
@@ -778,11 +1436,21 @@ const homepageLabel = customHomepageLabel || PROJECTS_CONFIG.defaultHomepageLabe
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .featured-hero-dot {
+    .featured-hero-dot,
+    .apple-badge-dot {
       animation: none;
+    }
+    .apple-parallax-wrap {
+      transform: none;
     }
     .featured-card:hover,
     .featured-card:active,
+    .apple-poster:hover,
+    .apple-poster:active,
+    .apple-poster:hover .apple-poster-img,
+    .apple-poster:hover .apple-ambient-fg,
+    .apple-poster:hover .apple-icon-tile,
+    .apple-poster:hover .apple-orb,
     .featured-card:hover .featured-banner-img,
     .featured-card:hover .featured-ambient-fg,
     .featured-card:hover .featured-logo-box,

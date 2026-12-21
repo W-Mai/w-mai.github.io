@@ -1,15 +1,37 @@
 ---
-// Lightweight View-Transition-safe client interactions for project cards:
-// 1) Cursor-following radial spotlight + subtle 3D tilt (rAF-throttled, disabled on touch / reduced-motion)
-// 2) Smooth language filter capsule on /projects
+// Unified View-Transition-safe interaction & Apple-style scroll choreography engine:
+// 1) Homepage Hero depth-recession curtain handoff + Header scroll chrome + Chapter rail
+// 2) Continuous scroll-scrubbed section heads, staggered cards & full-bleed image parallax
+// 3) Scroll-linked counter-scrolling marquee velocity boost (seamless Web Animations time scrub)
+// 4) Cursor spotlight + subtle 3D pointer tilt (desktop fine-pointer only)
+// 5) Horizontal gallery prev/next controls & /projects language filter capsule
 ---
 
 <script>
-  function initProjectInteractions() {
+  let cleanupPage: (() => void) | null = null
+
+  function clamp(v: number, min: number, max: number): number {
+    return v < min ? min : v > max ? max : v
+  }
+
+  function easeOutCubic(t: number): number {
+    const inv = 1 - t
+    return 1 - inv * inv * inv
+  }
+
+  function initSiteMotionAndProjects() {
+    if (cleanupPage) {
+      cleanupPage()
+      cleanupPage = null
+    }
+
+    const docEl = document.documentElement
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches
 
+    // ------------------------------------------------------------------
     // 1. Cursor spotlight & optional subtle 3D pointer tilt on cards
+    // ------------------------------------------------------------------
     if (!prefersReducedMotion && !isCoarsePointer) {
       document.querySelectorAll<HTMLElement>('[data-spotlight]').forEach((card) => {
         if (card.dataset.spotlightBound === '1') return
@@ -40,8 +62,8 @@
               if (enableTilt) {
                 const px = lastX / lastW
                 const py = lastY / lastH
-                const tiltY = ((px - 0.5) * 3.8).toFixed(2)
-                const tiltX = ((0.5 - py) * 3.2).toFixed(2)
+                const tiltY = ((px - 0.5) * 3.2).toFixed(2)
+                const tiltX = ((0.5 - py) * 2.6).toFixed(2)
                 card.style.setProperty('--rx', `${tiltX}deg`)
                 card.style.setProperty('--ry', `${tiltY}deg`)
               }
@@ -61,7 +83,9 @@
       })
     }
 
+    // ------------------------------------------------------------------
     // 2. Language filter capsule on /projects
+    // ------------------------------------------------------------------
     const filterRoot = document.querySelector<HTMLElement>('[data-project-lang-filter]')
     if (filterRoot && filterRoot.dataset.filterBound !== '1') {
       filterRoot.dataset.filterBound = '1'
@@ -77,6 +101,7 @@
             const wasHidden = card.classList.contains('is-filtered-out')
             card.classList.remove('is-filtered-out')
             card.classList.add('visible', 'anim-done')
+            card.style.setProperty('--card-p', '1')
             if (wasHidden && !prefersReducedMotion) {
               card.classList.remove('is-filtering-in')
               void card.offsetWidth
@@ -107,7 +132,284 @@
         })
       })
     }
+
+    // ------------------------------------------------------------------
+    // 3. Optional Apple horizontal gallery prev/next controls
+    // ------------------------------------------------------------------
+    document.querySelectorAll<HTMLElement>('[data-gallery-wrap]').forEach((wrap) => {
+      if (wrap.dataset.galleryBound === '1') return
+      wrap.dataset.galleryBound = '1'
+      const rail = wrap.querySelector<HTMLElement>('[data-gallery-rail]')
+      const prev = wrap.querySelector<HTMLButtonElement>('[data-gallery-prev]')
+      const next = wrap.querySelector<HTMLButtonElement>('[data-gallery-next]')
+      if (!rail) return
+      const step = () => Math.max(260, Math.round(rail.clientWidth * 0.72))
+      prev?.addEventListener('click', () => {
+        rail.scrollBy({ left: -step(), behavior: prefersReducedMotion ? 'auto' : 'smooth' })
+      })
+      next?.addEventListener('click', () => {
+        rail.scrollBy({ left: step(), behavior: prefersReducedMotion ? 'auto' : 'smooth' })
+      })
+    })
+
+    // ------------------------------------------------------------------
+    // 4. Unified Scroll Choreography Engine (Hero Curtain, Parallax, Scrub, Marquee, Rail)
+    // ------------------------------------------------------------------
+    const journeyEl = document.querySelector<HTMLElement>('[data-home-journey]')
+    const heroStage = document.querySelector<HTMLElement>('[data-hero-stage]')
+    const heroContinueBtn = document.querySelector<HTMLButtonElement>('[data-hero-continue]')
+    const chapterRail = document.querySelector<HTMLElement>('[data-chapter-rail]')
+    const chapterButtons = chapterRail
+      ? Array.from(chapterRail.querySelectorAll<HTMLButtonElement>('[data-chapter-target]'))
+      : []
+    const chapterSections = Array.from(document.querySelectorAll<HTMLElement>('[data-chapter-section]'))
+
+    const heroTransition = journeyEl?.dataset.heroTransition ?? 'classic'
+    const choreoLevel = journeyEl?.dataset.scrollChoreography ?? 'full'
+    const useScrub = !prefersReducedMotion && choreoLevel !== 'off'
+    const scrubStrength = choreoLevel === 'subtle' ? 0.55 : 1
+
+    const scrubHeads = useScrub ? Array.from(document.querySelectorAll<HTMLElement>('[data-scrub-head]')) : []
+    const scrubCards = useScrub ? Array.from(document.querySelectorAll<HTMLElement>('[data-scrub-card]')) : []
+    const parallaxImgs = !prefersReducedMotion
+      ? Array.from(document.querySelectorAll<HTMLElement>('[data-parallax-img]'))
+      : []
+    const marqueeTracks = !prefersReducedMotion
+      ? Array.from(document.querySelectorAll<HTMLElement>('[data-scroll-marquee="1"] [data-marquee-track]'))
+      : []
+
+    if (useScrub && (scrubHeads.length > 0 || scrubCards.length > 0)) {
+      docEl.classList.add('has-scroll-choreo')
+    } else {
+      docEl.classList.remove('has-scroll-choreo')
+    }
+
+    // Hero "continue" button smoothly glides the content sheet flush under header
+    const contentSheet = document.querySelector<HTMLElement>('[data-content-sheet]')
+    const onHeroContinue = () => {
+      const headerH = document.querySelector('header')?.getBoundingClientRect().height ?? 80
+      const targetY = contentSheet
+        ? Math.max(0, Math.round(contentSheet.getBoundingClientRect().top + window.scrollY - headerH))
+        : Math.max((heroStage?.offsetHeight ?? 400) - 6, 320)
+      window.scrollTo({
+        top: targetY,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      })
+    }
+    heroContinueBtn?.addEventListener('click', onHeroContinue)
+
+    // Chapter rail smooth navigation
+    const onChapterClick = (e: Event) => {
+      const btn = e.currentTarget as HTMLButtonElement
+      const targetId = btn.dataset.chapterTarget
+      if (!targetId) return
+      btn.blur()
+      if (targetId === 'act-hero') {
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
+        return
+      }
+      const targetEl = document.getElementById(targetId)
+      if (!targetEl) return
+      const headerH = document.querySelector('header')?.getBoundingClientRect().height ?? 80
+      const targetY = Math.max(0, Math.round(targetEl.getBoundingClientRect().top + window.scrollY - headerH - 28))
+      window.scrollTo({
+        top: targetY,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      })
+    }
+    chapterButtons.forEach((btn) => btn.addEventListener('click', onChapterClick))
+
+    let heroHeight = heroStage ? heroStage.offsetHeight : 0
+    let lastScrollY = window.scrollY
+    let marqueeCarryMs = 0
+    let rafHandle = 0
+
+    const updateMetrics = () => {
+      if (heroStage) {
+        heroHeight = heroStage.offsetHeight
+      }
+    }
+
+    const tickFrame = () => {
+      rafHandle = 0
+      const scrollY = window.scrollY
+      const vh = window.innerHeight || 800
+      const vw = window.innerWidth || 1280
+      const isDesktop = vw >= 768
+
+      // A. Header scrolled state (mini avatar handoff & chapter rail reveal)
+      if (journeyEl) {
+        const leaveThreshold = isDesktop && heroHeight > 0 ? heroHeight * 0.24 : 180
+        docEl.classList.toggle('home-scrolled', scrollY > leaveThreshold)
+      }
+
+      // B. 1:1 Finger-locked Hero Curtain Depth Recession & Sheet Dock (desktop only)
+      let needsMoreFrames = false
+      if (journeyEl && heroStage) {
+        if (!prefersReducedMotion && isDesktop && heroTransition !== 'classic' && heroHeight > 0) {
+          const heroP = clamp(scrollY / heroHeight, 0, 1)
+          const sheetDock = clamp((heroP - 0.82) / 0.18, 0, 1)
+          journeyEl.style.setProperty('--hero-p', heroP.toFixed(4))
+          journeyEl.style.setProperty('--sheet-dock', sheetDock.toFixed(4))
+          heroStage.dataset.heroDeparted = scrollY >= heroHeight + 24 ? '1' : '0'
+        } else {
+          journeyEl.style.setProperty('--hero-p', '0')
+          journeyEl.style.setProperty('--sheet-dock', '0')
+          heroStage.dataset.heroDeparted = '0'
+        }
+      }
+
+      // C. Continuous scroll-scrubbed section heads
+      if (useScrub && scrubHeads.length > 0) {
+        const startY = vh * 1.02
+        const endY = vh * 0.74
+        const span = Math.max(1, startY - endY)
+        for (const el of scrubHeads) {
+          const rect = el.getBoundingClientRect()
+          const raw = clamp((startY - rect.top) / span, 0, 1)
+          const eased = 1 - (1 - easeOutCubic(raw)) * scrubStrength
+          el.style.setProperty('--head-p', eased.toFixed(3))
+        }
+      }
+
+      // D. Continuous scroll-scrubbed staggered cards
+      if (useScrub && scrubCards.length > 0) {
+        const baseStart = vh * 1.06
+        const baseEnd = vh * 0.74
+        const span = Math.max(1, baseStart - baseEnd)
+        for (const el of scrubCards) {
+          if (el.classList.contains('is-filtered-out')) continue
+          const rect = el.getBoundingClientRect()
+          if (rect.bottom < -120 || rect.top > vh + 240) continue
+          const idx = Number(el.style.getPropertyValue('--scrub-idx') || '0') || 0
+          const staggerOffset = Math.min(idx, 3) * 18
+          const raw = clamp((baseStart - staggerOffset - rect.top) / span, 0, 1)
+          const eased = 1 - (1 - easeOutCubic(raw)) * scrubStrength
+          el.style.setProperty('--card-p', eased.toFixed(3))
+        }
+      }
+
+      // E. Full-bleed poster telephoto vertical parallax
+      if (parallaxImgs.length > 0) {
+        for (const el of parallaxImgs) {
+          const rect = el.getBoundingClientRect()
+          if (rect.bottom < -120 || rect.top > vh + 120) continue
+          const centerNorm = clamp((rect.top + rect.height * 0.5) / vh, 0, 1)
+          const py = (0.5 - centerNorm) * 24 * scrubStrength
+          const ps = 1.02 + Math.abs(centerNorm - 0.5) * 0.05 * scrubStrength
+          el.style.setProperty('--img-py', `${py.toFixed(2)}px`)
+          el.style.setProperty('--img-ps', ps.toFixed(4))
+        }
+      }
+
+      // F. Gentle, refresh-rate-independent scroll-linked marquee nudge
+      // Consumes bounded time credit (~13px shift per 100px vertical scroll, capped at ~30px)
+      if (marqueeTracks.length > 0 && Math.abs(marqueeCarryMs) > 1.5) {
+        const stepMs = marqueeCarryMs * 0.16
+        marqueeCarryMs -= stepMs
+        for (const track of marqueeTracks) {
+          const rect = track.getBoundingClientRect()
+          if (rect.bottom < -120 || rect.top > vh + 120) continue
+          const anims = track.getAnimations()
+          for (const anim of anims) {
+            if (anim.playState === 'paused') continue
+            const timing = anim.effect?.getComputedTiming()
+            const duration = typeof timing?.duration === 'number' && timing.duration > 0 ? timing.duration : 42000
+            const cur = typeof anim.currentTime === 'number' ? anim.currentTime : 0
+            const next = (((cur + stepMs) % duration) + duration) % duration
+            anim.currentTime = next
+          }
+        }
+        if (Math.abs(marqueeCarryMs) > 1.5) {
+          needsMoreFrames = true
+        } else {
+          marqueeCarryMs = 0
+        }
+      }
+
+      // G. Right-edge chapter progress rail active marker
+      if (chapterButtons.length > 0 && chapterSections.length > 0) {
+        const contentSections = chapterSections.filter((s) => s.dataset.chapterSection !== 'act-hero')
+        let activeId = 'act-hero'
+        if (contentSections.length > 0 && scrollY >= Math.max(heroHeight * 0.72, 220)) {
+          activeId = contentSections[0].dataset.chapterSection ?? 'act-posts'
+          const probeY = vh * 0.44
+          for (const sec of contentSections) {
+            const id = sec.dataset.chapterSection
+            if (!id) continue
+            const rect = sec.getBoundingClientRect()
+            if (rect.top <= probeY) {
+              activeId = id
+            }
+          }
+          // When scrolled to bottom of page, always highlight the final section
+          if (scrollY + vh >= docEl.scrollHeight - 24) {
+            const lastId = contentSections[contentSections.length - 1]?.dataset.chapterSection
+            if (lastId) activeId = lastId
+          }
+        }
+        for (const btn of chapterButtons) {
+          const isActive = btn.dataset.chapterTarget === activeId
+          btn.classList.toggle('is-active', isActive)
+          if (isActive) {
+            btn.setAttribute('aria-current', 'true')
+          } else {
+            btn.removeAttribute('aria-current')
+          }
+        }
+      }
+
+      if (needsMoreFrames) {
+        rafHandle = requestAnimationFrame(tickFrame)
+      }
+    }
+
+    const scheduleFrame = () => {
+      if (!rafHandle) {
+        rafHandle = requestAnimationFrame(tickFrame)
+      }
+    }
+
+    const onScroll = () => {
+      const y = window.scrollY
+      const dy = clamp(y - lastScrollY, -80, 80)
+      lastScrollY = y
+      if (marqueeTracks.length > 0) {
+        marqueeCarryMs = clamp(marqueeCarryMs + dy * 4.0, -900, 900)
+      }
+      scheduleFrame()
+    }
+
+    const onResize = () => {
+      updateMetrics()
+      scheduleFrame()
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onResize, { passive: true })
+
+    // Initial synchronous settle frame
+    updateMetrics()
+    tickFrame()
+
+    cleanupPage = () => {
+      if (rafHandle) {
+        cancelAnimationFrame(rafHandle)
+        rafHandle = 0
+      }
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onResize)
+      heroContinueBtn?.removeEventListener('click', onHeroContinue)
+      chapterButtons.forEach((btn) => btn.removeEventListener('click', onChapterClick))
+      docEl.classList.remove('home-scrolled', 'has-scroll-choreo')
+    }
   }
 
-  document.addEventListener('astro:page-load', initProjectInteractions)
+  document.addEventListener('astro:page-load', initSiteMotionAndProjects)
+  document.addEventListener('astro:before-swap', () => {
+    if (cleanupPage) {
+      cleanupPage()
+      cleanupPage = null
+    }
+  })
 </script>

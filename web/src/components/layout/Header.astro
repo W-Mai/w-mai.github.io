@@ -4,6 +4,15 @@ import HeaderLink from './HeaderLink.astro';
 import SearchTrigger from '~/components/search/SearchTrigger';
 import ThemeToggle from './ThemeToggle.astro';
 
+interface Props {
+	/** Enable scroll-linked mini avatar handoff & progress hairline (used on homepage) */
+	showScrollChrome?: boolean;
+	/** Optional pre-optimized avatar URL for the header handoff badge */
+	avatarSrc?: string;
+}
+
+const { showScrollChrome = false, avatarSrc } = Astro.props;
+
 const isEditorMode = import.meta.env.DEV && import.meta.env.EDITOR_MODE;
 
 type NavItem = { href: string; label: string; collapse?: boolean; target?: string };
@@ -34,9 +43,24 @@ const activeCollapse = collapseItems.find(i => pathname === i.href || pathname.s
 const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 ---
 
-<header>
+<header class:list={[{ 'has-scroll-chrome': showScrollChrome }]}>
 	<nav>
-		<h2><a href="/">{SITE_TITLE}</a></h2>
+		<h2>
+			<a href="/" class="brand-link">
+				{showScrollChrome && avatarSrc && (
+					<img
+						src={avatarSrc}
+						alt=""
+						aria-hidden="true"
+						width="26"
+						height="26"
+						class="brand-handoff-avatar"
+						decoding="async"
+					/>
+				)}
+				<span>{SITE_TITLE}</span>
+			</a>
+		</h2>
 		<div class="tab-bar">
 			{navItems.map(item => item.collapse
 				? <span class="hide-mobile"><HeaderLink href={item.href}>{item.label}</HeaderLink></span>
@@ -103,15 +127,23 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 	function syncHeaderHeight() {
 		const header = document.querySelector('header');
 		if (header) {
-			const h = header.offsetHeight;
+			const h = Math.round(header.getBoundingClientRect().height);
 			document.documentElement.style.setProperty('--header-height', h + 'px');
 		}
 	}
 
+	let headerResizeObserver: ResizeObserver | null = null;
+
 	document.addEventListener('astro:page-load', () => {
 		initHeaderMenu();
 		syncHeaderHeight();
-		window.addEventListener('resize', syncHeaderHeight);
+		if (headerResizeObserver) headerResizeObserver.disconnect();
+		const header = document.querySelector('header');
+		if (header && typeof ResizeObserver !== 'undefined') {
+			headerResizeObserver = new ResizeObserver(syncHeaderHeight);
+			headerResizeObserver.observe(header);
+		}
+		window.addEventListener('resize', syncHeaderHeight, { passive: true });
 	});
 </script>
 <style>
@@ -146,6 +178,42 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 		font-weight: 800;
 		letter-spacing: -0.02em;
 		color: rgb(var(--gray-dark));
+	}
+	.brand-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0;
+		transition: gap 520ms cubic-bezier(0.28, 0.11, 0.32, 1);
+	}
+	.brand-handoff-avatar {
+		width: 0;
+		height: 26px;
+		border-radius: 9999px;
+		object-fit: cover;
+		opacity: 0;
+		transform: scale(0.45) translateX(-8px);
+		box-shadow:
+			2px 2px 5px var(--neu-shadow-dark),
+			-2px -2px 5px var(--neu-shadow-light);
+		transition:
+			width 520ms cubic-bezier(0.28, 0.11, 0.32, 1),
+			opacity 420ms cubic-bezier(0.28, 0.11, 0.32, 1),
+			transform 520ms cubic-bezier(0.28, 0.11, 0.32, 1);
+		pointer-events: none;
+	}
+	:global(html.home-scrolled) .has-scroll-chrome .brand-link {
+		gap: 0.55rem;
+	}
+	:global(html.home-scrolled) .has-scroll-chrome .brand-handoff-avatar {
+		width: 26px;
+		opacity: 1;
+		transform: scale(1) translateX(0);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.brand-link,
+		.brand-handoff-avatar {
+			transition: none;
+		}
 	}
 	nav {
 		display: flex;

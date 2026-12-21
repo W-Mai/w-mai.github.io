@@ -29,11 +29,30 @@
   transform: scale(1);
 }
 
+/* Continuous scroll-scrubbed stage motion (shared by / and /projects) */
+html.has-scroll-choreo [data-scrub-head] {
+  opacity: calc(0.4 + var(--head-p, 1) * 0.6);
+  transform: translate3d(0, calc((1 - var(--head-p, 1)) * 18px), 0);
+  will-change: transform, opacity;
+}
+html.has-scroll-choreo [data-scrub-card] {
+  opacity: calc(0.42 + var(--card-p, 1) * 0.58);
+  --card-ty: calc((1 - var(--card-p, 1)) * 20px);
+  --card-scale: calc(0.965 + var(--card-p, 1) * 0.035);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .anim-fade, .anim-zoom {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  html.has-scroll-choreo [data-scrub-head],
+  html.has-scroll-choreo [data-scrub-card] {
+    opacity: 1;
+    transform: none;
+    --card-ty: 0px;
+    --card-scale: 1;
   }
 }
 

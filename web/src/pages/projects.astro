@@ -50,8 +50,8 @@ const sortedLangs = Array.from(langCounts.entries())
     <h1 class="page-title anim-fade" style="--delay:0">🧩 怼点项目</h1>
     <p class="page-subtitle anim-fade" style="--delay:1">俺搁 GitHub 上怼嘞项目，都搁这儿了</p>
 
-    {/* Pinned projects (hero count & marquee/grid layout driven by PROJECTS_CONFIG) */}
-    <section class="mb-12" aria-labelledby="projects-pinned-heading">
+    {/* Pinned projects (hero count & marquee/gallery/grid layout driven by PROJECTS_CONFIG) */}
+    <section class="mb-12" aria-labelledby="projects-pinned-heading" data-scroll-stage="projects-pinned">
         <h2 id="projects-pinned-heading" class="neu-section-title mb-6 anim-fade" style="--delay:1.5">
             📌 置顶项目
             <span class="text-sm font-normal text-[var(--text-muted)] ml-1">{featured.length} 个</span>
@@ -62,7 +62,7 @@ const sortedLangs = Array.from(langCounts.entries())
     </section>
 
     {/* Other repositories (deduplication & filter thresholds driven by PROJECTS_CONFIG) */}
-    <section aria-labelledby="projects-other-heading">
+    <section aria-labelledby="projects-other-heading" data-scroll-stage="projects-other">
         <h2 id="projects-other-heading" class="neu-section-title mb-4 anim-fade" style="--delay:1">
             📦 {PROJECTS_CONFIG.dedupeOtherRepos ? '其他开源项目' : '全部项目'}
             <span class="text-sm font-normal text-[var(--text-muted)] ml-1" data-other-project-count>{otherRepos.length} 个</span>
@@ -113,6 +113,7 @@ const sortedLangs = Array.from(langCounts.entries())
                     stars={repo.stargazers_count}
                     url={repo.html_url}
                     delay={Math.min(idx * 0.25, 2.0)}
+                    scrubIndex={idx % 3}
                 />
             ))}
         </div>
