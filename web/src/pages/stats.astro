@@ -120,31 +120,31 @@ const TOP_VISIBLE_COUNT = 10
 
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4 mb-5">
       <div class="neu-stat-cell stats-kpi">
-        <span class="stats-kpi-num tabular-nums">{analytics.totalPosts}</span>
+        <span class="stats-kpi-num tabular-nums" data-count-to={analytics.totalPosts} data-count-format="int">{analytics.totalPosts}</span>
         <span class="stats-kpi-title">篇原创文章</span>
         <span class="stats-kpi-sub tabular-nums">读完全部约 {totalReadHours} 小时</span>
       </div>
 
       <div class="neu-stat-cell stats-kpi">
-        <span class="stats-kpi-num tabular-nums">{formatCompactWords(analytics.totalWords)}</span>
+        <span class="stats-kpi-num tabular-nums" data-count-to={analytics.totalWords} data-count-format="compact">{formatCompactWords(analytics.totalWords)}</span>
         <span class="stats-kpi-title">累计产出字数</span>
         <span class="stats-kpi-sub tabular-nums">中文 {analytics.chinesePct}% · 英文 {analytics.englishPct}%</span>
       </div>
 
       <div class="neu-stat-cell stats-kpi">
-        <span class="stats-kpi-num tabular-nums">{analytics.avgWords.toLocaleString()}</span>
+        <span class="stats-kpi-num tabular-nums" data-count-to={analytics.avgWords} data-count-format="int">{analytics.avgWords.toLocaleString()}</span>
         <span class="stats-kpi-title">篇均字数</span>
         <span class="stats-kpi-sub tabular-nums">中位 {analytics.medianWords.toLocaleString()} · 峰值 {analytics.maxWords.toLocaleString()}</span>
       </div>
 
       <div class="neu-stat-cell stats-kpi">
-        <span class="stats-kpi-num tabular-nums">{analytics.totalThoughts}</span>
+        <span class="stats-kpi-num tabular-nums" data-count-to={analytics.totalThoughts} data-count-format="int">{analytics.totalThoughts}</span>
         <span class="stats-kpi-title">条碎碎念</span>
         <span class="stats-kpi-sub tabular-nums">覆盖 {analytics.activeMonths} 个活跃月份</span>
       </div>
 
       <div class="neu-stat-cell stats-kpi">
-        <span class="stats-kpi-num tabular-nums">{totalStars.toLocaleString()}</span>
+        <span class="stats-kpi-num tabular-nums" data-count-to={totalStars} data-count-format="int">{totalStars.toLocaleString()}</span>
         <span class="stats-kpi-title">GitHub Stars</span>
         <span class="stats-kpi-sub tabular-nums">{profile.public_repos} 公开仓库 · {repos.length} 已索引</span>
       </div>
@@ -656,6 +656,77 @@ const TOP_VISIBLE_COUNT = 10
           }, 60)
         })
         .catch(() => {})
+    }
+
+    // 5. Observatory KPI odometer count-up & staggered bar growth
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!reducedMotion) {
+      const formatKpi = (val: number, fmt: string) => {
+        if (fmt === 'compact') {
+          if (val >= 10000) return `${(val / 10000).toFixed(1)} 万`
+          return Math.round(val).toLocaleString()
+        }
+        return Math.round(val).toLocaleString()
+      }
+
+      const kpiNodes = Array.from(document.querySelectorAll<HTMLElement>('[data-count-to]'))
+      if (kpiNodes.length > 0) {
+        const kpiObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return
+              const el = entry.target as HTMLElement
+              kpiObserver.unobserve(el)
+              const target = Number(el.dataset.countTo || '0')
+              const fmt = el.dataset.countFormat || 'int'
+              if (!Number.isFinite(target) || target <= 0) return
+              const start = performance.now()
+              const duration = 760
+              const step = (now: number) => {
+                if (signal.aborted) return
+                const t = Math.min(1, (now - start) / duration)
+                const eased = 1 - Math.pow(1 - t, 3)
+                el.textContent = formatKpi(target * eased, fmt)
+                if (t < 1) requestAnimationFrame(step)
+                else el.textContent = formatKpi(target, fmt)
+              }
+              requestAnimationFrame(step)
+            })
+          },
+          { threshold: 0.2 },
+        )
+        kpiNodes.forEach((el) => kpiObserver.observe(el))
+        signal.addEventListener('abort', () => kpiObserver.disconnect())
+      }
+
+      const yearChartEl = document.querySelector<HTMLElement>('[data-year-chart]')
+      if (yearChartEl) {
+        const barCols = Array.from(yearChartEl.querySelectorAll<HTMLElement>('.stats-year-col'))
+        const barObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return
+              barObserver.disconnect()
+              barCols.forEach((col, i) => {
+                const fill = col.querySelector<HTMLElement>('[data-bar-fill]')
+                if (!fill) return
+                const targetH = fill.style.height || `${col.dataset.wordsPct || 8}%`
+                fill.style.transition = 'none'
+                fill.style.height = '0%'
+                void fill.offsetHeight
+                fill.style.transition = `height 720ms cubic-bezier(0.34, 1.24, 0.64, 1) ${i * 55}ms`
+                fill.style.height = targetH
+                window.setTimeout(() => {
+                  fill.style.transition = ''
+                }, 760 + i * 55)
+              })
+            })
+          },
+          { threshold: 0.2 },
+        )
+        barObserver.observe(yearChartEl)
+        signal.addEventListener('abort', () => barObserver.disconnect())
+      }
     }
   }
 

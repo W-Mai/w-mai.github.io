@@ -59,9 +59,11 @@
               rafId = 0
               card.style.setProperty('--mx', `${lastX.toFixed(1)}px`)
               card.style.setProperty('--my', `${lastY.toFixed(1)}px`)
+              const px = lastX / lastW
+              const py = lastY / lastH
+              card.style.setProperty('--px', (px - 0.5).toFixed(3))
+              card.style.setProperty('--py', (py - 0.5).toFixed(3))
               if (enableTilt) {
-                const px = lastX / lastW
-                const py = lastY / lastH
                 const tiltY = ((px - 0.5) * 3.2).toFixed(2)
                 const tiltX = ((0.5 - py) * 2.6).toFixed(2)
                 card.style.setProperty('--rx', `${tiltX}deg`)
@@ -76,10 +78,87 @@
           const resetTilt = () => {
             card.style.setProperty('--rx', '0deg')
             card.style.setProperty('--ry', '0deg')
+            card.style.setProperty('--px', '0')
+            card.style.setProperty('--py', '0')
           }
           card.addEventListener('pointerleave', resetTilt, { passive: true })
           card.addEventListener('pointercancel', resetTilt, { passive: true })
         }
+      })
+
+      // 1b. Magnetic dual-layer ceramic pull on [data-magnetic] pills (desktop fine-pointer)
+      document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((btn) => {
+        if (btn.dataset.magneticBound === '1') return
+        btn.dataset.magneticBound = '1'
+
+        btn.addEventListener(
+          'pointermove',
+          (e) => {
+            if (e.pointerType === 'touch') return
+            const r = btn.getBoundingClientRect()
+            if (!r.width || !r.height) return
+            const dx = clamp((e.clientX - (r.left + r.width * 0.5)) / (r.width * 0.5), -1, 1)
+            const dy = clamp((e.clientY - (r.top + r.height * 0.5)) / (r.height * 0.5), -1, 1)
+            btn.classList.add('is-magnetic')
+            btn.style.setProperty('--mag-x', `${(dx * 4.5).toFixed(1)}px`)
+            btn.style.setProperty('--mag-y', `${(dy * 3.5).toFixed(1)}px`)
+            btn.style.setProperty('--mag-ix', `${(dx * 2.2).toFixed(1)}px`)
+            btn.style.setProperty('--mag-iy', `${(dy * 1.6).toFixed(1)}px`)
+          },
+          { passive: true },
+        )
+
+        const resetMag = () => {
+          btn.classList.remove('is-magnetic')
+          btn.style.setProperty('--mag-x', '0px')
+          btn.style.setProperty('--mag-y', '0px')
+          btn.style.setProperty('--mag-ix', '0px')
+          btn.style.setProperty('--mag-iy', '0px')
+        }
+        btn.addEventListener('pointerleave', resetMag, { passive: true })
+        btn.addEventListener('pointercancel', resetMag, { passive: true })
+      })
+    }
+
+    // ------------------------------------------------------------------
+    // 1c. Interactive time-aware Henan dialect greeting bubble (desktop & mobile)
+    // ------------------------------------------------------------------
+    const greetingBubbles = Array.from(document.querySelectorAll<HTMLElement>('[data-greeting-bubble]'))
+    if (greetingBubbles.length > 0) {
+      const hour = new Date().getHours()
+      const slotLines =
+        hour >= 5 && hour < 11
+          ? ['👋 恁好，喝胡辣汤了冇', '☀️ 早啊，今儿精神中不中', '☕ 刚睁眼？先瞅两篇文章', '🛠️ 趁脑子清醒，写两行代码']
+          : hour >= 11 && hour < 14
+            ? ['👋 恁好，吃了冇', '🍜 歇会儿吧，别光敲代码', '🛠️ 刚按住个离谱 Bug，舒坦', '🎮 摸鱼呢？页脚藏着小游戏']
+            : hour >= 14 && hour < 19
+              ? ['👋 恁好，吃了冇', '☕ 下午茶时间，逛两圈呗', '🦀 又在折腾 Rust 和单片机', '🎮 歇会儿？底下藏着小游戏']
+              : hour >= 19 && hour < 23
+                ? ['🌆 晚上好，下班了冇', '👋 恁好，今儿又写啥好东西了', '✨ 刚给页面打磨完液态玻璃', '🎮 逛累了去页脚搓把小游戏']
+                : ['🌙 咋还不睡，又调 Shader 呢', '🦉 夜猫子你好，轻手轻脚瞅', '✨ 深夜写代码，灵感最得劲', '👋 恁好，明儿记得早起']
+
+      let greetingIdx = 0
+      const syncGreetingText = (text: string, animate: boolean) => {
+        greetingBubbles.forEach((b) => {
+          const span = b.querySelector<HTMLElement>('[data-greeting-text]')
+          if (span) span.textContent = text
+          if (animate && !prefersReducedMotion) {
+            b.classList.remove('is-squish')
+            void b.offsetWidth
+            b.classList.add('is-squish')
+          }
+        })
+      }
+
+      syncGreetingText(slotLines[0], false)
+
+      greetingBubbles.forEach((b) => {
+        if (b.dataset.greetingBound === '1') return
+        b.dataset.greetingBound = '1'
+        b.addEventListener('click', () => {
+          greetingIdx = (greetingIdx + 1) % slotLines.length
+          syncGreetingText(slotLines[greetingIdx], true)
+        })
       })
     }
 

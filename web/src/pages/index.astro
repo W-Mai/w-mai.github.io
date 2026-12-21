@@ -102,22 +102,36 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
   <section id="act-hero" class="hero-screen" data-hero-stage data-chapter-section="act-hero">
     <div class="hero-split">
       <div class="hero-left anim-fade" style="--delay:0">
-        <!-- Greeting bubble: desktop only, peels upward first on scroll -->
+        <!-- Greeting bubble: desktop only, peels upward first on scroll, pokeable -->
         <div class="greeting-bubble-scroll-wrap">
-          <div class="greeting-bubble greeting-bubble-desktop">
-            <span>👋 恁好，吃了冇</span>
-            <div class="bubble-tail"></div>
-          </div>
+          <button
+            type="button"
+            class="greeting-bubble greeting-bubble-desktop"
+            data-greeting-bubble
+            data-lg-touch="glass"
+            aria-label="点击换一句问候语"
+            title="点我换一句"
+          >
+            <span data-greeting-text>👋 恁好，吃了冇</span>
+            <div class="bubble-tail" aria-hidden="true"></div>
+          </button>
         </div>
 
         <!-- Profile card with embedded thoughts -->
         <div class="hero-card-shell neu-card">
-          <!-- Greeting bubble: mobile only, peels upward first on scroll -->
+          <!-- Greeting bubble: mobile only, peels upward first on scroll, pokeable -->
           <div class="greeting-bubble-mobile-wrap">
-            <div class="greeting-bubble greeting-bubble-mobile">
-              <span>👋 恁好，吃了冇</span>
-              <div class="bubble-tail"></div>
-            </div>
+            <button
+              type="button"
+              class="greeting-bubble greeting-bubble-mobile"
+              data-greeting-bubble
+              data-lg-touch="glass"
+              aria-label="点击换一句问候语"
+              title="点我换一句"
+            >
+              <span data-greeting-text>👋 恁好，吃了冇</span>
+              <div class="bubble-tail" aria-hidden="true"></div>
+            </button>
           </div>
 
           <!-- Profile section -->
@@ -171,7 +185,7 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     </div>
 
     <div class="scroll-hint anim-fade" style="--delay:6">
-      <button type="button" class="scroll-hint-inner neu-card-hover" data-hero-continue aria-label="向下滚动查看近期文章和项目">
+      <button type="button" class="scroll-hint-inner neu-card-hover" data-hero-continue data-lg-touch="glass" aria-label="向下滚动查看近期文章和项目">
         <span class="scroll-hint-arrows" aria-hidden="true">
           <span>↓</span>
           <span>↓</span>
@@ -191,24 +205,24 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
       <section class="home-act act-welcome" data-scroll-stage="welcome">
         <p class="welcome-lead" data-scrub-head>可求欢迎恁来俺嘞网站，还能搁这儿：</p>
         <div class="welcome-pills">
-          <a href="/blog" class="welcome-pill welcome-pill-blog neu-btn group" data-scrub-card style="--scrub-idx: 0">
-            <span class="welcome-pill-emoji">🚀</span>
-            <span class="welcome-pill-text">怼点文章</span>
+          <a href="/blog" class="welcome-pill welcome-pill-blog neu-btn group" data-scrub-card data-magnetic style="--scrub-idx: 0">
+            <span class="welcome-pill-emoji" data-mag-inner>🚀</span>
+            <span class="welcome-pill-text" data-mag-inner>怼点文章</span>
             <span class="welcome-pill-chevron">›</span>
           </a>
-          <a href="/thoughts" class="welcome-pill welcome-pill-blog neu-btn group" data-scrub-card style="--scrub-idx: 1">
-            <span class="welcome-pill-emoji">⭐</span>
-            <span class="welcome-pill-text">怼点想法</span>
+          <a href="/thoughts" class="welcome-pill welcome-pill-blog neu-btn group" data-scrub-card data-magnetic style="--scrub-idx: 1">
+            <span class="welcome-pill-emoji" data-mag-inner>⭐</span>
+            <span class="welcome-pill-text" data-mag-inner>怼点想法</span>
             <span class="welcome-pill-chevron">›</span>
           </a>
-          <a href="/projects" class="welcome-pill welcome-pill-proj neu-btn group" data-scrub-card style="--scrub-idx: 2">
-            <span class="welcome-pill-emoji">🧩</span>
-            <span class="welcome-pill-text">怼点项目</span>
+          <a href="/projects" class="welcome-pill welcome-pill-proj neu-btn group" data-scrub-card data-magnetic style="--scrub-idx: 2">
+            <span class="welcome-pill-emoji" data-mag-inner>🧩</span>
+            <span class="welcome-pill-text" data-mag-inner>怼点项目</span>
             <span class="welcome-pill-chevron">›</span>
           </a>
-          <a href="/wishes" class="welcome-pill welcome-pill-proj neu-btn group" data-scrub-card style="--scrub-idx: 3">
-            <span class="welcome-pill-emoji">✅</span>
-            <span class="welcome-pill-text">怼点想怼嘞</span>
+          <a href="/wishes" class="welcome-pill welcome-pill-proj neu-btn group" data-scrub-card data-magnetic style="--scrub-idx: 3">
+            <span class="welcome-pill-emoji" data-mag-inner>✅</span>
+            <span class="welcome-pill-text" data-mag-inner>怼点想怼嘞</span>
             <span class="welcome-pill-chevron">›</span>
           </a>
         </div>
@@ -299,8 +313,8 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
             ))}
           </div>
           <div class="other-projects-cta-wrap">
-            <a href="/projects" class="neu-btn other-projects-cta">
-              瞅瞅全部项目 →
+            <a href="/projects" class="neu-btn other-projects-cta" data-magnetic>
+              <span data-mag-inner>瞅瞅全部项目 →</span>
             </a>
           </div>
         </section>
@@ -573,6 +587,8 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
   }
   .greeting-bubble {
     position: relative;
+    border: none;
+    font-family: inherit;
     padding: 0.75rem 1.5rem;
     border-radius: 2rem;
     corner-shape: var(--corner-shape-g2);
@@ -588,7 +604,30 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
       inset 0 1.5px 1px var(--lg-rim-top),
       inset 0 -1.5px 1.5px var(--lg-rim-bottom),
       inset 1.5px 0 1px var(--lg-rim-side);
-    cursor: default;
+    cursor: pointer;
+    user-select: none;
+    overflow: visible;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .greeting-bubble.is-squish {
+    animation: greeting-jelly-squish 460ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  }
+  @keyframes greeting-jelly-squish {
+    0%   { transform: rotate(5deg) scale(1, 1); }
+    24%  { transform: rotate(-2deg) scale(1.11, 0.87); }
+    54%  { transform: rotate(7deg) scale(0.95, 1.07); }
+    78%  { transform: rotate(4deg) scale(1.03, 0.98); }
+    100% { transform: rotate(6deg) scale(1, 1); }
+  }
+  .greeting-bubble-mobile.is-squish {
+    animation: greeting-jelly-squish-mobile 460ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  }
+  @keyframes greeting-jelly-squish-mobile {
+    0%   { transform: rotate(3deg) scale(1, 1); }
+    24%  { transform: rotate(-2deg) scale(1.1, 0.88); }
+    54%  { transform: rotate(5deg) scale(0.95, 1.06); }
+    78%  { transform: rotate(2deg) scale(1.02, 0.98); }
+    100% { transform: rotate(3deg) scale(1, 1); }
   }
   :global(html.has-lg-refraction) .greeting-bubble {
     backdrop-filter: url(#lg-bubble-filter) blur(1.4px) saturate(190%) brightness(1.04);
@@ -840,11 +879,26 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     corner-shape: round;
     text-decoration: none;
     color: var(--text-primary);
-    transform: translate3d(0, var(--card-ty, 0px), 0) scale(var(--card-scale, 1));
+    transform: translate3d(var(--mag-x, 0px), calc(var(--card-ty, 0px) + var(--mag-y, 0px)), 0) scale(var(--card-scale, 1));
     transition:
       transform 320ms cubic-bezier(0.28, 0.11, 0.32, 1),
       box-shadow 260ms ease,
       background 280ms ease;
+  }
+  .welcome-pill.is-magnetic,
+  .other-projects-cta.is-magnetic {
+    transition: transform 90ms linear, box-shadow 260ms ease, background 280ms ease;
+  }
+  .welcome-pill [data-mag-inner],
+  .other-projects-cta [data-mag-inner] {
+    display: inline-flex;
+    align-items: center;
+    transform: translate3d(var(--mag-ix, 0px), var(--mag-iy, 0px), 0);
+    transition: transform 320ms cubic-bezier(0.22, 1.25, 0.36, 1);
+  }
+  .welcome-pill.is-magnetic [data-mag-inner],
+  .other-projects-cta.is-magnetic [data-mag-inner] {
+    transition: transform 90ms linear;
   }
   .welcome-pill-blog:hover {
     background: linear-gradient(90deg, var(--nav-blog-hover-from), transparent);
@@ -975,6 +1029,8 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     font-weight: 600;
     text-decoration: none;
     color: var(--text-secondary);
+    transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+    transition: transform 320ms cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 240ms ease, color 200ms ease;
   }
   .other-projects-cta:hover {
     color: var(--text-heading);

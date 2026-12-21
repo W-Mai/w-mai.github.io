@@ -1,0 +1,209 @@
+---
+/**
+ * Floating Apple Liquid Glass Back-to-Top Droplet with live circular SVG reading progress ring.
+ * Appears gently on long pages after scrolling past 360px; respects embed & zen modes.
+ */
+---
+
+<button
+  type="button"
+  id="back-to-top-droplet"
+  class="btt-droplet embed-hide"
+  data-lg-touch="glass"
+  aria-label="回到顶部"
+  title="回到顶部"
+>
+  <svg class="btt-ring" viewBox="0 0 44 44" aria-hidden="true">
+    <circle class="btt-track" cx="22" cy="22" r="19" />
+    <circle class="btt-arc" id="btt-arc" cx="22" cy="22" r="19" />
+  </svg>
+  <svg
+    class="btt-arrow"
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 19V5M5 12l7-7 7 7" />
+  </svg>
+</button>
+
+<script>
+  let disposeBtt: (() => void) | null = null;
+
+  function initBackToTopDroplet() {
+    if (disposeBtt) {
+      disposeBtt();
+      disposeBtt = null;
+    }
+
+    const btn = document.getElementById('back-to-top-droplet');
+    const arc = document.getElementById('btt-arc') as SVGCircleElement | null;
+    if (!btn || !arc) return;
+
+    const CIRC = 2 * Math.PI * 19;
+    arc.style.strokeDasharray = CIRC.toFixed(2);
+    arc.style.strokeDashoffset = CIRC.toFixed(2);
+
+    let rafId = 0;
+
+    const update = () => {
+      rafId = 0;
+      const scrollTop = window.scrollY;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const show = maxScroll > 480 && scrollTop > 360;
+      btn.classList.toggle('is-visible', show);
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
+      arc.style.strokeDashoffset = (CIRC * (1 - ratio)).toFixed(2);
+    };
+
+    const schedule = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+
+    const onClick = () => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    };
+
+    btn.addEventListener('click', onClick);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    update();
+
+    disposeBtt = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      btn.removeEventListener('click', onClick);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }
+
+  document.addEventListener('astro:page-load', initBackToTopDroplet);
+  document.addEventListener('astro:before-swap', () => {
+    if (disposeBtt) {
+      disposeBtt();
+      disposeBtt = null;
+    }
+  });
+</script>
+
+<style>
+  .btt-droplet {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.5rem;
+    z-index: 90;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    border: none;
+    border-radius: 9999px;
+    corner-shape: round;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-heading);
+    background: linear-gradient(
+      180deg,
+      var(--lg-pill-top) 0%,
+      var(--lg-pill-mid) 56%,
+      var(--lg-pill-bottom) 100%
+    );
+    backdrop-filter: blur(18px) saturate(190%) brightness(1.04);
+    -webkit-backdrop-filter: blur(18px) saturate(190%) brightness(1.04);
+    box-shadow:
+      0 14px 30px -8px var(--lg-shadow),
+      0 2px 6px rgba(0, 0, 0, 0.06),
+      inset 0 1.5px 1px var(--lg-rim-top),
+      inset 0 -1.5px 1.5px var(--lg-rim-bottom),
+      inset 1.5px 0 1.5px var(--lg-rim-side);
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.76);
+    pointer-events: none;
+    transition:
+      opacity 260ms ease,
+      transform 380ms cubic-bezier(0.34, 1.48, 0.64, 1),
+      box-shadow 220ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :global(html.has-lg-refraction) .btt-droplet {
+    backdrop-filter: url(#lg-pill-filter) blur(1.2px) saturate(190%) brightness(1.05);
+  }
+
+  .btt-droplet.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    pointer-events: auto;
+  }
+
+  .btt-droplet.is-visible:hover {
+    transform: translate3d(0, -2px, 0) scale(1.05);
+  }
+
+  .btt-droplet.is-visible.lg-pressed {
+    transform: scale3d(1.06, 1.04, 1);
+  }
+
+  .btt-ring {
+    position: absolute;
+    inset: 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
+    transform: rotate(-90deg);
+    pointer-events: none;
+  }
+
+  .btt-track {
+    fill: none;
+    stroke: color-mix(in srgb, var(--text-muted) 18%, transparent);
+    stroke-width: 2;
+  }
+
+  .btt-arc {
+    fill: none;
+    stroke: var(--scroll-accent);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 60ms linear;
+  }
+
+  .btt-arrow {
+    position: relative;
+    z-index: 2;
+    transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .btt-droplet:hover .btt-arrow {
+    transform: translateY(-1.5px);
+  }
+
+  :global(html[data-embed]) .btt-droplet,
+  :global(html.zen-mode) .btt-droplet {
+    display: none !important;
+  }
+
+  @media (max-width: 640px) {
+    .btt-droplet {
+      right: 1rem;
+      bottom: 1.15rem;
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btt-droplet,
+    .btt-arc,
+    .btt-arrow {
+      transition: none !important;
+    }
+  }
+</style>

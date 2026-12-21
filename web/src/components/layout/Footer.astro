@@ -3,23 +3,32 @@ import { siteYear } from '~/lib/date-utils'
 const today = new Date();
 import {SOCIALS, COPYRIGHT} from '~/consts';
 import BusuanziFooter from '~/components/shared/BusuanziFooter.astro';
+import BackToTopDroplet from '~/components/shared/BackToTopDroplet.astro';
 ---
 
 <footer>
-	&copy; {siteYear(today)} {COPYRIGHT}
-	<a href="/gamev1.8" class="game-link">🎮</a>
+	<div class="footer-meta-row">
+		<span>&copy; {siteYear(today)} {COPYRIGHT}</span>
+		<a href="/gamev1.8" class="game-link" title="藏在页脚的小游戏">
+			<span class="game-link-emoji" aria-hidden="true">🎮</span>
+			<span class="game-link-tip">来一把？</span>
+		</a>
+	</div>
 	<div class="social-links">
-        {
-            SOCIALS.map((social) => (
-                    <a href={social.url} target="_blank">
-                        <span class="sr-only">{social.description}</span>
-                        <img src={social.icon} alt={social.description} />
-                    </a>
-            ))
-        }
+		<div class="footer-social-capsule neu-btn">
+			{
+				SOCIALS.map((social) => (
+					<a href={social.url} target="_blank" rel="noopener" class="footer-social-btn" data-lg-touch="glass">
+						<span class="sr-only">{social.description}</span>
+						<img src={social.icon} alt={social.description} />
+					</a>
+				))
+			}
+		</div>
 	</div>
 	<BusuanziFooter />
 </footer>
+<BackToTopDroplet />
 <style>
 	footer {
 		padding: 2em 1em 6em 1em;
@@ -44,28 +53,86 @@ import BusuanziFooter from '~/components/shared/BusuanziFooter.astro';
 		background: radial-gradient(ellipse at bottom center, rgba(0,0,0,0.15) 0%, transparent 70%);
 		z-index: -1;
 	}
+	.footer-meta-row {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.45em;
+	}
 	.social-links {
 		display: flex;
 		justify-content: center;
-		gap: 1em;
 		margin-top: 1em;
 	}
-	.social-links a {
+	.footer-social-capsule {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25em;
+		padding: 0.32em 0.55em;
+		border-radius: 9999px;
+		corner-shape: round;
+	}
+	.footer-social-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2em;
+		height: 2em;
+		border-radius: 9999px;
+		corner-shape: round;
 		text-decoration: none;
 		color: rgb(var(--gray));
+		transition: background 200ms ease, transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
 	}
-	.social-links a:hover {
-		color: rgb(var(--gray-dark));
+	.footer-social-btn:hover {
+		background: var(--hover-bg);
+		transform: translateY(-1.5px);
+	}
+	.footer-social-btn img {
+		width: 1.05em;
+		height: 1.05em;
+		border-radius: 0;
+		display: block;
 	}
 	.game-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25em;
+		padding: 0.18em 0.48em;
+		border-radius: 9999px;
+		corner-shape: round;
 		text-decoration: none;
-		opacity: 0.3;
-		transition: opacity 0.2s;
-		margin-left: 0.5em;
+		color: var(--text-heading);
+		opacity: 0.36;
 		font-size: 0.8em;
+		transition:
+			opacity 240ms ease,
+			transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1),
+			background 240ms ease,
+			box-shadow 240ms ease;
 	}
 	.game-link:hover {
-		opacity: 0.8;
+		opacity: 1;
+		background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid));
+		box-shadow:
+			0 6px 14px -5px var(--lg-shadow),
+			inset 0 1px 0 var(--lg-rim-top);
+		transform: translateY(-2px) rotate(-4deg);
+	}
+	.game-link-tip {
+		max-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		font-size: 0.78em;
+		font-weight: 700;
+		color: var(--text-heading);
+		opacity: 0;
+		transition: max-width 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+	}
+	.game-link:hover .game-link-tip,
+	.game-link:focus-visible .game-link-tip {
+		max-width: 4.5em;
+		opacity: 1;
 	}
 
 	/* Dark mode overrides */
@@ -77,7 +144,7 @@ import BusuanziFooter from '~/components/shared/BusuanziFooter.astro';
 	:global(html.dark) footer::before {
 		background: radial-gradient(ellipse at bottom center, rgba(0,0,0,0.3) 0%, transparent 70%);
 	}
-	:global(html.dark) .social-links a img {
-		filter: invert(0.8);
+	:global(html.dark) .footer-social-btn img {
+		filter: invert(0.84);
 	}
 </style>
