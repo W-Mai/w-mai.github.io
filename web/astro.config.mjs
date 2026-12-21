@@ -112,6 +112,9 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     envDir: new URL('..', import.meta.url).pathname,
+    optimizeDeps: {
+      include: ['@xyflow/react'],
+    },
     resolve: {
       alias: {
         '~': new URL('./src', import.meta.url).pathname,

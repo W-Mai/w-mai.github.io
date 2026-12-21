@@ -82,6 +82,7 @@ function ArchNodeComponent({ id, data }: NodeProps) {
       onClick={handleClick}
     >
       <Handle type="target" position={Position.Top} style={{ ...hs, left: '50%' }} />
+      <span className="arch-node-dot" aria-hidden="true" />
       <span className="arch-node-icon">{d.icon}</span>
       <span className="arch-node-label">{d.label}</span>
       {d.editorOnly && <span className="arch-node-dev">DEV</span>}
@@ -386,7 +387,6 @@ function DiagramFlow({ data }: DiagramRendererProps) {
       .diagram-container[data-hovered] .arch-node {
         opacity: 0.08 !important;
         border-color: transparent !important;
-        border-left-color: transparent !important;
         box-shadow: none !important;
         transform: none !important;
         filter: grayscale(1) !important;
@@ -409,9 +409,8 @@ function DiagramFlow({ data }: DiagramRendererProps) {
         opacity: 1 !important;
         filter: none !important;
         border-color: var(--node-accent) !important;
-        border-left-color: var(--node-accent) !important;
         background: var(--node-accent-muted) !important;
-        box-shadow: 0 0 0 1px var(--node-accent),
+        box-shadow: 0 0 0 1.5px var(--node-accent),
                     3px 3px 8px var(--neu-shadow-dark),
                     -3px -3px 8px var(--neu-shadow-light) !important;
       }
@@ -435,22 +434,24 @@ function DiagramFlow({ data }: DiagramRendererProps) {
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem',
       }}>
-        <div className="neu-mood-capsule"
-          style={{ display: 'inline-flex', gap: '0.25rem', padding: '0.3rem' }}>
+        <div className="neu-tag-filter-capsule"
+          style={{ padding: '0.35rem', borderRadius: '9999px' }}>
           {[
             { key: true, label: '🔧 全部', title: 'Show all nodes including editor-only' },
             { key: false, label: '🌐 发布', title: 'Show only publish-mode nodes' },
           ].map((opt) => (
             <button key={String(opt.key)}
-              className={showEditorNodes === opt.key ? 'neu-mood-item selected' : 'neu-mood-item'}
+              type="button"
+              className={`neu-tag-filter-item${showEditorNodes === opt.key ? ' neu-filter-active' : ''}`}
               onClick={() => setShowEditorNodes(opt.key)}
               title={opt.title}
               style={{
-                width: 'auto', height: 'auto', borderRadius: '1rem',
-                padding: '0.35rem 0.85rem', fontSize: '0.8rem',
-                border: 'none', cursor: 'pointer', fontFamily: 'inherit',
-                whiteSpace: 'nowrap', filter: 'none',
-                color: showEditorNodes === opt.key ? 'var(--text-primary)' : 'var(--text-secondary)',
+                borderRadius: '9999px',
+                minHeight: '2.1rem',
+                padding: '0.3rem 0.95rem',
+                fontSize: '0.8rem',
+                fontFamily: 'inherit',
+                whiteSpace: 'nowrap',
               }}>
               {opt.label}
             </button>
@@ -462,10 +463,7 @@ function DiagramFlow({ data }: DiagramRendererProps) {
         }}>👆 捏合缩放 · 拖动平移</p>
       </div>
 
-      <div style={{
-        width: '100%', height: '70vh', borderRadius: '1rem', overflow: 'hidden',
-        boxShadow: 'inset 6px 6px 10px var(--neu-shadow-dark-strong), inset -6px -6px 10px var(--neu-shadow-light-strong)',
-      }}>
+      <div className="diagram-canvas-well" style={{ width: '100%', height: '70vh' }}>
         <ReactFlow
           nodes={nodes} edges={edges}
           onNodesChange={onNodesChange}
@@ -477,61 +475,82 @@ function DiagramFlow({ data }: DiagramRendererProps) {
           panOnScroll zoomOnScroll={false} zoomOnPinch
           minZoom={0.3} maxZoom={2}
           proOptions={{ hideAttribution: true }}
-          style={{ background: 'var(--neu-bg)' }}
+          style={{ background: 'transparent' }}
         >
           <Background color="var(--border-subtle)" gap={24} size={1} />
-          <Controls showInteractive={false} style={{
-            borderRadius: '12px', overflow: 'hidden',
-            boxShadow: '4px 4px 8px var(--neu-shadow-dark), -4px -4px 8px var(--neu-shadow-light)',
-          }} />
+          <Controls showInteractive={false} className="diagram-glass-controls" />
         </ReactFlow>
       </div>
 
       <style>{`
-        /* Base arch node style */
+        .diagram-canvas-well {
+          width: 100%;
+          height: 70vh;
+          border-radius: 2.25rem;
+          corner-shape: var(--corner-shape-g2);
+          overflow: hidden;
+          background: color-mix(in srgb, var(--neu-bg) 70%, transparent);
+          box-shadow:
+            inset 6px 6px 12px var(--neu-shadow-dark-strong),
+            inset -6px -6px 12px var(--neu-shadow-light-strong),
+            0 1px 0 var(--neu-rim-top);
+        }
+        /* Base arch node style — Apple G2 ceramic pebble with accent dot, zero painted vertical bar */
         .arch-node {
           position: relative;
           display: flex; align-items: center; gap: 8px;
-          padding: 8px 14px 8px 12px; border-radius: 10px;
+          padding: 9px 14px;
+          border-radius: 1.15rem;
+          corner-shape: var(--corner-shape-g2);
           font-size: 12px; font-weight: 600; letter-spacing: 0.01em;
-          background: var(--neu-bg);
+          background: color-mix(in srgb, var(--neu-bg) 92%, transparent);
           color: var(--text-primary);
           border: 1.5px solid var(--node-border);
-          border-left: 4px solid var(--node-accent);
-          box-shadow: 3px 3px 6px var(--neu-shadow-dark), -3px -3px 6px var(--neu-shadow-light);
+          box-shadow:
+            4px 4px 10px var(--neu-shadow-dark),
+            -4px -4px 10px var(--neu-shadow-light),
+            inset 1px 1px 0 var(--neu-rim-top);
           transition: opacity 180ms ease, border-color 180ms ease, background 180ms ease,
                       box-shadow 180ms ease, transform 180ms ease, filter 180ms ease;
           min-width: 130px; white-space: nowrap; overflow: hidden;
           cursor: default;
         }
+        .arch-node-dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 9999px;
+          corner-shape: round;
+          background: var(--node-accent);
+          box-shadow: 0 0 8px color-mix(in srgb, var(--node-accent) 60%, transparent);
+          flex-shrink: 0;
+        }
         .arch-node:hover {
           background: var(--node-accent-muted);
           border-color: var(--node-accent);
-          border-left-color: var(--node-accent);
-          box-shadow: 0 0 0 1px var(--node-accent),
-                      4px 4px 10px var(--neu-shadow-dark),
-                      -4px -4px 10px var(--neu-shadow-light);
+          box-shadow: 0 0 0 1.5px var(--node-accent),
+                      5px 5px 12px var(--neu-shadow-dark),
+                      -5px -5px 12px var(--neu-shadow-light);
           transform: translateY(-2px);
         }
         .arch-node.editor-only {
           border-style: dashed;
-          border-left-style: solid;
           border-width: 1.5px;
-          border-left-width: 4px;
-          opacity: 0.7;
+          opacity: 0.78;
         }
         .arch-node-icon { font-size: 14px; flex-shrink: 0; }
         .arch-node-label { }
         .arch-node-dev {
           font-size: 7px; font-weight: 700; margin-left: auto;
-          padding: 1px 5px; border-radius: 4px;
+          padding: 2px 6px; border-radius: 9999px; corner-shape: round;
           background: var(--node-accent); color: #fff;
-          letter-spacing: 0.06em; opacity: 0.85;
+          letter-spacing: 0.06em; opacity: 0.88;
         }
 
         /* Layer band style */
         .layer-band {
-          width: 100%; height: 100%; border-radius: 14px;
+          width: 100%; height: 100%;
+          border-radius: 1.75rem;
+          corner-shape: var(--corner-shape-g2);
           border: 1.5px dashed var(--layer-border);
           background: var(--layer-accent-muted);
           transition: opacity 180ms ease;
@@ -539,10 +558,14 @@ function DiagramFlow({ data }: DiagramRendererProps) {
         .layer-band-badge {
           display: inline-flex; align-items: center; gap: 6px;
           padding: 5px 14px; margin: 10px 0 0 12px;
-          border-radius: 10px;
-          background: var(--neu-bg);
+          border-radius: 9999px; corner-shape: round;
+          background: var(--lg-surface-strong);
+          backdrop-filter: blur(14px) saturate(185%);
+          -webkit-backdrop-filter: blur(14px) saturate(185%);
           border: 1px solid var(--layer-border);
-          box-shadow: 2px 2px 4px var(--neu-shadow-dark), -2px -2px 4px var(--neu-shadow-light);
+          box-shadow:
+            0 6px 14px -6px var(--lg-shadow),
+            inset 0 1px 0 var(--lg-rim-top);
         }
         .layer-band-icon { font-size: 16px; }
         .layer-band-label {
@@ -558,14 +581,31 @@ function DiagramFlow({ data }: DiagramRendererProps) {
         @media (max-width: 768px) {
           .diagram-mobile-hint { display: block !important; }
         }
+        .diagram-glass-controls {
+          border-radius: 9999px !important;
+          corner-shape: round !important;
+          overflow: hidden;
+          padding: 4px;
+          gap: 2px;
+          background: var(--lg-surface-strong) !important;
+          backdrop-filter: blur(18px) saturate(190%) !important;
+          -webkit-backdrop-filter: blur(18px) saturate(190%) !important;
+          box-shadow:
+            0 12px 28px -8px var(--lg-shadow),
+            inset 0 1.25px 0 var(--lg-rim-top),
+            inset 0 -1px 0 var(--lg-rim-bottom) !important;
+        }
         .react-flow__controls button {
-          background: var(--neu-bg) !important;
+          background: transparent !important;
           border: none !important;
+          border-radius: 9999px !important;
+          corner-shape: round !important;
           color: var(--text-primary) !important;
           fill: var(--text-primary) !important;
+          transition: background 160ms ease !important;
         }
         .react-flow__controls button:hover {
-          background: var(--bg-surface) !important;
+          background: var(--lg-pill-mid) !important;
         }
       `}</style>
       {highlightCSS && <style>{highlightCSS}</style>}
