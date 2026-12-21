@@ -22,9 +22,10 @@ if (Astro.slots.has('sidebar')) {
             w-full
             md:w-72
             flex-shrink-0
-            p-4
-            md:px-6
-            md:pt-6
+            p-5
+            md:px-7
+            md:pt-7
+            md:pb-10
             space-y-2
             md:sticky
             md:top-[var(--header-height,4.5rem)]
@@ -54,7 +55,7 @@ if (Astro.slots.has('sidebar')) {
     </svg>
   </button>
 
-  <div id="sidebar-overlay" class="md:hidden fixed inset-0 z-[110] pointer-events-none opacity-0 transition-opacity duration-200"
+  <div id="sidebar-overlay" class="md:hidden fixed inset-0 z-[110] pointer-events-none opacity-0 transition-opacity duration-200 backdrop-blur-[8px]"
        style="background: var(--overlay-bg); height: 100dvh;">
   </div>
 
@@ -63,7 +64,7 @@ if (Astro.slots.has('sidebar')) {
        class="sidebar-glass-drawer md:hidden fixed top-0 left-0 z-[115]
               hidden
               h-full w-[min(18.5rem,82vw)]
-              p-4 pt-6 pb-8
+              p-5 pt-7 pb-10
               space-y-3
               overflow-y-auto
               [scrollbar-width:none]
@@ -80,9 +81,10 @@ if (Astro.slots.has('sidebar')) {
             w-full
             md:w-72
             flex-shrink-0
-            p-4
-            md:px-6
-            md:pt-6
+            p-5
+            md:px-7
+            md:pt-7
+            md:pb-10
             space-y-2
             order-first
             md:order-none

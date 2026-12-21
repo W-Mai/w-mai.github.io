@@ -3,20 +3,24 @@
    ========================================================================== */
 
 pre.mermaid {
-  background: var(--neu-bg) !important;
-  border-radius: 1rem !important;
+  background: color-mix(in srgb, var(--neu-bg) 78%, transparent) !important;
+  border-radius: 1.75rem !important;
+  corner-shape: var(--corner-shape-g2);
   box-shadow: inset 6px 6px 10px var(--neu-shadow-dark-strong),
-              inset -6px -6px 10px var(--neu-shadow-light-strong);
+              inset -6px -6px 10px var(--neu-shadow-light-strong),
+              0 1px 0 var(--neu-rim-top);
   padding: 1.5rem !important;
   margin: 2rem 0 !important;
   border: none !important;
 }
 
 pre.mermaid[data-processed] {
-  background: var(--neu-bg) !important;
+  background: color-mix(in srgb, var(--neu-bg) 78%, transparent) !important;
   box-shadow: inset 6px 6px 10px var(--neu-shadow-dark-strong),
-              inset -6px -6px 10px var(--neu-shadow-light-strong);
-  border-radius: 1rem !important;
+              inset -6px -6px 10px var(--neu-shadow-light-strong),
+              0 1px 0 var(--neu-rim-top);
+  border-radius: 1.75rem !important;
+  corner-shape: var(--corner-shape-g2);
 }
 
 pre.mermaid:not([data-processed]) {
@@ -33,8 +37,8 @@ pre.mermaid .node polygon {
   stroke-width: 0 !important;
   filter: drop-shadow(3px 3px 4px var(--neu-shadow-dark))
           drop-shadow(-3px -3px 4px var(--neu-shadow-light));
-  rx: 8;
-  ry: 8;
+  rx: 12;
+  ry: 12;
 }
 
 pre.mermaid .node .label {
@@ -47,8 +51,8 @@ pre.mermaid .cluster rect {
   fill: var(--neu-cluster-bg) !important;
   stroke: none !important;
   stroke-width: 0 !important;
-  rx: 12 !important;
-  ry: 12 !important;
+  rx: 18 !important;
+  ry: 18 !important;
   filter: drop-shadow(4px 4px 6px var(--neu-shadow-dark-strong))
           drop-shadow(-3px -3px 5px var(--neu-shadow-light));
 }
@@ -71,8 +75,8 @@ pre.mermaid .edgePath marker path {
 pre.mermaid rect.actor {
   fill: var(--neu-bg) !important;
   stroke: none !important;
-  rx: 8 !important;
-  ry: 8 !important;
+  rx: 12 !important;
+  ry: 12 !important;
   filter: drop-shadow(3px 3px 4px var(--neu-shadow-dark))
           drop-shadow(-3px -3px 4px var(--neu-shadow-light));
 }
@@ -110,8 +114,8 @@ pre.mermaid .arrowMarkerPath {
 pre.mermaid rect.note {
   fill: var(--neu-cluster-bg) !important;
   stroke: none !important;
-  rx: 6 !important;
-  ry: 6 !important;
+  rx: 10 !important;
+  ry: 10 !important;
   filter: drop-shadow(-1px -1px 1px var(--neu-shadow-light))
           drop-shadow(1px 1px 2px var(--neu-shadow-dark-strong)) !important;
 }
@@ -137,8 +141,8 @@ pre.mermaid .labelBkg {
 pre.mermaid .classGroup rect {
   fill: var(--neu-bg) !important;
   stroke: none !important;
-  rx: 8 !important;
-  ry: 8 !important;
+  rx: 12 !important;
+  ry: 12 !important;
   filter: drop-shadow(3px 3px 4px var(--neu-shadow-dark))
           drop-shadow(-3px -3px 4px var(--neu-shadow-light));
 }

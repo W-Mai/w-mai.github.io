@@ -70,7 +70,9 @@ import BusuanziFooter from '~/components/shared/BusuanziFooter.astro';
 
 	/* Dark mode overrides */
 	:global(html.dark) footer {
-		box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.2);
+		box-shadow:
+			inset 0 1px 0 var(--lg-rim-top),
+			0 -4px 20px -10px var(--lg-shadow);
 	}
 	:global(html.dark) footer::before {
 		background: radial-gradient(ellipse at bottom center, rgba(0,0,0,0.3) 0%, transparent 70%);

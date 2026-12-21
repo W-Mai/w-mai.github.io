@@ -6,7 +6,12 @@
   background: var(--neu-bg);
   border: none;
   border-radius: var(--attachment-radius);
-  box-shadow: 7px 7px 14px var(--neu-shadow-dark), -7px -7px 14px var(--neu-shadow-light);
+  corner-shape: var(--corner-shape-g2);
+  box-shadow:
+    7px 7px 14px var(--neu-shadow-dark),
+    -7px -7px 14px var(--neu-shadow-light),
+    inset 1px 1px 0 var(--neu-rim-top),
+    inset -1px -1px 0 var(--neu-rim-bottom);
   font-family: inherit;
   font-size: var(--font-size-sm);
   line-height: var(--leading-normal);
@@ -88,6 +93,7 @@
   padding: 0;
   border: none;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--neu-bg);
   color: var(--text-secondary);
   box-shadow: 2px 2px 4px var(--neu-shadow-dark), -2px -2px 4px var(--neu-shadow-light);
@@ -163,7 +169,9 @@
 :is(.attachment-card[data-attachment-card], .attachment-dialog) .attachment-pdf__button {
   min-inline-size: auto;
   min-block-size: 2rem;
-  padding: var(--space-xs) var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: 9999px;
+  corner-shape: round;
 }
 :is(.attachment-card[data-attachment-card], .attachment-dialog) .attachment-pdf__button:disabled {
   color: var(--text-muted);
@@ -269,7 +277,8 @@
 }
 :is(.attachment-card[data-attachment-card], .attachment-dialog) .attachment-card__table tbody {
   background: var(--neu-bg);
-  border-radius: 0.75rem;
+  border-radius: 1.25rem;
+  corner-shape: var(--corner-shape-g2);
   box-shadow:
     inset 4px 4px 8px var(--neu-shadow-dark-strong),
     inset -4px -4px 8px var(--neu-shadow-light-strong);
@@ -296,10 +305,10 @@
     inset -2px 0 2px -1px var(--neu-shadow-dark),
     1px 0 1px 0 var(--neu-shadow-light);
 }
-:is(.attachment-card[data-attachment-card], .attachment-dialog) .attachment-card__table tbody tr:first-child td:first-child { border-start-start-radius: 0.75rem; }
-:is(.attachment-card[data-attachment-card], .attachment-dialog) .attachment-card__table tbody tr:first-child td:last-child { border-start-end-radius: 0.75rem; }
-:is(.attachment-card[data-attachment-card], .attachment-dialog) .attachment-card__table tbody tr:last-child td:first-child { border-end-start-radius: 0.75rem; }
-:is(.attachment-card[data-attachment-card], .attachment-dialog) .attachment-card__table tbody tr:last-child td:last-child { border-end-end-radius: 0.75rem; }
+:is(.attachment-card[data-attachment-card], .attachment-dialog) .attachment-card__table tbody tr:first-child td:first-child { border-start-start-radius: 1.25rem; }
+:is(.attachment-card[data-attachment-card], .attachment-dialog) .attachment-card__table tbody tr:first-child td:last-child { border-start-end-radius: 1.25rem; }
+:is(.attachment-card[data-attachment-card], .attachment-dialog) .attachment-card__table tbody tr:last-child td:first-child { border-end-start-radius: 1.25rem; }
+:is(.attachment-card[data-attachment-card], .attachment-dialog) .attachment-card__table tbody tr:last-child td:last-child { border-end-end-radius: 1.25rem; }
 .attachment-card__status {
   flex: none;
   padding: var(--space-sm) var(--space-md);
@@ -326,9 +335,23 @@
   margin: auto;
   padding: 0;
   overflow: hidden;
+  border-radius: 2.25rem;
+  corner-shape: var(--corner-shape-g2);
+  background: var(--lg-surface-strong);
+  backdrop-filter: blur(24px) saturate(195%);
+  -webkit-backdrop-filter: blur(24px) saturate(195%);
+  box-shadow:
+    0 24px 56px -14px var(--lg-shadow),
+    inset 0 1.5px 0 var(--lg-rim-top),
+    inset 0 -1px 0 var(--lg-rim-bottom),
+    inset 1px 0 0 var(--lg-rim-side);
 }
 .attachment-dialog[open] { display: flex; flex-direction: column; }
-.attachment-dialog::backdrop { background: var(--overlay-bg); backdrop-filter: blur(4px); }
+.attachment-dialog::backdrop {
+  background: var(--overlay-bg);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+}
 .attachment-dialog__body { display: flex; flex: 1; min-inline-size: 0; min-block-size: 0; }
 .attachment-dialog__body > .attachment-card__preview { flex: 1; }
 
@@ -337,11 +360,15 @@
   align-items: baseline;
   gap: var(--space-xs);
   max-inline-size: 100%;
-  padding: 0.15rem var(--space-sm);
-  border-radius: 0.45rem;
+  padding: 0.16rem 0.65rem;
+  border-radius: 9999px;
+  corner-shape: round;
   background: var(--neu-bg);
   color: var(--text-link);
-  box-shadow: 2px 2px 4px var(--neu-shadow-dark), -2px -2px 4px var(--neu-shadow-light);
+  box-shadow:
+    2px 2px 4px var(--neu-shadow-dark),
+    -2px -2px 4px var(--neu-shadow-light),
+    inset 0.5px 0.5px 0 var(--neu-rim-top);
   font-size: 0.9em;
   line-height: var(--leading-normal);
   overflow-wrap: anywhere;

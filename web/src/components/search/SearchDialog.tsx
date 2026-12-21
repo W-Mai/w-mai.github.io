@@ -241,16 +241,20 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
           backdrop-filter: url(#lg-panel-filter) blur(8px) saturate(195%);
         }
         .search-result-item {
-          transition: background 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+          transition: background 180ms ease, box-shadow 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         .search-result-item:hover {
-          background: linear-gradient(145deg, var(--neu-gradient-light), var(--neu-gradient-dark));
+          background: color-mix(in srgb, var(--lg-pill-mid) 62%, transparent);
           transform: translateY(-1px);
         }
         .search-result-item.active {
-          background: linear-gradient(145deg, var(--neu-gradient-dark), var(--neu-gradient-light));
-          box-shadow: inset 2px 2px 4px var(--neu-shadow-dark-strong),
-                      inset -2px -2px 4px var(--neu-shadow-light-strong);
+          background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid) 58%, var(--lg-pill-bottom));
+          backdrop-filter: blur(12px) saturate(185%);
+          -webkit-backdrop-filter: blur(12px) saturate(185%);
+          box-shadow:
+            0 6px 16px -6px var(--lg-shadow),
+            inset 0 1.25px 0.5px var(--lg-rim-top),
+            inset 0 -1px 0.75px var(--lg-rim-bottom);
           transform: translateY(0);
         }
       `}</style>
@@ -306,7 +310,7 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
                 <button
                   type="button"
                   onClick={() => setQuery('')}
-                  className="flex-shrink-0 p-0.5 rounded-md"
+                  className="flex-shrink-0 p-1 rounded-full cursor-pointer hover:bg-[var(--hover-bg)] transition-colors"
                   style={{ color: 'var(--text-muted)' }}
                   aria-label="清除搜索"
                 >
@@ -379,7 +383,7 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
                       e.preventDefault();
                       navigateToResult(result);
                     }}
-                    className={`search-result-item block p-3 rounded-xl no-underline cursor-pointer ${
+                    className={`search-result-item block p-3 rounded-[1.25rem] no-underline cursor-pointer ${
                       i === activeIndex ? 'active' : ''
                     }`}
                   >

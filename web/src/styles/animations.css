@@ -75,7 +75,11 @@ html.has-scroll-choreo [data-scrub-card] {
    ========================================================================== */
 
 html[data-nav-dir]::view-transition {
-  background: var(--neu-bg);
+  background-color: var(--neu-bg);
+  background-image:
+    radial-gradient(46rem 34rem at 14% 12%, var(--lg-caustic-1), transparent 72%),
+    radial-gradient(42rem 32rem at 86% 16%, var(--lg-caustic-2), transparent 72%),
+    radial-gradient(44rem 30rem at 50% 92%, var(--lg-caustic-3), transparent 74%);
 }
 
 /* Persistent top bar stays pinned & crisp without flickering during route switches */

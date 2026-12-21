@@ -35,5 +35,5 @@ const srcsetEntries = image.variants
   sizes={sizes}
   data-fallback={fallbackSrc}
   data-placeholder-alt={image.alt}
-  onerror="if(!this.__retried){this.__retried=1;this.src=this.dataset.fallback}else{this.style.display='none';this.insertAdjacentHTML('afterend','<div class=\'neu-inset rounded-lg p-4 flex items-center justify-center text-[var(--text-muted)] text-sm\'>'+this.dataset.placeholderAlt+'</div>')}"
+  onerror="if(!this.__retried){this.__retried=1;this.src=this.dataset.fallback}else{this.style.display='none';this.insertAdjacentHTML('afterend','<div class=\'neu-inset rounded-[1.5rem] p-4 flex items-center justify-center text-[var(--text-muted)] text-sm\'>'+this.dataset.placeholderAlt+'</div>')}"
 />

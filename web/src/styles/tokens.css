@@ -56,7 +56,7 @@
 
   /* ---- Attachment presentation ---- */
   --attachment-card-height: clamp(17rem, 42vw, 21rem);
-  --attachment-radius: 1rem;
+  --attachment-radius: 1.75rem;
 
   /* ---- Typography sizes ---- */
   --font-size-sm:   0.875rem;
@@ -206,13 +206,6 @@
   --sl-text-sm:       0.875rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --theme-background: #ffffff;
-    --theme-accent:     #3fb950;
-  }
-}
-
 
 /* ==========================================================================
    § 2  DESIGN TOKENS — Dark
@@ -272,7 +265,7 @@ html.dark {
 
   /* ---- Attachment presentation ---- */
   --attachment-card-height: clamp(17rem, 42vw, 21rem);
-  --attachment-radius: 1rem;
+  --attachment-radius: 1.75rem;
 
   /* ---- Typography sizes ---- */
   --font-size-sm:   0.875rem;

@@ -333,6 +333,8 @@
   max-height: 20rem;
   opacity: 1;
   overflow: hidden;
+  padding: 0.3rem;
+  margin: -0.3rem;
   transition:
     max-height 0.3s ease,
     opacity 0.2s ease 0.05s;
@@ -435,13 +437,35 @@ button.neu-tag-chip:hover {
   transform: translateY(-1px);
 }
 button.neu-tag-chip.active {
-  background: var(--neu-bg);
+  background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid) 58%, var(--lg-pill-bottom));
+  backdrop-filter: blur(12px) saturate(185%);
+  -webkit-backdrop-filter: blur(12px) saturate(185%);
   box-shadow:
-    inset 2px 2px 4px var(--neu-shadow-dark-strong),
-    inset -2px -2px 4px var(--neu-shadow-light-strong);
+    0 6px 14px -6px var(--lg-shadow),
+    inset 0 1.25px 0.5px var(--lg-rim-top),
+    inset 0 -1px 0.75px var(--lg-rim-bottom),
+    inset 1px 0 0.75px var(--lg-rim-side);
   transform: translateY(0);
-  color: var(--text-primary);
+  color: var(--text-heading);
+  font-weight: 700;
+}
+
+/* Keyboard shortcut micro-chip (used in SearchDialog footer) */
+.neu-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.08rem 0.42rem;
+  border-radius: 0.45rem;
+  corner-shape: var(--corner-shape-g2);
+  font-size: 0.7rem;
   font-weight: 600;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--neu-bg) 78%, transparent);
+  box-shadow:
+    inset 1.5px 1.5px 3px var(--neu-shadow-dark-strong),
+    inset -1.5px -1.5px 3px var(--neu-shadow-light-strong),
+    0 1px 0 var(--neu-rim-top);
 }
 
 /* Timeline — vertical connector and dot for thoughts page */
@@ -625,15 +649,18 @@ button.neu-tag-chip.active {
   }
 }
 
-/* ---- Mood selector (neumorphism capsule) ---- */
+/* ---- Mood selector (Apple Liquid Glass recessed pill groove) ---- */
 .neu-mood-capsule {
   display: inline-flex;
   gap: 0.25rem;
   padding: 0.35rem;
-  border-radius: 1.5rem;
+  border-radius: 9999px;
+  corner-shape: round;
+  background: color-mix(in srgb, var(--neu-bg) 72%, transparent);
   box-shadow:
-    inset 2px 2px 4px var(--neu-shadow-dark-strong),
-    inset -2px -2px 4px var(--neu-shadow-light-strong);
+    inset 2px 2px 5px var(--neu-shadow-dark-strong),
+    inset -2px -2px 5px var(--neu-shadow-light-strong),
+    0 1px 0 var(--neu-rim-top);
 }
 
 .neu-mood-item {
@@ -644,6 +671,7 @@ button.neu-tag-chip.active {
   justify-content: center;
   border: none;
   border-radius: 50%;
+  corner-shape: round;
   background: transparent;
   font-size: 0.875rem;
   cursor: pointer;
@@ -651,42 +679,30 @@ button.neu-tag-chip.active {
   transition:
     box-shadow 200ms ease,
     background 200ms ease,
-    transform 200ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
     filter 200ms ease;
-  filter: grayscale(0.4);
+  filter: grayscale(0.35);
 }
 
 .neu-mood-item:hover {
-  background: linear-gradient(
-    145deg,
-    var(--neu-gradient-light),
-    var(--neu-gradient-dark)
-  );
+  background: color-mix(in srgb, var(--lg-pill-mid) 65%, transparent);
   transform: translateY(-1px);
   filter: grayscale(0);
 }
 
 .neu-mood-item:active {
-  background: linear-gradient(
-    145deg,
-    var(--neu-gradient-dark),
-    var(--neu-gradient-light)
-  );
-  box-shadow:
-    inset 2px 2px 4px var(--neu-shadow-dark-strong),
-    inset -2px -2px 4px var(--neu-shadow-light-strong);
-  transform: translateY(0);
+  transform: scale(0.95);
 }
 
 .neu-mood-item.selected {
-  background: linear-gradient(
-    145deg,
-    var(--neu-gradient-dark),
-    var(--neu-gradient-light)
-  );
+  background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid) 58%, var(--lg-pill-bottom));
+  backdrop-filter: blur(12px) saturate(185%);
+  -webkit-backdrop-filter: blur(12px) saturate(185%);
   box-shadow:
-    inset 2px 2px 4px var(--neu-shadow-dark-strong),
-    inset -2px -2px 4px var(--neu-shadow-light-strong);
+    0 6px 14px -5px var(--lg-shadow),
+    inset 0 1.25px 0.5px var(--lg-rim-top),
+    inset 0 -1px 0.75px var(--lg-rim-bottom),
+    inset 1px 0 0.75px var(--lg-rim-side);
   filter: grayscale(0);
   transform: translateY(0);
 }
@@ -694,9 +710,10 @@ button.neu-tag-chip.active {
 @media (max-width: 640px) {
   .neu-mood-capsule {
     flex-wrap: wrap;
-    gap: 0.125rem;
-    padding: 0.25rem;
-    border-radius: 1rem;
+    gap: 0.2rem;
+    padding: 0.3rem;
+    border-radius: 1.5rem;
+    corner-shape: var(--corner-shape-g2);
   }
   .neu-mood-item {
     width: 2.5rem;
@@ -852,7 +869,7 @@ button.neu-tag-chip.active {
   transform: translateY(0);
 }
 
-/* Editor button — raised pill with gradient hover/active */
+/* Editor button — Precision Ceramic pill + Liquid Glass primary CTA */
 .neu-editor-btn {
   padding: 0.5rem 1.25rem;
   background: var(--neu-bg);
@@ -864,49 +881,59 @@ button.neu-tag-chip.active {
   cursor: pointer;
   box-shadow:
     3px 3px 6px var(--neu-shadow-dark),
-    -3px -3px 6px var(--neu-shadow-light);
+    -3px -3px 6px var(--neu-shadow-light),
+    inset 1px 1px 0 var(--neu-rim-top);
   transition:
-    background 200ms ease,
     box-shadow 200ms ease,
-    transform 200ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
     color 200ms ease;
 }
 .neu-editor-btn:hover {
-  background: linear-gradient(
-    145deg,
-    var(--neu-gradient-light),
-    var(--neu-gradient-dark)
-  );
+  color: var(--text-heading);
+  box-shadow:
+    5px 5px 10px var(--neu-shadow-dark),
+    -5px -5px 10px var(--neu-shadow-light),
+    inset 1px 1px 0 var(--neu-rim-top);
   transform: translateY(-1px);
 }
 .neu-editor-btn:active {
-  background: linear-gradient(
-    145deg,
-    var(--neu-gradient-dark),
-    var(--neu-gradient-light)
-  );
   box-shadow:
     inset 2px 2px 4px var(--neu-shadow-dark-strong),
     inset -2px -2px 4px var(--neu-shadow-light-strong);
   transform: translateY(0);
 }
 .neu-editor-btn-primary {
+  background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid) 58%, var(--lg-pill-bottom));
+  backdrop-filter: blur(12px) saturate(185%);
+  -webkit-backdrop-filter: blur(12px) saturate(185%);
+  box-shadow:
+    0 8px 18px -6px var(--lg-shadow),
+    inset 0 1.25px 0.5px var(--lg-rim-top),
+    inset 0 -1px 0.75px var(--lg-rim-bottom),
+    inset 1px 0 0.75px var(--lg-rim-side);
   color: var(--text-heading);
-  font-weight: 600;
+  font-weight: 700;
+}
+.neu-editor-btn-primary:hover {
+  box-shadow:
+    0 10px 22px -6px var(--lg-shadow),
+    inset 0 1.5px 0.75px var(--lg-rim-top),
+    inset 0 -1px 0.75px var(--lg-rim-bottom),
+    inset 1px 0 0.75px var(--lg-rim-side);
 }
 .neu-editor-btn:disabled {
   cursor: default;
-  opacity: 0.5;
+  opacity: 0.48;
 }
 .neu-editor-btn:disabled:hover {
-  background: var(--neu-bg);
   transform: none;
   box-shadow:
     3px 3px 6px var(--neu-shadow-dark),
-    -3px -3px 6px var(--neu-shadow-light);
+    -3px -3px 6px var(--neu-shadow-light),
+    inset 1px 1px 0 var(--neu-rim-top);
 }
 
-/* Preview card — timeline preview with breathing glow effect */
+/* Preview card — timeline preview with smooth optical breathing glow (no dashed hard border) */
 .timeline-preview-item {
   animation: preview-fade-in 0.3s ease;
 }
@@ -915,24 +942,28 @@ button.neu-tag-chip.active {
   animation: preview-dot-pulse 2s ease-in-out infinite;
 }
 .neu-preview-card {
-  border: 2px dashed var(--border-subtle);
-  animation: preview-breathe 2s ease-in-out infinite;
+  border: none;
+  animation: preview-breathe 2.4s ease-in-out infinite;
 }
 .neu-preview-badge {
   position: absolute;
-  top: -0.625rem;
+  top: -0.7rem;
   left: 1.5rem;
-  padding: 0.125rem 0.625rem;
-  border-radius: 0.5rem;
+  padding: 0.16rem 0.75rem;
+  border-radius: 9999px;
+  corner-shape: round;
   font-size: 0.65rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--text-link);
-  background: var(--neu-bg);
+  color: var(--text-heading);
+  background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-surface-strong));
+  backdrop-filter: blur(12px) saturate(185%);
+  -webkit-backdrop-filter: blur(12px) saturate(185%);
   box-shadow:
-    2px 2px 4px var(--neu-shadow-dark),
-    -2px -2px 4px var(--neu-shadow-light);
+    0 6px 14px -5px var(--lg-shadow),
+    inset 0 1px 0 var(--lg-rim-top),
+    inset 0 -1px 0 var(--lg-rim-bottom);
 }
 
 @keyframes preview-breathe {
@@ -940,13 +971,17 @@ button.neu-tag-chip.active {
   100% {
     box-shadow:
       9px 9px 16px var(--neu-shadow-dark),
-      -9px -9px 16px var(--neu-shadow-light);
+      -9px -9px 16px var(--neu-shadow-light),
+      inset 1px 1px 0 var(--neu-rim-top),
+      inset -1px -1px 0 var(--neu-rim-bottom);
   }
   50% {
     box-shadow:
-      5px 5px 10px var(--neu-shadow-dark),
-      -5px -5px 10px var(--neu-shadow-light),
-      0 0 20px var(--neu-shadow-light);
+      6px 6px 14px var(--neu-shadow-dark),
+      -6px -6px 14px var(--neu-shadow-light),
+      0 0 0 1.5px var(--lg-rim-top),
+      0 0 22px -4px var(--lg-shadow),
+      inset 1px 1px 0 var(--neu-rim-top);
   }
 }
 @keyframes preview-dot-pulse {
@@ -1145,6 +1180,8 @@ button.neu-tag-chip.active {
 }
 .neu-rs-btn.neu-rs-active {
   background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid) 58%, var(--lg-pill-bottom));
+  backdrop-filter: blur(12px) saturate(185%);
+  -webkit-backdrop-filter: blur(12px) saturate(185%);
   box-shadow:
     0 6px 14px -4px var(--lg-shadow),
     inset 0 1.2px 0.5px var(--lg-rim-top),
@@ -1198,23 +1235,19 @@ button.neu-tag-chip.active {
   transform: scale(1);
 }
 .neu-rs-zen-exit:hover {
-  background: linear-gradient(
-    145deg,
-    var(--neu-gradient-light),
-    var(--neu-gradient-dark)
-  );
-  transform: scale(1.05);
+  background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-surface-strong));
+  box-shadow:
+    0 14px 32px -6px var(--lg-shadow),
+    inset 0 1.75px 0.75px var(--lg-rim-top),
+    inset 0 -1px 1px var(--lg-rim-bottom);
+  transform: scale(1.06);
 }
 .neu-rs-zen-exit:active {
-  background: linear-gradient(
-    145deg,
-    var(--neu-gradient-dark),
-    var(--neu-gradient-light)
-  );
+  background: linear-gradient(180deg, var(--lg-surface), var(--lg-pill-mid));
   box-shadow:
-    inset 3px 3px 6px var(--neu-shadow-dark-strong),
-    inset -3px -3px 6px var(--neu-shadow-light-strong);
-  transform: scale(1);
+    0 6px 14px -4px var(--lg-shadow),
+    inset 0 1px 0 var(--lg-rim-top);
+  transform: scale(0.95);
 }
 .neu-rs-zen-exit .neu-rs-icon {
   font-size: 1rem;

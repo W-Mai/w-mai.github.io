@@ -1040,10 +1040,13 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 		transform: rotate(180deg);
 	}
 	.more-btn[aria-expanded="true"] {
-		background: linear-gradient(145deg, var(--neu-gradient-dark), var(--neu-gradient-light));
+		background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid) 58%, var(--lg-pill-bottom));
+		backdrop-filter: blur(12px) saturate(185%);
+		-webkit-backdrop-filter: blur(12px) saturate(185%);
 		box-shadow:
-			inset 2px 2px 4px var(--neu-shadow-dark-strong),
-			inset -2px -2px 4px var(--neu-shadow-light-strong);
+			0 6px 14px -5px var(--lg-shadow),
+			inset 0 1.25px 0.5px var(--lg-rim-top),
+			inset 0 -1px 0.75px var(--lg-rim-bottom);
 		color: rgb(var(--gray-dark));
 	}
 	.more-btn.active {
@@ -1104,17 +1107,20 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 	}
 	.more-dropdown a:hover {
 		color: rgb(var(--gray-dark));
-		background: linear-gradient(145deg, var(--neu-gradient-light), var(--neu-gradient-dark));
+		background: color-mix(in srgb, var(--lg-pill-mid) 65%, transparent);
 		transform: translateY(-1px);
 	}
 	.more-dropdown a:active,
 	.more-dropdown a.active {
 		color: rgb(var(--black));
 		font-weight: 700;
-		background: linear-gradient(145deg, var(--neu-gradient-dark), var(--neu-gradient-light));
+		background: linear-gradient(180deg, var(--lg-pill-top), var(--lg-pill-mid) 58%, var(--lg-pill-bottom));
+		backdrop-filter: blur(12px) saturate(185%);
+		-webkit-backdrop-filter: blur(12px) saturate(185%);
 		box-shadow:
-			inset 2px 2px 4px var(--neu-shadow-dark-strong),
-			inset -2px -2px 4px var(--neu-shadow-light-strong);
+			0 6px 16px -6px var(--lg-shadow),
+			inset 0 1.25px 0.5px var(--lg-rim-top),
+			inset 0 -1px 0.75px var(--lg-rim-bottom);
 		transform: translateY(0);
 	}
 
@@ -1194,9 +1200,6 @@ const moreBtnLabel = activeDropdown?.label ?? activeCollapse?.label ?? '瞅瞅';
 	/* Dark mode overrides */
 	:global(html.dark) header::after {
 		background: radial-gradient(ellipse at top center, rgba(0, 0, 0, 0.3) 0%, transparent 70%);
-	}
-	:global(html.dark) .more-dropdown a:hover {
-		box-shadow: inset 1px 1px 3px var(--neu-shadow-dark), inset -1px -1px 3px var(--neu-shadow-light);
 	}
 	.social-capsule :global(img) {
 		filter: invert(var(--icon-invert));

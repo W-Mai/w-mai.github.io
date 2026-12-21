@@ -53,6 +53,7 @@ body {
   word-wrap: break-word;
   overflow-wrap: break-word;
   overflow-x: hidden;
+  overflow-x: clip;
   color: rgb(var(--gray-dark));
   font-size: 20px;
   line-height: 1.7;
@@ -114,12 +115,13 @@ img:not(.rounded-full) {
 }
 
 code {
-  padding: 2px 5px;
-  background-color: rgb(var(--theme-background));
-  border-radius: 2px;
+  padding: 0.12rem 0.42rem;
+  background-color: color-mix(in srgb, var(--neu-bg) 82%, var(--bg-code));
+  border-radius: 0.55rem;
+  corner-shape: var(--corner-shape-g2);
 }
 
-pre          { padding: 1.5em; border-radius: 8px; corner-shape: var(--corner-shape-g2); }
+pre          { padding: 1.5em; border-radius: 1.5rem; corner-shape: var(--corner-shape-g2); }
 pre > code   { all: unset; }
 
 blockquote {
@@ -158,7 +160,9 @@ html.dark code       { background-color: var(--bg-code); }
 
 /* Precision Neumorphic blockquote card with large Apple G2 continuous corners — pure optical depth, zero vertical bars */
 .prose blockquote {
+  border: none;
   border-left: none;
+  border-inline-start: none;
   border-radius: 1.75rem;
   corner-shape: var(--corner-shape-g2);
   padding: 1.25rem 1.55rem;
