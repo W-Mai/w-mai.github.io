@@ -311,7 +311,7 @@ const TOP_VISIBLE_COUNT = 10
               href={`/blog/categories/${cat.name}/`}
               class="stats-ribbon-seg"
               style={`width: ${Math.max(3, cat.pct)}%; background: ${categoryPalette[i % categoryPalette.length]}`}
-              title={`${cat.name}：${cat.count} 篇 (${cat.pct}%)`}
+              data-stats-tip={`${cat.name} · ${cat.count} 篇（${cat.pct}%）`}
               aria-label={`${cat.name} ${cat.count} 篇，占比 ${cat.pct}%`}
             />
           ))}

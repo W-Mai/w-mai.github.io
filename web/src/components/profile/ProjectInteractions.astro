@@ -219,14 +219,30 @@
     }
     chapterButtons.forEach((btn) => btn.addEventListener('click', onChapterClick))
 
+    const headerEl = document.querySelector<HTMLElement>('header')
     let heroHeight = heroStage ? heroStage.offsetHeight : 0
+    let headerHeight = headerEl ? headerEl.getBoundingClientRect().height || 80 : 80
     let lastScrollY = window.scrollY
     let marqueeCarryMs = 0
     let rafHandle = 0
 
     const updateMetrics = () => {
+      if (headerEl) {
+        headerHeight = headerEl.getBoundingClientRect().height || 80
+      }
       if (heroStage) {
         heroHeight = heroStage.offsetHeight
+      }
+      if (journeyEl && heroStage) {
+        const vh = window.innerHeight || 800
+        const vw = window.innerWidth || 1280
+        const isDesktop = vw >= 768
+        const availableH = Math.max(160, vh - headerHeight)
+        if (!isDesktop && heroHeight > availableH) {
+          journeyEl.style.setProperty('--hero-sticky-top', `${Math.round(vh - heroHeight)}px`)
+        } else {
+          journeyEl.style.removeProperty('--hero-sticky-top')
+        }
       }
     }
 
@@ -236,22 +252,26 @@
       const vh = window.innerHeight || 800
       const vw = window.innerWidth || 1280
       const isDesktop = vw >= 768
+      const availableH = Math.max(160, vh - headerHeight)
 
       // A. Header scrolled state (mini avatar handoff & chapter rail reveal)
       if (journeyEl) {
-        const leaveThreshold = isDesktop && heroHeight > 0 ? heroHeight * 0.24 : 180
+        const leaveThreshold = heroHeight > 0 ? Math.min(heroHeight * 0.24, 180) : 180
         docEl.classList.toggle('home-scrolled', scrollY > leaveThreshold)
       }
 
-      // B. 1:1 Finger-locked Hero Curtain Depth Recession & Sheet Dock (desktop only)
+      // B. 1:1 Finger-locked Hero Curtain Depth Recession & Sheet Dock (desktop & mobile)
       let needsMoreFrames = false
       if (journeyEl && heroStage) {
-        if (!prefersReducedMotion && isDesktop && heroTransition !== 'classic' && heroHeight > 0) {
-          const heroP = clamp(scrollY / heroHeight, 0, 1)
+        if (!prefersReducedMotion && heroTransition !== 'classic' && heroHeight > 0) {
+          // On short mobile screens taller than viewport below header, let hero scroll to its bottom first
+          const heroScrollStart = !isDesktop && heroHeight > availableH ? heroHeight - availableH : 0
+          const recedeSpan = Math.max(160, !isDesktop ? Math.min(heroHeight, availableH) : heroHeight)
+          const heroP = clamp((scrollY - heroScrollStart) / recedeSpan, 0, 1)
           const sheetDock = clamp((heroP - 0.82) / 0.18, 0, 1)
           journeyEl.style.setProperty('--hero-p', heroP.toFixed(4))
           journeyEl.style.setProperty('--sheet-dock', sheetDock.toFixed(4))
-          heroStage.dataset.heroDeparted = scrollY >= heroHeight + 24 ? '1' : '0'
+          heroStage.dataset.heroDeparted = scrollY >= heroScrollStart + recedeSpan + 24 ? '1' : '0'
         } else {
           journeyEl.style.setProperty('--hero-p', '0')
           journeyEl.style.setProperty('--sheet-dock', '0')
@@ -385,6 +405,16 @@
       scheduleFrame()
     }
 
+    let metricsObserver: ResizeObserver | null = null
+    if (typeof ResizeObserver !== 'undefined' && (heroStage || headerEl)) {
+      metricsObserver = new ResizeObserver(() => {
+        updateMetrics()
+        scheduleFrame()
+      })
+      if (heroStage) metricsObserver.observe(heroStage)
+      if (headerEl) metricsObserver.observe(headerEl)
+    }
+
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize, { passive: true })
 
@@ -397,6 +427,8 @@
         cancelAnimationFrame(rafHandle)
         rafHandle = 0
       }
+      metricsObserver?.disconnect()
+      metricsObserver = null
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
       heroContinueBtn?.removeEventListener('click', onHeroContinue)

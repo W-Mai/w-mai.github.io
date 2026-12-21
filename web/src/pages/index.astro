@@ -112,10 +112,12 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
 
         <!-- Profile card with embedded thoughts -->
         <div class="hero-card-shell neu-card">
-          <!-- Greeting bubble: mobile only, inside card top-right -->
-          <div class="greeting-bubble greeting-bubble-mobile">
-            <span>👋 恁好，吃了冇</span>
-            <div class="bubble-tail"></div>
+          <!-- Greeting bubble: mobile only, peels upward first on scroll -->
+          <div class="greeting-bubble-mobile-wrap">
+            <div class="greeting-bubble greeting-bubble-mobile">
+              <span>👋 恁好，吃了冇</span>
+              <div class="bubble-tail"></div>
+            </div>
           </div>
 
           <!-- Profile section -->
@@ -322,7 +324,7 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
   }
 
   /* ========================================================================
-     ACT 0: STICKY HERO CURTAIN STAGE (Desktop)
+     ACT 0: STICKY HERO CURTAIN STAGE (Desktop & Mobile)
      ======================================================================== */
   .hero-screen {
     position: relative;
@@ -334,15 +336,18 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     justify-content: center;
   }
 
+  .home-journey-curtain .hero-screen {
+    position: sticky;
+    top: var(--hero-sticky-top, var(--header-height, 80px));
+  }
+  .home-journey-curtain .hero-screen[data-hero-departed='1'] {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   @media (min-width: 768px) {
     .home-journey-curtain .hero-screen {
-      position: sticky;
-      top: var(--header-height, 80px);
       height: calc(100vh - var(--header-height, 80px));
-    }
-    .home-journey-curtain .hero-screen[data-hero-departed='1'] {
-      visibility: hidden;
-      pointer-events: none;
     }
   }
 
@@ -352,7 +357,7 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     align-items: center;
     padding: 1rem 3.5rem;
     width: 100%;
-    max-width: 640px;
+    max-width: 720px;
     margin: 0 auto;
     box-sizing: border-box;
   }
@@ -372,12 +377,13 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     position: relative;
     z-index: 1;
     width: 100%;
-    border-radius: 3.25rem;
+    box-sizing: border-box;
+    border-radius: 2.75rem;
     corner-shape: var(--corner-shape-g2);
-    padding: 1.5rem;
+    padding: 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1.15rem;
     align-items: stretch;
     font-size: 0.875rem;
     color: var(--text-primary);
@@ -389,6 +395,7 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
       inset -1px -1px 0 var(--neu-rim-bottom);
     transform-origin: center 46%;
     will-change: transform, opacity, filter;
+    transition: box-shadow 0.3s ease;
     transform:
       translate3d(0, calc(var(--hero-p, 0) * -20px), 0)
       scale(calc(1 - var(--hero-p, 0) * 0.1));
@@ -410,7 +417,7 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     flex-direction: row;
     gap: 0.75rem;
     align-items: center;
-    justify-content: center;
+    justify-content: space-evenly;
     flex-shrink: 0;
     transform: translate3d(0, calc(var(--hero-p, 0) * -12px), 0);
   }
@@ -428,7 +435,8 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     display: flex;
     flex-direction: column;
     align-items: center;
-    flex-shrink: 0;
+    min-width: 0;
+    flex-shrink: 1;
   }
   .hero-avatar-ring {
     border-radius: 9999px;
@@ -444,8 +452,8 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
   }
   .hero-avatar-img {
     display: block;
-    width: 6rem;
-    height: 6rem;
+    width: 5.25rem;
+    height: 5.25rem;
     border-radius: 9999px;
     corner-shape: round;
     aspect-ratio: 1;
@@ -527,18 +535,20 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     flex-direction: column;
     transform: translate3d(0, calc(var(--hero-p, 0) * 10px), 0);
   }
-  /* Concentric nested inset well: R_outer (3.25rem mobile / 4.5rem desktop) = R_inner (1.75rem / 2.25rem) + padding (1.5rem / 2.25rem) */
+  /* Concentric nested inset well: R_outer (2.75rem mobile / 4.5rem desktop) = R_inner (1.5rem / 2.25rem) + padding (1.25rem / 2.25rem) */
   .hero-thoughts-col :global(> div) {
     flex: 1;
+    box-sizing: border-box;
+    width: 100%;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    border-radius: 1.75rem;
+    border-radius: 1.5rem;
     corner-shape: var(--corner-shape-g2);
     margin-top: 0 !important;
     margin-inline: 0 !important;
     max-width: none !important;
-    padding: 1.25rem 1.35rem !important;
+    padding: 1.1rem 1.2rem !important;
   }
   @media (min-width: 768px) {
     .hero-thoughts-col :global(> div) {
@@ -595,15 +605,25 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
       inset 0 -1.5px 1.5px var(--lg-rim-bottom),
       inset 1.5px 0 1px var(--lg-rim-side);
   }
-  .greeting-bubble-mobile {
+  .greeting-bubble-mobile-wrap {
     position: absolute;
     display: block;
-    top: 1.5rem;
+    top: 1rem;
     right: auto;
-    left: 8rem;
+    left: 6.75rem;
     z-index: 2;
-    font-size: 0.9rem;
-    padding: 0.5rem 1rem;
+    will-change: transform, opacity;
+    transform:
+      translate3d(0, calc(var(--hero-p, 0) * -44px), 0)
+      rotate(calc(var(--hero-p, 0) * -10deg))
+      scale(calc(1 - var(--hero-p, 0) * 0.14));
+    opacity: calc(1 - var(--hero-p, 0) * 2.2);
+  }
+  .greeting-bubble-mobile {
+    position: relative;
+    display: block;
+    font-size: 0.85rem;
+    padding: 0.45rem 0.9rem;
     border-radius: 1.5rem;
     transform: rotate(3deg);
     animation: bubble-enter-mobile 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s both;
@@ -612,7 +632,7 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     .greeting-bubble-scroll-wrap {
       display: block;
     }
-    .greeting-bubble-mobile {
+    .greeting-bubble-mobile-wrap {
       display: none;
     }
   }
@@ -1049,26 +1069,32 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
   @media (max-width: 767px) {
     .hero-screen {
       min-height: auto;
-      padding: 1rem 0 1.5rem;
+      padding: 0.85rem 0 1.4rem;
     }
     .hero-split {
-      padding: 0.5rem 1.25rem;
+      padding: 0.5rem 1.35rem;
     }
     .hero-card-shell {
-      transform: none;
-      opacity: 1;
-      filter: none;
+      transform-origin: center 38%;
+      transform:
+        translate3d(0, calc(var(--hero-p, 0) * -22px), 0)
+        scale(calc(1 - var(--hero-p, 0) * 0.095));
+      opacity: calc(1 - var(--hero-p, 0) * 0.82);
+      filter: blur(calc(var(--hero-p, 0) * 4px));
     }
-    .hero-profile-col,
+    .hero-profile-col {
+      padding-top: 0.65rem;
+      transform: translate3d(0, calc(var(--hero-p, 0) * -10px), 0);
+    }
     .hero-thoughts-col {
-      transform: none;
+      transform: translate3d(0, calc(var(--hero-p, 0) * 8px), 0);
     }
     .content-sheet {
-      border-top-left-radius: 1.75rem;
-      border-top-right-radius: 1.75rem;
+      border-top-left-radius: calc((1 - var(--sheet-dock, 0)) * 36px);
+      border-top-right-radius: calc((1 - var(--sheet-dock, 0)) * 36px);
     }
     .sheet-lip {
-      opacity: 0.7;
+      opacity: calc((1 - var(--sheet-dock, 0)) * 0.85);
     }
   }
 
@@ -1078,6 +1104,8 @@ const enableChoreography = HOME_CONFIG.scrollChoreography !== 'off'
     .hero-thoughts-col,
     .greeting-bubble-scroll-wrap,
     .greeting-bubble-desktop,
+    .greeting-bubble-mobile-wrap,
+    .greeting-bubble-mobile,
     .scroll-hint {
       transform: none !important;
       opacity: 1 !important;
