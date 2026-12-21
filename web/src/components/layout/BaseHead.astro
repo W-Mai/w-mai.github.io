@@ -119,6 +119,7 @@ const ogImageUrl = isBlogPost
 
     // Use View Transition API for smooth crossfade if available
     if (document.startViewTransition) {
+      delete doc.dataset.navDir;
       document.startViewTransition(doSwitch);
     } else {
       doSwitch();
@@ -159,7 +160,9 @@ const ogImageUrl = isBlogPost
 
 <script>
 import '~/components/shared/nav-loading';
+import { installNavTransitions } from '~/lib/nav-transitions';
 import { installAttachmentPreviews } from '~/components/shared/attachment-viewer';
+installNavTransitions();
 const disposeAttachmentPreviews = installAttachmentPreviews();
 if (import.meta.hot) import.meta.hot.dispose(disposeAttachmentPreviews);
 </script>
@@ -188,31 +191,45 @@ if (import.meta.hot) import.meta.hot.dispose(disposeAttachmentPreviews);
 
 <!-- Global scroll animation observer -->
 <script>
+	function revealAboveFoldImmediately() {
+		const foldY = window.innerHeight + 120;
+		document.querySelectorAll<HTMLElement>('.anim-fade:not(.visible)').forEach((el) => {
+			if (el.getBoundingClientRect().top < foldY) {
+				el.classList.add('visible', 'anim-done');
+				el.querySelectorAll('.anim-zoom').forEach((child) => child.classList.add('visible'));
+			}
+		});
+	}
+
 	function initAnimations() {
 		const observer = new IntersectionObserver(
 			(entries) => {
 				entries.forEach((entry) => {
 					if (entry.isIntersecting) {
-						entry.target.classList.add('visible')
-						entry.target.querySelectorAll('.anim-zoom').forEach(el => {
-							el.classList.add('visible')
-						})
-						observer.unobserve(entry.target)
+						entry.target.classList.add('visible');
+						entry.target.querySelectorAll('.anim-zoom').forEach((el) => {
+							el.classList.add('visible');
+						});
+						observer.unobserve(entry.target);
 
 						// After entrance animation, switch to fast hover transitions
-						const delay = parseFloat(getComputedStyle(entry.target).transitionDelay) || 0
+						const delay = parseFloat(getComputedStyle(entry.target).transitionDelay) || 0;
 						setTimeout(() => {
-							entry.target.classList.add('anim-done')
-						}, (delay + 0.6) * 1000)
+							entry.target.classList.add('anim-done');
+						}, (delay + 0.6) * 1000);
 					}
-				})
+				});
 			},
-			{ threshold: 0.01, rootMargin: '0px 0px 200px 0px' }
-		)
-		document.querySelectorAll('.anim-fade').forEach(el => observer.observe(el))
+			{ threshold: 0.01, rootMargin: '0px 0px 200px 0px' },
+		);
+		document.querySelectorAll('.anim-fade:not(.visible)').forEach((el) => observer.observe(el));
 	}
-	// Run on initial load and after each page transition
-	document.addEventListener('astro:page-load', initAnimations)
+
+	// Pre-reveal above-the-fold elements right after swap so the incoming
+	// View Transition snapshot already slides in with visible content
+	document.addEventListener('astro:after-swap', revealAboveFoldImmediately);
+	// Run observer on initial load and after each page transition
+	document.addEventListener('astro:page-load', initAnimations);
 </script>
 
 <!-- Re-initialize mermaid diagrams after View Transitions and theme changes -->

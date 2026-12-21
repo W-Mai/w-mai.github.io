@@ -4,12 +4,22 @@ import type { HTMLAttributes } from 'astro/types';
 type Props = HTMLAttributes<'a'>;
 
 const { href, class: className, ...props } = Astro.props;
-const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '');
-const subpath = pathname.match(/[^\/]+/g);
-const isActive = href === pathname || href === '/' + (subpath?.[0] || '');
+const normalizedHref = typeof href === 'string' ? (href.replace(/\/+$/, '') || '/') : '';
+const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '').replace(/\/+$/, '') || '/';
+const isActive =
+	normalizedHref === '/'
+		? pathname === '/'
+		: pathname === normalizedHref || pathname.startsWith(normalizedHref + '/');
 ---
 
-<a href={href} class:list={[className, { active: isActive }]} {...props}>
+<a
+	href={href}
+	data-nav-tab
+	data-nav-href={normalizedHref}
+	data-astro-prefetch={props.target ? undefined : 'hover'}
+	class:list={[className, { active: isActive }]}
+	{...props}
+>
 	<slot />
 </a>
 <style>

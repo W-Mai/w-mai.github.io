@@ -46,6 +46,10 @@
     // Set initial state
     updateToggle(document.documentElement.classList.contains('dark'));
 
+    // Guard against duplicate listeners when Header is persisted via transition:persist
+    if ((btn as HTMLElement).dataset.themeBound === '1') return;
+    (btn as HTMLElement).dataset.themeBound = '1';
+
     // Handle click
     btn.addEventListener('click', () => {
       if (typeof (window as any).__toggleTheme === 'function') {
@@ -59,6 +63,7 @@
     }) as EventListener);
   }
 
+  initThemeToggle();
   document.addEventListener('astro:page-load', initThemeToggle);
 </script>
 

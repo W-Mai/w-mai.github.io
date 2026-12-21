@@ -543,9 +543,24 @@ const LiveEditor: FC = () => {
     }
   }, [handleAIAction]);
 
+  // Sync theme changes triggered by the unified site Header into preview iframes
+  useEffect(() => {
+    const onThemeChange = (e: Event) => {
+      const detail = (e as CustomEvent<{ theme?: string }>).detail;
+      const theme = detail?.theme ?? (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      document.querySelectorAll('iframe').forEach((iframe) => {
+        try {
+          iframe.contentWindow?.postMessage({ type: 'theme-sync', theme }, '*');
+        } catch {}
+      });
+    };
+    window.addEventListener('theme-change', onThemeChange);
+    return () => window.removeEventListener('theme-change', onThemeChange);
+  }, []);
+
   return (
     <div style={{
-      display: 'flex', height: '100vh', width: '100vw',
+      display: 'flex', height: '100%', width: '100%', minHeight: 0,
       background: T.colorBg, color: T.colorText, fontFamily: T.fontSans,
     }}>
       {/* Editor animation keyframes */}

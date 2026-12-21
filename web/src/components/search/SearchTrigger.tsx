@@ -10,18 +10,38 @@ import SearchDialog from './SearchDialog';
 
 export default function SearchTrigger() {
   const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
 
   const handleOpen = useCallback(() => setOpen(true), []);
   const handleClose = useCallback(() => setOpen(false), []);
 
-  // SSR guard: only render portal after client-side mount
-  useEffect(() => setMounted(true), []);
+  // Keep portal mounted into the active document.body across transition:persist swaps
+  useEffect(() => {
+    setPortalTarget(document.body);
+    const onAfterSwap = () => setPortalTarget(document.body);
+    const onBeforePrep = () => setOpen(false);
+    document.addEventListener('astro:after-swap', onAfterSwap);
+    document.addEventListener('astro:before-preparation', onBeforePrep);
+    return () => {
+      document.removeEventListener('astro:after-swap', onAfterSwap);
+      document.removeEventListener('astro:before-preparation', onBeforePrep);
+    };
+  }, []);
 
-  // Global Cmd+K / Ctrl+K listener
+  // Global Cmd+K / Ctrl+K listener (skip when editing inside inputs or CodeMirror)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        const active = document.activeElement as HTMLElement | null;
+        if (
+          active &&
+          (active.tagName === 'INPUT' ||
+            active.tagName === 'TEXTAREA' ||
+            active.isContentEditable ||
+            active.closest('.cm-editor'))
+        ) {
+          return;
+        }
         e.preventDefault();
         setOpen((prev) => !prev);
       }
@@ -90,9 +110,9 @@ export default function SearchTrigger() {
         <span className="search-trigger-hint">⌘K</span>
       </button>
 
-      {mounted && createPortal(
+      {portalTarget && createPortal(
         <SearchDialog open={open} onClose={handleClose} />,
-        document.body
+        portalTarget
       )}
     </>
   );

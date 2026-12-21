@@ -1,4 +1,4 @@
-import { USER_NAME, NICK_NAME, type PinnedProjectEntry, type PinnedProjectConfig } from '../consts'
+import { AVATAR_URL, USER_NAME, NICK_NAME, type PinnedProjectEntry, type PinnedProjectConfig } from '../consts'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -48,15 +48,26 @@ function githubHeaders(username: string): Record<string, string> {
   return headers
 }
 
-async function cachedFetch<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
+async function cachedFetch<T>(
+  key: string,
+  fetcher: () => Promise<T>,
+  shouldCache: (data: T) => boolean = () => true,
+): Promise<T> {
   const store = readCache()
   const cached = store[key]
-  if (cached && Date.now() < cached.expiry) {
+  if (cached && Date.now() < cached.expiry && shouldCache(cached.data as T)) {
     return cached.data as T
   }
   const data = await fetcher()
-  store[key] = { data, expiry: Date.now() + CACHE_TTL }
-  writeCache(store)
+  if (shouldCache(data)) {
+    store[key] = { data, expiry: Date.now() + CACHE_TTL }
+    writeCache(store)
+    return data
+  }
+  // Preserve stale valid cache instead of downgrading UI to empty fallback on transient API failures
+  if (cached && shouldCache(cached.data as T)) {
+    return cached.data as T
+  }
   return data
 }
 
@@ -88,7 +99,7 @@ export interface GitHubRepo {
 // Fallback profile used when GitHub API is unavailable
 export const FALLBACK_PROFILE: GitHubProfile = {
   login: USER_NAME,
-  avatar_url: `https://github.com/${USER_NAME}.png`,
+  avatar_url: AVATAR_URL,
   bio: 'Overflow Stack Developer.',
   name: NICK_NAME,
   location: null,
@@ -106,36 +117,50 @@ export const FALLBACK_REPOS: GitHubRepo[] = []
 export async function fetchGitHubProfile(
   username: string = USER_NAME,
 ): Promise<GitHubProfile> {
-  return cachedFetch(`profile:${username}`, async () => {
-    try {
-      const response = await fetch(
-        `https://api.github.com/users/${username}`,
-        { headers: githubHeaders(username) },
-      )
+  const profile = await cachedFetch(
+    `profile:${username}`,
+    async () => {
+      try {
+        const response = await fetch(
+          `https://api.github.com/users/${username}`,
+          { headers: githubHeaders(username) },
+        )
 
-      if (!response.ok) {
-        throw new Error(`GitHub API error: ${response.status} ${response.statusText}`)
+        if (!response.ok) {
+          throw new Error(`GitHub API error: ${response.status} ${response.statusText}`)
+        }
+
+        const data = await response.json()
+
+        return {
+          login: data.login,
+          avatar_url: data.avatar_url,
+          bio: data.bio,
+          name: data.name,
+          location: data.location,
+          company: data.company,
+          blog: data.blog,
+          followers: data.followers,
+          following: data.following,
+          public_repos: data.public_repos,
+        }
+      } catch (error) {
+        console.warn('Failed to fetch GitHub profile, using fallback:', error)
+        return FALLBACK_PROFILE
       }
+    },
+    (data) => data !== FALLBACK_PROFILE,
+  )
 
-      const data = await response.json()
-
-      return {
-        login: data.login,
-        avatar_url: data.avatar_url,
-        bio: data.bio,
-        name: data.name,
-        location: data.location,
-        company: data.company,
-        blog: data.blog,
-        followers: data.followers,
-        following: data.following,
-        public_repos: data.public_repos,
-      }
-    } catch (error) {
-      console.warn('Failed to fetch GitHub profile, using fallback:', error)
-      return FALLBACK_PROFILE
+  // Guard against legacy cached github.com/<user>.png redirect URLs (Astro /_image rejects 302s)
+  const redirectMatch = /^https?:\/\/github\.com\/([^/]+)\.png$/i.exec(profile.avatar_url)
+  if (redirectMatch) {
+    return {
+      ...profile,
+      avatar_url: `https://avatars.githubusercontent.com/${redirectMatch[1]}`,
     }
-  })
+  }
+  return profile
 }
 
 
@@ -147,35 +172,39 @@ export async function fetchGitHubRepos(
   limit?: number,
 ): Promise<GitHubRepo[]> {
   const cacheKey = limit != null ? `repos:${username}:${limit}` : `repos:${username}:all`
-  return cachedFetch(cacheKey, async () => {
-    try {
-      const response = await fetch(
-        `https://api.github.com/users/${username}/repos?type=public&per_page=100&sort=stars&direction=desc`,
-        { headers: githubHeaders(username) },
-      )
+  return cachedFetch(
+    cacheKey,
+    async () => {
+      try {
+        const response = await fetch(
+          `https://api.github.com/users/${username}/repos?type=public&per_page=100&sort=stars&direction=desc`,
+          { headers: githubHeaders(username) },
+        )
 
-      if (!response.ok) {
-        throw new Error(`GitHub API error: ${response.status} ${response.statusText}`)
+        if (!response.ok) {
+          throw new Error(`GitHub API error: ${response.status} ${response.statusText}`)
+        }
+
+        const data: GitHubRepo[] = await response.json()
+        const nonForks = data.filter((repo) => !repo.fork)
+
+        if (limit != null) {
+          return nonForks
+            .sort((a, b) => b.stargazers_count - a.stargazers_count)
+            .slice(0, limit)
+        }
+
+        return nonForks.sort((a, b) => {
+          if (b.stargazers_count !== a.stargazers_count) return b.stargazers_count - a.stargazers_count
+          return new Date(b.pushed_at).getTime() - new Date(a.pushed_at).getTime()
+        })
+      } catch (error) {
+        console.warn('Failed to fetch GitHub repos, using fallback:', error)
+        return FALLBACK_REPOS
       }
-
-      const data: GitHubRepo[] = await response.json()
-      const nonForks = data.filter((repo) => !repo.fork)
-
-      if (limit != null) {
-        return nonForks
-          .sort((a, b) => b.stargazers_count - a.stargazers_count)
-          .slice(0, limit)
-      }
-
-      return nonForks.sort((a, b) => {
-        if (b.stargazers_count !== a.stargazers_count) return b.stargazers_count - a.stargazers_count
-        return new Date(b.pushed_at).getTime() - new Date(a.pushed_at).getTime()
-      })
-    } catch (error) {
-      console.warn('Failed to fetch GitHub repos, using fallback:', error)
-      return FALLBACK_REPOS
-    }
-  })
+    },
+    (data) => data.length > 0,
+  )
 }
 
 
@@ -315,81 +344,85 @@ export async function fetchFeaturedProjects(
   const normalized = pinnedRepos.map(normalizePinnedEntry)
   const cacheKey = `featured:${normalized.map((e) => [e.repo, e.badge, e.homepageLabel, e.accent, e.logo, e.banner, e.bannerDark, e.bannerPosition, e.bannerLightSurface ? '1' : ''].map((v) => v ?? '').join('|')).join(',')}`
 
-  return cachedFetch(cacheKey, async () => {
-    const headers = githubHeaders(username)
+  return cachedFetch(
+    cacheKey,
+    async () => {
+      const headers = githubHeaders(username)
 
-    const projects = await Promise.all(
-      normalized.map(async (entry): Promise<FeaturedProject | null> => {
-        const repoSpec = entry.repo
-        try {
-          const [owner, repo] = repoSpec.includes('/')
-            ? repoSpec.split('/')
-            : [username, repoSpec]
-
-          // Fetch repo metadata
-          const repoRes = await fetch(
-            `https://api.github.com/repos/${owner}/${repo}`,
-            { headers },
-          )
-          if (!repoRes.ok) throw new Error(`Repo API error: ${repoRes.status}`)
-          const repoData = await repoRes.json()
-
-          // Fetch README content for banner/logo extraction
-          let bannerUrl: string | null = null
-          let logoUrl: string | null = null
-          let badges: string[] = []
+      const projects = await Promise.all(
+        normalized.map(async (entry): Promise<FeaturedProject | null> => {
+          const repoSpec = entry.repo
           try {
-            const readmeRes = await fetch(
-              `https://api.github.com/repos/${owner}/${repo}/readme`,
-              { headers: { ...headers, Accept: 'application/vnd.github.v3.raw' } },
+            const [owner, repo] = repoSpec.includes('/')
+              ? repoSpec.split('/')
+              : [username, repoSpec]
+
+            // Fetch repo metadata
+            const repoRes = await fetch(
+              `https://api.github.com/repos/${owner}/${repo}`,
+              { headers },
             )
-            if (readmeRes.ok) {
-              const readmeText = await readmeRes.text()
-              const images = extractImagesFromReadme(readmeText, owner, repo)
-              bannerUrl = images.bannerUrl
-              logoUrl = images.logoUrl
-              badges = extractBadgesFromReadme(readmeText, owner, repo)
+            if (!repoRes.ok) throw new Error(`Repo API error: ${repoRes.status}`)
+            const repoData = await repoRes.json()
+
+            // Fetch README content for banner/logo extraction
+            let bannerUrl: string | null = null
+            let logoUrl: string | null = null
+            let badges: string[] = []
+            try {
+              const readmeRes = await fetch(
+                `https://api.github.com/repos/${owner}/${repo}/readme`,
+                { headers: { ...headers, Accept: 'application/vnd.github.v3.raw' } },
+              )
+              if (readmeRes.ok) {
+                const readmeText = await readmeRes.text()
+                const images = extractImagesFromReadme(readmeText, owner, repo)
+                bannerUrl = images.bannerUrl
+                logoUrl = images.logoUrl
+                badges = extractBadgesFromReadme(readmeText, owner, repo)
+              }
+            } catch {
+              // README fetch failure is non-critical
             }
-          } catch {
-            // README fetch failure is non-critical
-          }
 
-          // Apply explicit per-project visual overrides from PINNED_PROJECTS config
-          if (entry.banner) {
-            bannerUrl = resolveImageUrl(entry.banner, owner, repo)
-          }
-          const bannerDarkUrl = entry.bannerDark
-            ? resolveImageUrl(entry.bannerDark, owner, repo)
-            : null
-          if (entry.logo) {
-            logoUrl = resolveImageUrl(entry.logo, owner, repo)
-          }
+            // Apply explicit per-project visual overrides from PINNED_PROJECTS config
+            if (entry.banner) {
+              bannerUrl = resolveImageUrl(entry.banner, owner, repo)
+            }
+            const bannerDarkUrl = entry.bannerDark
+              ? resolveImageUrl(entry.bannerDark, owner, repo)
+              : null
+            if (entry.logo) {
+              logoUrl = resolveImageUrl(entry.logo, owner, repo)
+            }
 
-          return {
-            name: repoData.name,
-            description: repoData.description,
-            html_url: repoData.html_url,
-            homepage: repoData.homepage || null,
-            language: repoData.language,
-            stargazers_count: repoData.stargazers_count,
-            bannerUrl,
-            bannerDarkUrl,
-            bannerPosition: entry.bannerPosition,
-            logoUrl,
-            owner,
-            badges,
-            badge: entry.badge,
-            homepageLabel: entry.homepageLabel,
-            accent: entry.accent,
-            bannerLightSurface: entry.bannerLightSurface,
+            return {
+              name: repoData.name,
+              description: repoData.description,
+              html_url: repoData.html_url,
+              homepage: repoData.homepage || null,
+              language: repoData.language,
+              stargazers_count: repoData.stargazers_count,
+              bannerUrl,
+              bannerDarkUrl,
+              bannerPosition: entry.bannerPosition,
+              logoUrl,
+              owner,
+              badges,
+              badge: entry.badge,
+              homepageLabel: entry.homepageLabel,
+              accent: entry.accent,
+              bannerLightSurface: entry.bannerLightSurface,
+            }
+          } catch (error) {
+            console.warn(`Failed to fetch featured project ${repoSpec}:`, error)
+            return null
           }
-        } catch (error) {
-          console.warn(`Failed to fetch featured project ${repoSpec}:`, error)
-          return null
-        }
-      }),
-    )
+        }),
+      )
 
-    return projects.filter((p): p is FeaturedProject => p !== null)
-  })
+      return projects.filter((p): p is FeaturedProject => p !== null)
+    },
+    (data) => data.length > 0,
+  )
 }
