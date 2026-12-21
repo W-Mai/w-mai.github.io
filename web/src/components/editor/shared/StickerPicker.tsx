@@ -65,43 +65,45 @@ const StickerPicker: FC<StickerPickerProps> = ({ position, onSelect, onClose }) 
       })
     : stickers;
 
-  // Clamp position so panel stays within viewport
+  // Clamp position so panel stays within viewport — Apple Liquid Glass G2 popover
   const style: React.CSSProperties = {
     position: 'fixed',
     top: Math.min(position.y, window.innerHeight - 340),
     left: Math.min(position.x, window.innerWidth - 320),
-    width: '300px', maxHeight: '320px',
-    background: T.colorBg, borderRadius: T.radiusMd,
-    boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
+    width: '316px', maxHeight: '330px',
+    background: T.lgSurfaceStrong,
+    backdropFilter: T.lgModalBlur,
+    WebkitBackdropFilter: T.lgModalBlur,
+    borderRadius: '1.75rem',
+    boxShadow: T.lgModalShadow,
     display: 'flex', flexDirection: 'column',
     zIndex: 2500, fontFamily: T.fontSans,
     overflow: 'hidden',
   };
 
   return (
-    <div ref={panelRef} style={style}>
+    <div ref={panelRef} className="rounded-[1.75rem]" style={style}>
       {/* Search bar */}
-      <div style={{
-        padding: '6px 8px',
-        borderBottom: `1px solid ${T.colorBorderLight}`,
-      }}>
+      <div style={{ padding: '0.65rem 0.65rem 0.35rem' }}>
         <input
           ref={inputRef}
           type="text"
           placeholder="Search stickers..."
           value={filter}
           onChange={e => setFilter(e.target.value)}
+          className="rounded-[1rem]"
           style={{
-            width: '100%', padding: '4px 8px',
-            border: `1px solid ${T.colorBorder}`, borderRadius: T.radiusSm,
-            fontSize: T.fontSizeSm, background: T.colorBgSecondary,
-            color: T.colorText, outline: 'none',
+            width: '100%', boxSizing: 'border-box',
+            padding: `${T.spacingSm} ${T.spacingMd}`,
+            border: 'none', borderRadius: '1rem',
+            fontSize: T.fontSizeSm, background: T.lgInputBg,
+            color: T.colorText, boxShadow: T.shadowInset, outline: 'none',
           }}
         />
       </div>
 
       {/* Grid */}
-      <div style={{ flex: 1, overflow: 'auto', padding: '6px' }}>
+      <div style={{ flex: 1, overflow: 'auto', padding: '0.35rem 0.65rem 0.65rem' }}>
         {loading ? (
           <div style={{ padding: '1rem', textAlign: 'center', color: T.colorTextMuted, fontSize: T.fontSizeSm }}>
             Loading...
@@ -113,22 +115,24 @@ const StickerPicker: FC<StickerPickerProps> = ({ position, onSelect, onClose }) 
         ) : (
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(56px, 1fr))',
-            gap: '4px',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(60px, 1fr))',
+            gap: '6px',
           }}>
             {filtered.map(s => (
               <button
                 key={s.name}
+                type="button"
+                className="rounded-[0.9rem]"
                 onClick={() => onSelect(s.name)}
                 title={s.name.replace(/\.[^.]+$/, '')}
                 style={{
                   display: 'flex', flexDirection: 'column', alignItems: 'center',
-                  padding: '4px', background: T.colorBgSecondary,
-                  border: 'none', borderRadius: T.radiusSm,
-                  cursor: 'pointer', transition: `background ${T.transitionFast}`,
+                  padding: '6px 4px', background: T.lgTrackBg,
+                  border: 'none', borderRadius: '0.9rem',
+                  cursor: 'pointer', transition: `background ${T.transitionFast}, transform ${T.transitionFast}`,
                 }}
-                onMouseEnter={e => { e.currentTarget.style.background = T.colorBgTertiary; }}
-                onMouseLeave={e => { e.currentTarget.style.background = T.colorBgSecondary; }}
+                onMouseEnter={e => { e.currentTarget.style.background = T.lgHoverBg; e.currentTarget.style.transform = 'translateY(-1px)'; }}
+                onMouseLeave={e => { e.currentTarget.style.background = T.lgTrackBg; e.currentTarget.style.transform = ''; }}
               >
                 <img
                   src={`/api/editor/stickers/${encodeURIComponent(s.name)}`}
@@ -137,10 +141,10 @@ const StickerPicker: FC<StickerPickerProps> = ({ position, onSelect, onClose }) 
                   style={{ width: '40px', height: '40px', objectFit: 'contain' }}
                 />
                 <span style={{
-                  fontSize: '0.45rem', color: T.colorTextMuted,
+                  fontSize: '0.62rem', color: T.colorTextMuted,
                   overflow: 'hidden', textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap', width: '100%', textAlign: 'center',
-                  marginTop: '2px',
+                  marginTop: '3px',
                 }}>
                   {s.meta?.aiName || s.name.replace(/\.[^.]+$/, '')}
                 </span>

@@ -116,39 +116,79 @@ const AssetNameDialog: FC<AssetNameDialogProps> = ({
 
   return createPortal(
     <div
+      className="editor-overlay"
       onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}
       style={{
         position: 'fixed', inset: 0, zIndex: 2000,
-        background: 'rgba(0,0,0,0.3)', display: 'flex',
+        background: T.overlayBg,
+        backdropFilter: T.backdropBlur,
+        WebkitBackdropFilter: T.backdropBlur,
+        display: 'flex',
         alignItems: 'center', justifyContent: 'center',
       }}
     >
-      <div style={{
-        background: T.colorBg, borderRadius: T.radiusLg,
-        boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
-        padding: T.spacingXl, width: '400px', fontFamily: T.fontSans,
-      }}>
-        <div style={{ fontSize: T.fontSizeBase, fontWeight: 600, color: T.colorText, marginBottom: T.spacingLg }}>
-          Upload Asset
+      <div
+        className="editor-panel rounded-[2.25rem]"
+        style={{
+          background: T.lgSurfaceStrong,
+          backdropFilter: T.lgModalBlur,
+          WebkitBackdropFilter: T.lgModalBlur,
+          borderRadius: '2.25rem',
+          boxShadow: T.lgModalShadow,
+          padding: T.spacing2xl, width: '430px', maxWidth: '92vw',
+          fontFamily: T.fontSans,
+        }}
+      >
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          marginBottom: T.spacingSm,
+        }}>
+          <span style={{ fontSize: T.fontSizeBase, fontWeight: 700, color: T.colorAccent }}>
+            🖼 Upload Asset
+          </span>
+          <button
+            type="button"
+            className="editor-btn"
+            onClick={onCancel}
+            aria-label="Close"
+            style={{
+              background: T.lgInputBg, border: 'none', borderRadius: T.radiusPill,
+              cursor: 'pointer', fontSize: T.fontSizeMd, color: T.colorTextMuted,
+              width: '2.15rem', height: '2.15rem',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              boxShadow: T.shadowBtn,
+            }}
+          >✕</button>
         </div>
         <div style={{ fontSize: T.fontSizeXs, color: T.colorTextMuted, marginBottom: T.spacingLg }}>
           Original: {file.name}
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: T.spacingSm, marginBottom: T.spacingXs }}>
-          <label style={{ fontSize: T.fontSizeXs, color: T.colorTextSecondary, fontWeight: 500 }}>Filename</label>
+          <label style={{ fontSize: T.fontSizeXs, color: T.colorTextSecondary, fontWeight: 600 }}>Filename</label>
           {aiEnabled && (
-            <button onClick={handleAIGenerate} disabled={aiLoading} title="Use AI to generate filename" style={{
-              background: 'none', border: `1px solid ${T.colorBorder}`,
-              borderRadius: T.radiusSm, padding: '0 0.4rem',
-              fontSize: T.fontSizeXs, color: aiLoading ? T.colorTextMuted : T.colorAccent,
-              cursor: aiLoading ? 'wait' : 'pointer', lineHeight: '1.6',
-              transition: `all ${T.transitionFast}`,
-            }}>{aiLoading ? '⏳ Generating...' : '✨ AI'}</button>
+            <button
+              type="button"
+              className={!aiLoading ? 'editor-btn' : ''}
+              onClick={handleAIGenerate}
+              disabled={aiLoading}
+              title="Use AI to generate filename"
+              style={{
+                background: T.lgInputBg, border: 'none',
+                borderRadius: T.radiusPill, padding: '0.16rem 0.7rem',
+                fontSize: T.fontSizeXs, fontWeight: 600,
+                color: aiLoading ? T.colorTextMuted : T.colorAccent,
+                cursor: aiLoading ? 'wait' : 'pointer',
+                boxShadow: T.shadowBtn,
+                transition: `all ${T.transitionFast}`,
+              }}
+            >{aiLoading ? '⏳ Generating...' : '✨ AI'}</button>
           )}
         </div>
         <input
-          type="text" value={finalName}
+          type="text"
+          className="rounded-[1rem]"
+          value={finalName}
           onChange={(e) => handleNameChange(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !nameError && finalName) onConfirm(file, finalName);
@@ -156,48 +196,67 @@ const AssetNameDialog: FC<AssetNameDialogProps> = ({
           }}
           autoFocus
           style={{
-            width: '100%', padding: `${T.spacingSm} ${T.spacingMd}`,
-            border: `1px solid ${nameError ? T.colorError : T.colorBorder}`,
-            borderRadius: T.radiusSm, fontSize: T.fontSizeSm,
+            width: '100%', padding: `${T.spacingMd} ${T.spacingLg}`,
+            border: 'none', background: T.lgInputBg, color: T.colorText,
+            borderRadius: '1rem', fontSize: T.fontSizeSm,
             fontFamily: T.fontMono, outline: 'none', boxSizing: 'border-box',
-            transition: `border-color ${T.transitionFast}`,
+            boxShadow: nameError ? `${T.shadowInset}, 0 0 0 1.5px ${T.colorError}` : T.shadowInset,
+            transition: `box-shadow ${T.transitionFast}`,
           }}
         />
 
         {aiSuggestions.length > 1 && (
           <div style={{ display: 'flex', gap: T.spacingSm, flexWrap: 'wrap', marginTop: T.spacingSm }}>
             {aiSuggestions.map((s) => (
-              <button key={s} onClick={() => { setFinalName(s); setNameError(validate(s)); }} style={{
-                background: finalName === s ? T.colorAccent : T.colorBgTertiary,
-                color: finalName === s ? T.colorBg : T.colorTextSecondary,
-                border: 'none', borderRadius: T.radiusSm,
-                padding: `0.15rem ${T.spacingMd}`,
-                fontSize: T.fontSizeXs, fontFamily: T.fontMono,
-                cursor: 'pointer', transition: `all ${T.transitionFast}`,
-              }}>{s}</button>
+              <button
+                key={s}
+                type="button"
+                onClick={() => { setFinalName(s); setNameError(validate(s)); }}
+                style={{
+                  background: finalName === s ? T.lgPillBg : T.lgTrackBg,
+                  color: finalName === s ? T.colorAccent : T.colorTextSecondary,
+                  border: 'none', borderRadius: T.radiusPill,
+                  padding: `0.24rem ${T.spacingLg}`,
+                  fontSize: T.fontSizeXs, fontFamily: T.fontMono, fontWeight: finalName === s ? 700 : 500,
+                  boxShadow: finalName === s ? T.lgPillShadow : T.shadowBtn,
+                  cursor: 'pointer', transition: `all ${T.transitionFast}`,
+                }}
+              >{s}</button>
             ))}
           </div>
         )}
 
         {nameError && (
-          <div style={{ color: T.colorError, fontSize: T.fontSizeXs, marginTop: T.spacingXs }}>{nameError}</div>
+          <div style={{ color: T.colorError, fontSize: T.fontSizeXs, marginTop: T.spacingSm }}>{nameError}</div>
         )}
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: T.spacingMd, marginTop: T.spacingLg }}>
-          <button onClick={onCancel} style={{
-            padding: `${T.spacingSm} ${T.spacingLg}`, background: 'none',
-            border: `1px solid ${T.colorBorder}`, borderRadius: T.radiusSm,
-            fontSize: T.fontSizeSm, color: T.colorTextSecondary, cursor: 'pointer',
-          }}>Cancel</button>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: T.spacingMd, marginTop: T.spacingXl }}>
           <button
+            type="button"
+            className="editor-btn"
+            onClick={onCancel}
+            style={{
+              padding: `${T.spacingMd} ${T.spacingXl}`, background: T.lgInputBg,
+              border: 'none', borderRadius: T.radiusPill,
+              fontSize: T.fontSizeSm, color: T.colorTextSecondary, cursor: 'pointer',
+              boxShadow: T.shadowBtn,
+            }}
+          >Cancel</button>
+          <button
+            type="button"
+            className={!nameError && finalName ? 'editor-btn' : ''}
             onClick={() => { if (!nameError && finalName) onConfirm(file, finalName); }}
             disabled={!!nameError || !finalName}
             style={{
-              padding: `${T.spacingSm} ${T.spacingLg}`,
-              background: nameError || !finalName ? T.colorBorder : T.colorAccent,
-              color: nameError || !finalName ? T.colorTextMuted : T.colorBg,
-              border: 'none', borderRadius: T.radiusSm,
-              fontSize: T.fontSizeSm, fontWeight: 500,
+              padding: `${T.spacingMd} ${T.spacing2xl}`,
+              background: nameError || !finalName ? T.lgTrackBg : T.lgPillBg,
+              backdropFilter: nameError || !finalName ? undefined : T.lgPillBlur,
+              WebkitBackdropFilter: nameError || !finalName ? undefined : T.lgPillBlur,
+              color: nameError || !finalName ? T.colorTextMuted : T.colorAccent,
+              border: 'none', borderRadius: T.radiusPill,
+              fontSize: T.fontSizeSm, fontWeight: 700,
+              opacity: nameError || !finalName ? 0.5 : 1,
+              boxShadow: nameError || !finalName ? 'none' : T.lgPillShadow,
               cursor: nameError || !finalName ? 'default' : 'pointer',
             }}
           >Upload</button>

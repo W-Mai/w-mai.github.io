@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, type FC } from 'react';
+import { createPortal } from 'react-dom';
 import { EDITOR_TOKENS as T } from './editor-tokens';
 
 const POS_KEY = 'editor:stickerPanelPos';
@@ -230,22 +231,31 @@ const StickerPanel: FC<StickerPanelProps> = ({ isOpen, onClose, onInsertInline, 
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <>
       {/* Preview lightbox */}
       {previewSticker && (
         <div
+          className="editor-overlay"
           onClick={() => setPreviewSticker(null)}
           style={{
             position: 'fixed', inset: 0, zIndex: 3000,
-            background: 'rgba(0,0,0,0.7)', display: 'flex',
+            background: T.overlayBg,
+            backdropFilter: T.backdropBlur,
+            WebkitBackdropFilter: T.backdropBlur,
+            display: 'flex',
             alignItems: 'center', justifyContent: 'center', cursor: 'zoom-out',
+            padding: '1.5rem',
           }}
         >
           <img
             src={`/api/editor/stickers/${encodeURIComponent(previewSticker)}`}
             alt={previewSticker}
-            style={{ maxWidth: '80vw', maxHeight: '80vh', objectFit: 'contain', borderRadius: T.radiusMd }}
+            className="rounded-[1.5rem]"
+            style={{
+              maxWidth: '80vw', maxHeight: '80vh', objectFit: 'contain',
+              borderRadius: '1.5rem', boxShadow: T.lgModalShadow,
+            }}
           />
         </div>
       )}
@@ -272,64 +282,91 @@ const StickerPanel: FC<StickerPanelProps> = ({ isOpen, onClose, onInsertInline, 
           className="sticker-panel-header"
           style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            padding: `${T.spacingMd} ${T.spacingLg}`,
-            borderBottom: `1px solid ${T.colorBorder}`,
+            padding: `${T.spacingLg} ${T.spacingXl} ${T.spacingSm}`,
             cursor: isMobile ? 'default' : 'grab', userSelect: 'none',
           }}>
-          <span style={{ fontSize: T.fontSizeBase, fontWeight: 600, color: T.colorText }}>😀 Stickers</span>
-          <button onClick={handleClose} style={{
-            background: 'none', border: 'none', cursor: 'pointer',
-            fontSize: T.fontSizeBase, color: T.colorTextMuted, padding: '2px 6px',
-          }}>✕</button>
+          <span style={{ fontSize: T.fontSizeBase, fontWeight: 700, color: T.colorAccent }}>😀 Stickers</span>
+          <button
+            type="button"
+            className="editor-btn"
+            onClick={handleClose}
+            aria-label="Close"
+            style={{
+              background: T.lgInputBg, border: 'none', borderRadius: T.radiusPill,
+              cursor: 'pointer', fontSize: T.fontSizeMd, color: T.colorTextMuted,
+              width: '2rem', height: '2rem',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              boxShadow: T.shadowBtn,
+            }}
+          >✕</button>
         </div>
 
         {/* Search + Upload + AI */}
         <div onDrop={handleDrop} onDragOver={(e) => e.preventDefault()} style={{
-          display: 'flex', gap: T.spacingSm, flexWrap: 'wrap',
-          padding: `${T.spacingSm} ${T.spacingLg}`,
-          borderBottom: `1px solid ${T.colorBorderLight}`,
+          display: 'flex', gap: T.spacingSm, flexWrap: 'wrap', alignItems: 'center',
+          padding: `${T.spacingSm} ${T.spacingXl} ${T.spacingMd}`,
         }}>
           <input
             type="text" placeholder="Search by name, description, tags..."
             value={filter} onChange={(e) => setFilter(e.target.value)}
+            className="rounded-[1rem]"
             style={{
-              flex: 1, minWidth: '120px', padding: `4px ${T.spacingSm}`,
-              border: `1px solid ${T.colorBorder}`, borderRadius: T.radiusSm,
-              fontSize: T.fontSizeSm, background: T.colorBgSecondary,
-              color: T.colorText, outline: 'none',
+              flex: 1, minWidth: '120px', padding: `${T.spacingSm} ${T.spacingMd}`,
+              border: 'none', borderRadius: '1rem',
+              fontSize: T.fontSizeSm, background: T.lgInputBg,
+              color: T.colorText, boxShadow: T.shadowInset, outline: 'none',
             }}
           />
           <input ref={fileInputRef} type="file" multiple accept=".png,.gif,.apng,.webp,.jpg,.jpeg,.svg"
             onChange={(e) => handleUpload(e.target.files)} style={{ display: 'none' }} />
-          <button onClick={() => fileInputRef.current?.click()} disabled={uploading} style={{
-            padding: `4px ${T.spacingMd}`,
-            background: T.colorBgTertiary, border: `1px solid ${T.colorBorder}`,
-            borderRadius: T.radiusSm, cursor: 'pointer',
-            fontSize: T.fontSizeSm, color: T.colorTextSecondary,
-          }}>
+          <button
+            type="button"
+            className={!uploading ? 'editor-btn' : ''}
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading}
+            style={{
+              padding: `${T.spacingSm} ${T.spacingLg}`,
+              background: T.lgInputBg, border: 'none',
+              borderRadius: T.radiusPill, cursor: uploading ? 'wait' : 'pointer',
+              fontSize: T.fontSizeXs, fontWeight: 600, color: T.colorTextSecondary,
+              boxShadow: T.shadowBtn,
+            }}
+          >
             {uploading ? '...' : '📁 Upload'}
           </button>
           {recognizeAll ? (
-            <button onClick={handleStopRecognizeAll} style={{
-              padding: `4px ${T.spacingMd}`,
-              background: T.colorErrorBg, border: `1px solid ${T.colorError}`,
-              borderRadius: T.radiusSm, cursor: 'pointer',
-              fontSize: T.fontSizeSm, color: T.colorError,
-            }}>
+            <button
+              type="button"
+              className="editor-btn"
+              onClick={handleStopRecognizeAll}
+              style={{
+                padding: `${T.spacingSm} ${T.spacingLg}`,
+                background: T.colorErrorBg, border: 'none',
+                borderRadius: T.radiusPill, cursor: 'pointer',
+                fontSize: T.fontSizeXs, fontWeight: 600, color: T.colorError,
+                boxShadow: T.shadowBtn,
+              }}
+            >
               ⏹ Stop
             </button>
           ) : (
             <button
+              type="button"
+              className={unrecognizedCount > 0 ? 'editor-btn' : ''}
               onClick={handleRecognizeAll}
               disabled={unrecognizedCount === 0}
               title={unrecognizedCount > 0 ? `AI recognize ${unrecognizedCount} stickers` : 'All stickers recognized'}
               style={{
-                padding: `4px ${T.spacingMd}`,
-                background: unrecognizedCount > 0 ? '#eff6ff' : T.colorBgTertiary,
-                border: `1px solid ${unrecognizedCount > 0 ? '#93c5fd' : T.colorBorder}`,
-                borderRadius: T.radiusSm, cursor: unrecognizedCount > 0 ? 'pointer' : 'default',
-                fontSize: T.fontSizeSm,
-                color: unrecognizedCount > 0 ? '#2563eb' : T.colorTextMuted,
+                padding: `${T.spacingSm} ${T.spacingLg}`,
+                background: unrecognizedCount > 0 ? T.lgPillBg : T.lgTrackBg,
+                backdropFilter: unrecognizedCount > 0 ? T.lgPillBlur : undefined,
+                WebkitBackdropFilter: unrecognizedCount > 0 ? T.lgPillBlur : undefined,
+                border: 'none',
+                borderRadius: T.radiusPill, cursor: unrecognizedCount > 0 ? 'pointer' : 'default',
+                fontSize: T.fontSizeXs, fontWeight: 600,
+                color: unrecognizedCount > 0 ? 'var(--nav-blog-group-text)' : T.colorTextMuted,
+                opacity: unrecognizedCount > 0 ? 1 : 0.55,
+                boxShadow: unrecognizedCount > 0 ? T.lgPillShadow : 'none',
               }}
             >
               🤖 AI ({unrecognizedCount})
@@ -339,20 +376,22 @@ const StickerPanel: FC<StickerPanelProps> = ({ isOpen, onClose, onInsertInline, 
 
         {/* Error */}
         {error && (
-          <div style={{
-            padding: `${T.spacingSm} ${T.spacingLg}`, background: T.colorErrorBg,
-            color: T.colorError, fontSize: T.fontSizeXs,
+          <div className="rounded-[1rem]" style={{
+            margin: `0 ${T.spacingXl} ${T.spacingSm}`,
+            padding: `${T.spacingSm} ${T.spacingMd}`, background: T.colorErrorBg,
+            color: T.colorError, fontSize: T.fontSizeXs, borderRadius: '1rem',
+            boxShadow: T.shadowInset,
             display: 'flex', alignItems: 'center', gap: T.spacingXs,
           }}>
             <span style={{ flex: 1 }}>{error}</span>
-            <button onClick={() => setError(null)} style={{
+            <button type="button" onClick={() => setError(null)} style={{
               background: 'none', border: 'none', color: T.colorError, cursor: 'pointer',
             }}>×</button>
           </div>
         )}
 
         {/* Sticker grid */}
-        <div style={{ flex: 1, overflow: 'auto', padding: T.spacingMd }}>
+        <div style={{ flex: 1, overflow: 'auto', padding: `${T.spacingXs} ${T.spacingXl} ${T.spacingXl}` }}>
           {isLoading && stickers.length === 0 ? (
             <div style={{ padding: T.spacingXl, color: T.colorTextMuted, textAlign: 'center' }}>Loading...</div>
           ) : filtered.length === 0 ? (
@@ -360,26 +399,30 @@ const StickerPanel: FC<StickerPanelProps> = ({ isOpen, onClose, onInsertInline, 
               {stickers.length === 0 ? 'No stickers yet. Upload some!' : 'No matches'}
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(88px, 1fr))', gap: T.spacingSm }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', gap: T.spacingMd }}>
               {filtered.map((s) => {
                 const isRecognizing = recognizing.has(s.name);
                 const hasMeta = !!s.meta?.aiName;
                 return (
-                  <div key={s.name} style={{
-                    display: 'flex', flexDirection: 'column', alignItems: 'center',
-                    padding: '4px', borderRadius: T.radiusSm,
-                    background: T.colorBgSecondary, position: 'relative',
-                    transition: `all ${T.transitionFast}`,
-                  }}
-                    onMouseEnter={(e) => { e.currentTarget.style.background = T.colorBgTertiary; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.background = T.colorBgSecondary; }}
+                  <div
+                    key={s.name}
+                    className="rounded-[1rem]"
+                    style={{
+                      display: 'flex', flexDirection: 'column', alignItems: 'center',
+                      padding: '8px 6px', borderRadius: '1rem',
+                      background: T.lgTrackBg, position: 'relative',
+                      boxShadow: T.shadowInset,
+                      transition: `background ${T.transitionFast}, transform ${T.transitionFast}`,
+                    }}
+                    onMouseEnter={(e) => { e.currentTarget.style.background = T.lgHoverBg; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.background = T.lgTrackBg; }}
                   >
                     {/* Meta indicator dot */}
                     {hasMeta && (
                       <div style={{
-                        position: 'absolute', top: '3px', right: '3px',
+                        position: 'absolute', top: '6px', right: '6px',
                         width: '6px', height: '6px', borderRadius: '50%',
-                        background: '#22c55e',
+                        background: 'var(--archive-cell-dark)',
                       }} title={`${s.meta!.aiName}\n${s.meta!.description}`} />
                     )}
 
@@ -390,49 +433,56 @@ const StickerPanel: FC<StickerPanelProps> = ({ isOpen, onClose, onInsertInline, 
                       style={{ width: '48px', height: '48px', objectFit: 'contain', cursor: 'zoom-in' }}
                     />
                     <div style={{
-                      fontSize: '0.5rem', color: T.colorTextMuted,
+                      fontSize: '0.62rem', color: T.colorTextMuted,
                       overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                      width: '100%', textAlign: 'center', marginTop: '2px', maxWidth: '80px',
+                      width: '100%', textAlign: 'center', marginTop: '4px', maxWidth: '84px',
                     }} title={s.meta?.aiName ? `${s.meta.aiName}\n${s.meta.description}` : s.name}>
                       {s.meta?.aiName || s.name.replace(/\.[^.]+$/, '')}
                     </div>
-                    <div style={{ display: 'flex', gap: '2px', marginTop: '2px' }}>
+                    <div style={{ display: 'flex', gap: '3px', marginTop: '5px', flexWrap: 'wrap', justifyContent: 'center' }}>
                       <button
+                        type="button"
                         onClick={() => { onInsertInline?.(`:sticker[${s.name}]:`); handleClose(); }}
                         title="Insert inline" style={{
-                          background: 'none', border: `1px solid ${T.colorBorder}`,
-                          borderRadius: '3px', cursor: 'pointer', padding: '1px 4px',
-                          fontSize: '0.5rem', color: T.colorTextSecondary,
+                          background: T.lgInputBg, border: 'none',
+                          borderRadius: T.radiusPill, cursor: 'pointer', padding: '2px 6px',
+                          fontSize: '0.6rem', color: T.colorTextSecondary,
+                          boxShadow: T.shadowBtn,
                         }}
                       >行内</button>
                       <button
+                        type="button"
                         onClick={() => { onInsertBlock?.(`\n::sticker[${s.name}]::\n`); handleClose(); }}
                         title="Insert block" style={{
-                          background: 'none', border: `1px solid ${T.colorBorder}`,
-                          borderRadius: '3px', cursor: 'pointer', padding: '1px 4px',
-                          fontSize: '0.5rem', color: T.colorTextSecondary,
+                          background: T.lgInputBg, border: 'none',
+                          borderRadius: T.radiusPill, cursor: 'pointer', padding: '2px 6px',
+                          fontSize: '0.6rem', color: T.colorTextSecondary,
+                          boxShadow: T.shadowBtn,
                         }}
                       >行间</button>
                       <button
+                        type="button"
                         onClick={() => handleRecognize(s.name)}
                         disabled={isRecognizing}
                         title={hasMeta ? 'Re-recognize with AI' : 'AI recognize'}
                         style={{
-                          background: 'none', border: `1px solid ${T.colorBorder}`,
-                          borderRadius: '3px', cursor: isRecognizing ? 'wait' : 'pointer',
-                          padding: '1px 4px', fontSize: '0.5rem',
-                          color: isRecognizing ? T.colorTextMuted : '#2563eb',
+                          background: T.lgInputBg, border: 'none',
+                          borderRadius: T.radiusPill, cursor: isRecognizing ? 'wait' : 'pointer',
+                          padding: '2px 5px', fontSize: '0.6rem',
+                          color: isRecognizing ? T.colorTextMuted : 'var(--nav-blog-group-text)',
                           opacity: isRecognizing ? 0.6 : 1,
+                          boxShadow: T.shadowBtn,
                         }}
-                      >{isRecognizing ? '...' : '🤖'}</button>
+                      >{isRecognizing ? '…' : '🤖'}</button>
                       <button
+                        type="button"
                         onClick={() => handleDelete(s.name)}
                         title="Delete" style={{
-                          background: 'none', border: 'none', cursor: 'pointer',
-                          padding: '1px 3px', fontSize: '0.55rem', color: 'var(--border-subtle)',
+                          background: 'none', border: 'none', borderRadius: T.radiusPill, cursor: 'pointer',
+                          padding: '2px 4px', fontSize: '0.62rem', color: T.colorTextMuted,
                         }}
                         onMouseEnter={(e) => { e.currentTarget.style.color = T.colorError; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--border-subtle)'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.color = T.colorTextMuted; }}
                       >✕</button>
                     </div>
                   </div>
@@ -442,7 +492,8 @@ const StickerPanel: FC<StickerPanelProps> = ({ isOpen, onClose, onInsertInline, 
           )}
         </div>
       </div>
-    </>
+    </>,
+    document.body,
   );
 };
 

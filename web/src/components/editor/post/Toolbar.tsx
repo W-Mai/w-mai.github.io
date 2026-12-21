@@ -67,12 +67,15 @@ const Toolbar: FC<ToolbarProps> = ({ editorView, activeFormats, onStickerOpen, o
             return (
               <button
                 key={item.action}
+                type="button"
                 onClick={() => handleClick(item.action)}
                 disabled={!editorView}
-                className={!isActive ? 'editor-btn' : ''}
+                className={editorView && !isActive ? 'editor-btn' : ''}
                 title={item.shortcut ? `${item.label} (${item.shortcut})` : item.label}
                 style={{
                   background: isActive ? T.lgPillBg : T.colorBg,
+                  backdropFilter: isActive ? T.lgPillBlur : undefined,
+                  WebkitBackdropFilter: isActive ? T.lgPillBlur : undefined,
                   border: 'none',
                   borderRadius: T.radiusPill,
                   cursor: editorView ? 'pointer' : 'default',
@@ -118,11 +121,15 @@ const Toolbar: FC<ToolbarProps> = ({ editorView, activeFormats, onStickerOpen, o
           }}
         >😀</button>
         <button
+          type="button"
           onClick={onImageRailToggle}
           className={!imageRailOpen ? 'editor-btn' : ''}
           title="Post Images"
           style={{
-            background: imageRailOpen ? T.lgPillBg : T.colorBg, border: 'none', borderRadius: T.radiusPill,
+            background: imageRailOpen ? T.lgPillBg : T.colorBg,
+            backdropFilter: imageRailOpen ? T.lgPillBlur : undefined,
+            WebkitBackdropFilter: imageRailOpen ? T.lgPillBlur : undefined,
+            border: 'none', borderRadius: T.radiusPill,
             cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
             height: '2rem', minWidth: '2rem', padding: '0 0.65rem',
             fontSize: T.fontSizeSm, color: imageRailOpen ? T.colorAccent : T.colorTextSecondary,
@@ -135,13 +142,16 @@ const Toolbar: FC<ToolbarProps> = ({ editorView, activeFormats, onStickerOpen, o
           type="button"
           onClick={onAttachmentsOpen}
           disabled={!editorView}
-          className={!attachmentsOpen ? 'editor-btn' : ''}
+          className={editorView && !attachmentsOpen ? 'editor-btn' : ''}
           title="当前文章附件"
           aria-label="当前文章附件"
           aria-haspopup="dialog"
           aria-expanded={Boolean(attachmentsOpen)}
           style={{
-            background: attachmentsOpen ? T.lgPillBg : T.colorBg, border: 'none', borderRadius: T.radiusPill,
+            background: attachmentsOpen ? T.lgPillBg : T.colorBg,
+            backdropFilter: attachmentsOpen ? T.lgPillBlur : undefined,
+            WebkitBackdropFilter: attachmentsOpen ? T.lgPillBlur : undefined,
+            border: 'none', borderRadius: T.radiusPill,
             cursor: editorView ? 'pointer' : 'default', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
             height: '2rem', minWidth: '2rem', padding: '0 0.65rem',
             fontSize: T.fontSizeSm, color: attachmentsOpen ? T.colorAccent : T.colorTextSecondary,
@@ -151,9 +161,10 @@ const Toolbar: FC<ToolbarProps> = ({ editorView, activeFormats, onStickerOpen, o
           }}
         >📎</button>
         <button
+          type="button"
           onClick={onWechatExport}
           disabled={!editorView}
-          className="editor-btn"
+          className={editorView ? 'editor-btn' : ''}
           title="Export to WeChat"
           style={{
             background: T.colorBg, border: 'none', borderRadius: T.radiusPill,

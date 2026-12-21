@@ -150,7 +150,7 @@ const PreviewPanel: FC<PreviewPanelProps> = ({ slug, refreshKey, scrollRatio }) 
     return (
       <div style={{
         height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: T.colorTextMuted, fontSize: '0.9rem', fontFamily: 'sans-serif',
+        color: T.colorTextMuted, fontSize: '0.9rem', fontFamily: T.fontSans,
       }}>
         Select a post to preview
       </div>
@@ -197,15 +197,20 @@ const PreviewPanel: FC<PreviewPanelProps> = ({ slug, refreshKey, scrollRatio }) 
           ↻ Refresh
         </button>
       </div>
-      <div className="neu-inset-subtle" style={{
+      <div className="rounded-[2.5rem]" style={{
         flex: 1, position: 'relative', borderRadius: T.radiusXl, overflow: 'hidden',
-        boxShadow: T.shadowInset,
+        background: 'color-mix(in srgb, var(--neu-bg) 52%, transparent)',
       }}>
         <iframe
           ref={iframeRef}
           title="Blog Preview"
           style={{ width: '100%', height: '100%', border: 'none', background: 'transparent' }}
         />
+        {/* Recessed inset rim overlay matching .cm-editor::after */}
+        <div className="rounded-[2.5rem]" style={{
+          position: 'absolute', inset: 0, borderRadius: T.radiusXl,
+          boxShadow: T.shadowInset, pointerEvents: 'none', zIndex: 10,
+        }} />
         {/* Screenshot overlay to prevent flash during reload */}
         {snapshot && (
           <img

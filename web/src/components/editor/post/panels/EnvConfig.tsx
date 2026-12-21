@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, type FC } from 'react';
+import { createPortal } from 'react-dom';
 import { EDITOR_TOKENS as T } from '~/components/editor/shared/editor-tokens';
 
 interface EnvConfigPanelProps {
@@ -93,40 +94,61 @@ const EnvConfigPanel: FC<EnvConfigPanelProps> = ({ isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
-  return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 2500,
-      background: 'rgba(0,0,0,0.4)', display: 'flex',
-      alignItems: 'center', justifyContent: 'center',
-    }}>
-      <div ref={panelRef} style={{
-        width: '480px', maxWidth: '90vw', maxHeight: '80vh',
-        background: T.colorBg, borderRadius: T.radiusLg,
-        boxShadow: '0 12px 40px rgba(0,0,0,0.2)',
-        display: 'flex', flexDirection: 'column',
-        fontFamily: T.fontSans, overflow: 'hidden',
-      }}>
+  return createPortal(
+    <div
+      className="editor-overlay"
+      style={{
+        position: 'fixed', inset: 0, zIndex: 2500,
+        background: T.overlayBg,
+        backdropFilter: T.backdropBlur,
+        WebkitBackdropFilter: T.backdropBlur,
+        display: 'flex',
+        alignItems: 'center', justifyContent: 'center',
+      }}
+    >
+      <div
+        ref={panelRef}
+        className="editor-panel rounded-[2.25rem]"
+        style={{
+          width: '490px', maxWidth: '92vw', maxHeight: '84vh',
+          background: T.lgSurfaceStrong,
+          backdropFilter: T.lgModalBlur,
+          WebkitBackdropFilter: T.lgModalBlur,
+          borderRadius: '2.25rem',
+          boxShadow: T.lgModalShadow,
+          display: 'flex', flexDirection: 'column',
+          fontFamily: T.fontSans, overflow: 'hidden',
+        }}
+      >
         {/* Header */}
         <div style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: `${T.spacingMd} ${T.spacingLg}`,
-          borderBottom: `1px solid ${T.colorBorder}`,
+          padding: `${T.spacingXl} ${T.spacing2xl} ${T.spacingMd}`,
         }}>
-          <span style={{ fontSize: T.fontSizeBase, fontWeight: 600, color: T.colorText }}>
+          <span style={{ fontSize: T.fontSizeBase, fontWeight: 700, color: T.colorAccent }}>
             ⚙️ Environment Variables
           </span>
-          <button onClick={onClose} style={{
-            background: 'none', border: 'none', cursor: 'pointer',
-            fontSize: T.fontSizeBase, color: T.colorTextMuted, padding: '2px 6px',
-          }}>✕</button>
+          <button
+            type="button"
+            className="editor-btn"
+            onClick={onClose}
+            aria-label="Close"
+            style={{
+              background: T.lgInputBg, border: 'none', borderRadius: T.radiusPill,
+              cursor: 'pointer', fontSize: T.fontSizeMd, color: T.colorTextMuted,
+              width: '2.15rem', height: '2.15rem',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              boxShadow: T.shadowBtn,
+            }}
+          >✕</button>
         </div>
 
         {/* Content */}
-        <div style={{ flex: 1, overflow: 'auto', padding: T.spacingLg }}>
+        <div style={{ flex: 1, overflow: 'auto', padding: `${T.spacingSm} ${T.spacing2xl} ${T.spacingLg}` }}>
           {loading ? (
             <div style={{ padding: T.spacingXl, textAlign: 'center', color: T.colorTextMuted }}>Loading...</div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: T.spacingMd }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: T.spacingLg }}>
               {ENV_SCHEMA.map(({ key, label, desc, secret }) => (
                 <div key={key}>
                   <label style={{
@@ -135,32 +157,37 @@ const EnvConfigPanel: FC<EnvConfigPanelProps> = ({ isOpen, onClose }) => {
                   }}>
                     {label}
                   </label>
-                  <div style={{ fontSize: '0.65rem', color: T.colorTextMuted, marginBottom: '4px' }}>
+                  <div style={{ fontSize: '0.7rem', color: T.colorTextMuted, marginBottom: '6px' }}>
                     {desc}
                   </div>
-                  <div style={{ display: 'flex', gap: '4px' }}>
+                  <div style={{ display: 'flex', gap: T.spacingSm, alignItems: 'center' }}>
                     <input
                       type={secret && !revealedKeys.has(key) ? 'password' : 'text'}
                       value={vars[key] || ''}
                       onChange={e => handleChange(key, e.target.value)}
                       placeholder={`Enter ${key}`}
+                      className="rounded-[1rem]"
                       style={{
-                        flex: 1, padding: `${T.spacingXs} ${T.spacingSm}`,
-                        background: T.colorBg, border: `1px solid ${T.colorBorderLight}`,
-                        borderRadius: T.radiusSm, fontSize: T.fontSizeSm,
+                        flex: 1, padding: `${T.spacingMd} ${T.spacingLg}`,
+                        background: T.lgInputBg, border: 'none',
+                        borderRadius: '1rem', fontSize: T.fontSizeSm,
                         fontFamily: T.fontMono, color: T.colorText,
                         boxShadow: T.shadowInset, outline: 'none',
                       }}
                     />
                     {secret && (
                       <button
+                        type="button"
+                        className="editor-btn"
                         onClick={() => toggleReveal(key)}
                         title={revealedKeys.has(key) ? 'Hide' : 'Show'}
                         style={{
-                          background: 'none', border: `1px solid ${T.colorBorderLight}`,
-                          borderRadius: T.radiusSm, cursor: 'pointer',
-                          padding: `0 ${T.spacingSm}`, fontSize: T.fontSizeSm,
-                          color: T.colorTextMuted,
+                          background: T.lgInputBg, border: 'none',
+                          borderRadius: T.radiusPill, cursor: 'pointer',
+                          width: '2.25rem', height: '2.25rem',
+                          display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          fontSize: T.fontSizeSm, color: T.colorTextMuted,
+                          boxShadow: T.shadowBtn, flexShrink: 0,
                         }}
                       >
                         {revealedKeys.has(key) ? '🙈' : '👁'}
@@ -177,7 +204,7 @@ const EnvConfigPanel: FC<EnvConfigPanelProps> = ({ isOpen, onClose }) => {
                   <div key={key}>
                     <label style={{
                       display: 'block', fontSize: T.fontSizeSm, fontWeight: 600,
-                      color: T.colorTextSecondary, marginBottom: '2px',
+                      color: T.colorTextSecondary, marginBottom: '4px',
                     }}>
                       {key}
                     </label>
@@ -185,10 +212,12 @@ const EnvConfigPanel: FC<EnvConfigPanelProps> = ({ isOpen, onClose }) => {
                       type="text"
                       value={vars[key] || ''}
                       onChange={e => handleChange(key, e.target.value)}
+                      className="rounded-[1rem]"
                       style={{
-                        width: '100%', padding: `${T.spacingXs} ${T.spacingSm}`,
-                        background: T.colorBg, border: `1px solid ${T.colorBorderLight}`,
-                        borderRadius: T.radiusSm, fontSize: T.fontSizeSm,
+                        width: '100%', boxSizing: 'border-box',
+                        padding: `${T.spacingMd} ${T.spacingLg}`,
+                        background: T.lgInputBg, border: 'none',
+                        borderRadius: '1rem', fontSize: T.fontSizeSm,
                         fontFamily: T.fontMono, color: T.colorText,
                         boxShadow: T.shadowInset, outline: 'none',
                       }}
@@ -200,11 +229,15 @@ const EnvConfigPanel: FC<EnvConfigPanelProps> = ({ isOpen, onClose }) => {
           )}
         </div>
 
-        {/* Error / Success */}
+        {/* Error */}
         {error && (
-          <div style={{
-            padding: `${T.spacingSm} ${T.spacingLg}`, background: T.colorErrorBg,
+          <div className="rounded-[1rem]" style={{
+            margin: `0 ${T.spacing2xl} ${T.spacingMd}`,
+            padding: `${T.spacingSm} ${T.spacingLg}`,
+            borderRadius: '1rem',
+            background: T.colorErrorBg,
             color: T.colorError, fontSize: T.fontSizeXs,
+            boxShadow: T.shadowInset,
           }}>
             {error}
           </div>
@@ -212,37 +245,56 @@ const EnvConfigPanel: FC<EnvConfigPanelProps> = ({ isOpen, onClose }) => {
 
         {/* Footer */}
         <div style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: T.spacingSm,
-          padding: `${T.spacingMd} ${T.spacingLg}`,
-          borderTop: `1px solid ${T.colorBorder}`,
+          display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: T.spacingMd,
+          padding: `${T.spacingMd} ${T.spacing2xl} ${T.spacingXl}`,
         }}>
           {success && (
-            <span style={{ fontSize: T.fontSizeSm, color: '#16a34a', marginRight: 'auto' }}>
+            <span style={{ fontSize: T.fontSizeSm, color: T.colorSuccess, fontWeight: 600, marginRight: 'auto' }}>
               ✓ Saved
             </span>
           )}
-          <span style={{ fontSize: '0.6rem', color: T.colorTextMuted, marginRight: 'auto' }}>
-            Saved to .env (git-ignored)
-          </span>
-          <button onClick={onClose} style={{
-            padding: `${T.spacingXs} ${T.spacingMd}`,
-            background: 'none', border: `1px solid ${T.colorBorder}`,
-            borderRadius: T.radiusSm, cursor: 'pointer',
-            fontSize: T.fontSizeSm, color: T.colorTextSecondary,
-          }}>
+          {!success && (
+            <span style={{ fontSize: '0.68rem', color: T.colorTextMuted, marginRight: 'auto' }}>
+              Saved to .env (git-ignored)
+            </span>
+          )}
+          <button
+            type="button"
+            className="editor-btn"
+            onClick={onClose}
+            style={{
+              padding: `${T.spacingMd} ${T.spacingXl}`,
+              background: T.lgInputBg, border: 'none',
+              borderRadius: T.radiusPill, cursor: 'pointer',
+              fontSize: T.fontSizeSm, color: T.colorTextSecondary,
+              boxShadow: T.shadowBtn,
+            }}
+          >
             Cancel
           </button>
-          <button onClick={handleSave} disabled={saving} style={{
-            padding: `${T.spacingXs} ${T.spacingMd}`,
-            background: T.colorAccent, border: 'none',
-            borderRadius: T.radiusSm, cursor: saving ? 'wait' : 'pointer',
-            fontSize: T.fontSizeSm, color: '#fff', fontWeight: 500,
-          }}>
+          <button
+            type="button"
+            className={!saving ? 'editor-btn' : ''}
+            onClick={handleSave}
+            disabled={saving}
+            style={{
+              padding: `${T.spacingMd} ${T.spacing2xl}`,
+              background: T.lgPillBg,
+              backdropFilter: T.lgPillBlur,
+              WebkitBackdropFilter: T.lgPillBlur,
+              border: 'none', borderRadius: T.radiusPill,
+              cursor: saving ? 'wait' : 'pointer',
+              fontSize: T.fontSizeSm, color: T.colorAccent, fontWeight: 700,
+              boxShadow: T.lgPillShadow,
+              opacity: saving ? 0.6 : 1,
+            }}
+          >
             {saving ? 'Saving...' : 'Save'}
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 

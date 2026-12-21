@@ -28,14 +28,14 @@ interface ThoughtEditorProps {
 
 const MOOD_OPTIONS = ['🎉', '🤔', '✨', '😤', '🐛', '💡', '🔥', '😂', '🥲', '👀'];
 
-/** Inset input style — sunken into the raised G2 card with concentric curvature */
+/** Inset input style — sunken into the raised G2 card with concentric curvature (2.5rem - 1.5rem = 1rem) */
 const insetInput: React.CSSProperties = {
   width: '100%',
   padding: `${T.spacingLg} ${T.spacingXl}`,
   border: 'none',
-  borderRadius: '1.35rem',
+  borderRadius: '1rem',
   fontSize: T.fontSizeSm,
-  background: T.colorBg,
+  background: T.lgInputBg,
   color: T.colorText,
   outline: 'none',
   boxSizing: 'border-box',
@@ -115,12 +115,10 @@ const ThoughtEditor: FC<ThoughtEditorProps> = ({ onSaved, allTags = [] }) => {
   const hasContent = !!draft.content.trim();
 
   return (
-    <div className="neu-card" style={{
-      boxShadow: T.shadowRaised,
+    <div className="neu-card rounded-[2.5rem]" style={{
       borderRadius: T.radiusXl,
       padding: T.spacing3xl,
       fontFamily: T.fontSans,
-      background: T.colorBg,
     }}>
       {/* Header */}
       <div style={{
@@ -133,6 +131,7 @@ const ThoughtEditor: FC<ThoughtEditorProps> = ({ onSaved, allTags = [] }) => {
       {/* Content textarea */}
       <textarea
         ref={textareaRef}
+        className="rounded-[1rem]"
         value={draft.content}
         onChange={(e) => draft.update({ content: e.target.value })}
         placeholder="Write something..."
@@ -184,10 +183,11 @@ const ThoughtEditor: FC<ThoughtEditorProps> = ({ onSaved, allTags = [] }) => {
 
       {/* Error */}
       {api.error && (
-        <div style={{
+        <div className="rounded-[1rem]" style={{
           color: T.colorError, fontSize: T.fontSizeXs,
           marginTop: T.spacingMd, padding: `${T.spacingSm} ${T.spacingMd}`,
-          borderRadius: T.radiusSm, background: T.colorErrorBg,
+          borderRadius: '1rem', background: T.colorErrorBg,
+          boxShadow: T.shadowInset,
         }}>{api.error}</div>
       )}
 

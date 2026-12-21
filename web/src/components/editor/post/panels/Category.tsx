@@ -108,16 +108,19 @@ const CategoryPicker: FC<CategoryPickerProps> = ({
       <div style={{ marginTop: T.spacingXs }}>
         <button
           type="button"
+          className="rounded-[1rem]"
           onClick={() => setOpen((v) => !v)}
           style={{
             ...inputBaseStyle,
             cursor: 'pointer',
             textAlign: 'left',
-            color: isNewCategory ? '#7c3aed' : value ? T.colorText : T.colorTextMuted,
+            color: isNewCategory ? 'var(--skill-highlight)' : value ? T.colorText : T.colorTextMuted,
             background: isNewCategory
-              ? 'linear-gradient(135deg, #a78bfa22, #818cf822)'
-              : 'color-mix(in srgb, var(--neu-bg) 78%, transparent)',
-            boxShadow: isNewCategory ? '0 0 0 1px #a78bfa44' : T.shadowInset,
+              ? 'color-mix(in srgb, var(--skill-highlight) 12%, var(--neu-bg))'
+              : T.lgInputBg,
+            boxShadow: isNewCategory
+              ? `${T.shadowInset}, 0 0 0 1px color-mix(in srgb, var(--skill-highlight) 38%, transparent)`
+              : T.shadowInset,
           }}
         >
           {value || '— Select —'}
@@ -152,16 +155,14 @@ const CategoryPicker: FC<CategoryPickerProps> = ({
                 to { opacity: 0; transform: scale(0.92) translateY(-4px); }
               }
               .cat-pick-item {
-                transition: all 150ms ease;
+                transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
               }
               .cat-pick-item:hover {
-                background: linear-gradient(145deg, var(--neu-gradient-light), var(--neu-gradient-dark));
+                background: ${T.lgHoverBg};
                 transform: translateY(-1px);
               }
               .cat-pick-item:active {
-                background: linear-gradient(145deg, var(--neu-gradient-dark), var(--neu-gradient-light));
-                box-shadow: ${T.shadowInset};
-                transform: translateY(0);
+                transform: scale(0.98);
               }
               .cat-del-btn {
                 opacity: 0;
@@ -186,15 +187,16 @@ const CategoryPicker: FC<CategoryPickerProps> = ({
                   width: '100%',
                   padding: `${T.spacingSm} ${T.spacingMd}`,
                   border: 'none',
-                  borderRadius: '0.85rem',
-                  background: value === cat
-                    ? 'linear-gradient(145deg, var(--neu-gradient-dark), var(--neu-gradient-light))'
-                    : 'transparent',
-                  boxShadow: value === cat ? T.shadowInset : 'none',
+                  borderRadius: T.radiusPill,
+                  background: value === cat ? T.lgPillBg : 'transparent',
+                  backdropFilter: value === cat ? T.lgPillBlur : undefined,
+                  WebkitBackdropFilter: value === cat ? T.lgPillBlur : undefined,
+                  boxShadow: value === cat ? T.lgPillShadow : 'none',
                   cursor: 'pointer',
                   fontSize: T.fontSizeSm,
+                  fontWeight: value === cat ? 700 : 500,
                   fontFamily: T.fontSans,
-                  color: T.colorText,
+                  color: value === cat ? T.colorAccent : T.colorText,
                   textAlign: 'left',
                 }}
               >
@@ -219,13 +221,15 @@ const CategoryPicker: FC<CategoryPickerProps> = ({
             {/* Add new category */}
             <div style={{
               display: 'flex',
-              gap: T.spacingXs,
+              alignItems: 'center',
+              gap: T.spacingSm,
               marginTop: T.spacingSm,
-              borderTop: `1px solid ${T.colorBorderLight}`,
+              borderTop: '1px solid var(--lg-rim-bottom)',
               paddingTop: T.spacingSm,
             }}>
               <input
                 type="text"
+                className="rounded-[1rem]"
                 value={newCat}
                 onChange={(e) => setNewCat(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAdd(); } }}
@@ -234,16 +238,17 @@ const CategoryPicker: FC<CategoryPickerProps> = ({
               />
               <button
                 type="button"
+                className={newCat.trim() && !categories.includes(newCat.trim()) ? 'editor-btn' : ''}
                 onClick={handleAdd}
                 disabled={!newCat.trim() || categories.includes(newCat.trim())}
                 style={{
-                  padding: `${T.spacingSm} ${T.spacingMd}`,
-                  border: 'none',
-                  borderRadius: T.radiusPill,
-                  background: T.colorBg,
+                  width: '2.25rem', height: '2.25rem', padding: 0,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  border: 'none', borderRadius: T.radiusPill, flexShrink: 0,
+                  background: T.lgInputBg,
                   boxShadow: T.shadowBtn,
                   cursor: 'pointer',
-                  fontSize: T.fontSizeSm,
+                  fontSize: T.fontSizeMd,
                   fontFamily: T.fontSans,
                   color: T.colorText,
                   transition: `all ${T.transitionFast}`,

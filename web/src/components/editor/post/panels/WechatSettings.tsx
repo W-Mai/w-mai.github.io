@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, type FC } from 'react';
+import { EDITOR_TOKENS as T } from '~/components/editor/shared/editor-tokens';
 import {
   FONT_FAMILY_OPTIONS,
   FONT_SIZE_OPTIONS,
@@ -79,8 +80,9 @@ const WechatSettingsPanel: FC<WechatSettingsPanelProps> = ({
   };
 
   return (
-    <div style={{ marginBottom: 'var(--editor-spacing-lg, 0.75rem)' }}>
+    <div style={{ marginBottom: T.spacingLg }}>
       <button
+        type="button"
         onClick={() => setExpanded((v) => !v)}
         className="editor-btn-pill"
       >
@@ -90,18 +92,19 @@ const WechatSettingsPanel: FC<WechatSettingsPanelProps> = ({
 
       {/* Collapsible panel with height animation */}
       <div style={{
-        maxHeight: expanded ? `${contentHeight + 8}px` : '0px',
+        maxHeight: expanded ? `${contentHeight + 18}px` : '0px',
         overflow: 'hidden',
-        transition: 'max-height 200ms ease',
+        transition: 'max-height 240ms cubic-bezier(0.22, 1, 0.36, 1)',
       }}>
         <div ref={contentRef} className="editor-settings-body">
           {/* Font family */}
           <div>
             <div className="editor-settings-label">字体</div>
-            <div className="editor-settings-row">
+            <div className="editor-settings-track">
               {FONT_FAMILY_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
+                  type="button"
                   onClick={() => handleFontFamily(opt)}
                   className={`editor-option-chip${selectedFontId === opt.id ? ' active' : ''}`}
                 >
@@ -114,10 +117,11 @@ const WechatSettingsPanel: FC<WechatSettingsPanelProps> = ({
           {/* Font size */}
           <div>
             <div className="editor-settings-label">字号</div>
-            <div className="editor-settings-row">
+            <div className="editor-settings-track">
               {FONT_SIZE_OPTIONS.map((size) => (
                 <button
                   key={size}
+                  type="button"
                   onClick={() => handleFontSize(size)}
                   className={`editor-option-chip${selectedFontSize === size ? ' active' : ''}`}
                 >
@@ -134,6 +138,7 @@ const WechatSettingsPanel: FC<WechatSettingsPanelProps> = ({
               {PRESET_COLORS.map((c) => (
                 <button
                   key={c.value}
+                  type="button"
                   onClick={() => handleColorSelect(c.value)}
                   title={c.label}
                   className={`editor-color-swatch${overrides.themeColor === c.value ? ' active' : ''}`}
@@ -154,13 +159,14 @@ const WechatSettingsPanel: FC<WechatSettingsPanelProps> = ({
           {/* Text indent */}
           <div>
             <div className="editor-settings-label">段落缩进</div>
-            <div className="editor-settings-row">
+            <div className="editor-settings-track">
               {([
                 { label: '关闭', value: false },
                 { label: '开启', value: true },
               ] as const).map((opt) => (
                 <button
                   key={String(opt.value)}
+                  type="button"
                   onClick={() => handleIndentToggle(opt.value)}
                   className={`editor-option-chip${(overrides.textIndent ?? false) === opt.value ? ' active' : ''}`}
                 >
@@ -173,6 +179,7 @@ const WechatSettingsPanel: FC<WechatSettingsPanelProps> = ({
           {/* Reset */}
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <button
+              type="button"
               onClick={() => { setHexInput(''); onReset(); }}
               className="editor-btn-sm"
             >

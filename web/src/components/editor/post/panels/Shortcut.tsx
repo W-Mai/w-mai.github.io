@@ -37,37 +37,67 @@ const ShortcutPanel: FC<ShortcutPanelProps> = ({ isOpen, onClose }) => {
 
   return createPortal(
     <div
+      className="editor-overlay"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       style={{
         position: 'fixed', inset: 0, zIndex: 2000,
-        background: 'rgba(0,0,0,0.3)', display: 'flex',
+        background: T.overlayBg,
+        backdropFilter: T.backdropBlur,
+        WebkitBackdropFilter: T.backdropBlur,
+        display: 'flex',
         alignItems: 'center', justifyContent: 'center',
       }}
     >
-      <div style={{
-        background: T.colorBg, borderRadius: T.radiusLg,
-        boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
-        padding: T.spacingXl, width: '340px', maxHeight: '80vh', overflow: 'auto',
-        fontFamily: T.fontSans,
-      }}>
-        <div style={{ fontSize: T.fontSizeBase, fontWeight: 600, color: T.colorText, marginBottom: T.spacingLg }}>
-          Keyboard Shortcuts
+      <div
+        className="editor-panel rounded-[2.25rem]"
+        style={{
+          background: T.lgSurfaceStrong,
+          backdropFilter: T.lgModalBlur,
+          WebkitBackdropFilter: T.lgModalBlur,
+          borderRadius: '2.25rem',
+          boxShadow: T.lgModalShadow,
+          padding: T.spacing2xl, width: '380px', maxWidth: '92vw', maxHeight: '80vh', overflow: 'auto',
+          fontFamily: T.fontSans,
+        }}
+      >
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          marginBottom: T.spacingLg,
+        }}>
+          <span style={{ fontSize: T.fontSizeBase, fontWeight: 700, color: T.colorAccent }}>
+            ⌨️ Keyboard Shortcuts
+          </span>
+          <button
+            type="button"
+            className="editor-btn"
+            onClick={onClose}
+            aria-label="Close"
+            style={{
+              background: T.lgInputBg, border: 'none', borderRadius: T.radiusPill,
+              cursor: 'pointer', fontSize: T.fontSizeMd, color: T.colorTextMuted,
+              width: '2.15rem', height: '2.15rem',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              boxShadow: T.shadowBtn,
+            }}
+          >✕</button>
         </div>
         {categories.map((cat) => {
           const items = SHORTCUTS.filter((s) => s.category === cat);
           if (items.length === 0) return null;
           return (
             <div key={cat} style={{ marginBottom: T.spacingLg }}>
-              <div style={{ fontSize: T.fontSizeXs, fontWeight: 600, color: T.colorTextMuted, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: T.spacingXs }}>
+              <div style={{ fontSize: T.fontSizeXs, fontWeight: 700, color: T.colorTextMuted, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: T.spacingSm }}>
                 {categoryLabels[cat]}
               </div>
               {items.map((s) => (
-                <div key={s.action} style={{ display: 'flex', justifyContent: 'space-between', padding: `${T.spacingXs} 0`, fontSize: T.fontSizeSm }}>
+                <div key={s.action} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: `${T.spacingXs} 0`, fontSize: T.fontSizeSm }}>
                   <span style={{ color: T.colorText }}>{s.label}</span>
                   <kbd style={{
-                    background: T.colorBgTertiary, border: `1px solid ${T.colorBorder}`,
-                    borderRadius: T.radiusSm, padding: `0 ${T.spacingSm}`,
-                    fontSize: T.fontSizeXs, fontFamily: T.fontSans, color: T.colorTextSecondary,
+                    background: T.lgInputBg, border: 'none',
+                    borderRadius: T.radiusPill, padding: '0.14rem 0.6rem',
+                    fontSize: T.fontSizeXs, fontWeight: 600,
+                    fontFamily: T.fontSans, color: T.colorTextSecondary,
+                    boxShadow: T.shadowInset,
                   }}>
                     {formatKey(s.key)}
                   </kbd>

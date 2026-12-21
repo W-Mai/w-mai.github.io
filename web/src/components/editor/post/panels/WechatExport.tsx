@@ -176,16 +176,22 @@ const WechatExportModal: FC<WechatExportModalProps> = ({
       onClick={(e) => { if (e.target === e.currentTarget) handleClose(); }}
       style={{
         position: 'fixed', inset: 0, zIndex: 2000,
-        background: 'var(--editor-overlay-bg, rgba(0,0,0,0.3))', display: 'flex',
+        background: T.overlayBg,
+        backdropFilter: T.backdropBlur,
+        WebkitBackdropFilter: T.backdropBlur,
+        display: 'flex',
         alignItems: 'center', justifyContent: 'center',
       }}
     >
       <div
-        className={`editor-panel${closing ? ' closing' : ''}`}
+        className={`editor-panel editor-scrollbar-hide rounded-[2.25rem]${closing ? ' closing' : ''}`}
         style={{
-          background: T.colorBg, borderRadius: T.radiusXl,
-          boxShadow: T.shadowRaised,
-          padding: T.spacingXl, width: '480px', maxWidth: '95vw',
+          background: T.lgSurfaceStrong,
+          backdropFilter: T.lgModalBlur,
+          WebkitBackdropFilter: T.lgModalBlur,
+          borderRadius: '2.25rem',
+          boxShadow: T.lgModalShadow,
+          padding: T.spacing2xl, width: '500px', maxWidth: '95vw',
           maxHeight: '90vh', display: 'flex', flexDirection: 'column',
           overflowY: 'auto' as const,
           fontFamily: T.fontSans,
@@ -196,31 +202,39 @@ const WechatExportModal: FC<WechatExportModalProps> = ({
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           marginBottom: T.spacingLg,
         }}>
-          <span style={{ fontSize: T.fontSizeBase, fontWeight: 600, color: T.colorText }}>
+          <span style={{ fontSize: T.fontSizeBase, fontWeight: 700, color: T.colorAccent }}>
             📤 WeChat Export
           </span>
           <button
+            type="button"
+            className="editor-btn"
             onClick={handleClose}
             aria-label="Close"
             style={{
-              background: 'none', border: 'none', fontSize: T.fontSizeLg,
-              color: T.colorTextMuted, cursor: 'pointer', padding: T.spacingXs,
-              lineHeight: 1, transition: `color ${T.transitionFast}`,
+              background: T.lgInputBg, border: 'none', borderRadius: T.radiusPill,
+              fontSize: T.fontSizeMd, color: T.colorTextMuted, cursor: 'pointer',
+              width: '2.15rem', height: '2.15rem',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              flexShrink: 0, lineHeight: 1,
+              boxShadow: T.shadowBtn,
+              transition: `all ${T.transitionFast}`,
             }}
           >
             ✕
           </button>
         </div>
 
-        {/* Template selector — inset capsule matching Header .tab-bar */}
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: T.spacingLg }}>
-          <div className="editor-tab-bar">
+        {/* Template selector — full-width recessed pill groove with Apple Liquid Glass active lens */}
+        <div style={{ marginBottom: T.spacingLg }}>
+          <div className="editor-tab-bar" style={{ display: 'flex', width: '100%', boxSizing: 'border-box' }}>
             {WECHAT_TEMPLATES.map((tpl) => (
               <button
                 key={tpl.id}
+                type="button"
                 onClick={() => handleTemplateChange(tpl.id)}
                 title={tpl.description}
                 className={`editor-tab${templateId === tpl.id ? ' active' : ''}`}
+                style={{ flex: 1 }}
               >
                 {tpl.name}
               </button>
@@ -236,10 +250,13 @@ const WechatExportModal: FC<WechatExportModalProps> = ({
           templateBaseFontSize={templateBaseFontSize}
         />
 
-        {/* Preview area — padding keeps iframe below the inset shadow arc */}
-        <div style={{
-          flex: 'none', height: '50vh', borderRadius: T.radiusMd,
-          boxShadow: T.shadowInset, overflow: 'hidden',
+        {/* Concentric G2 Preview Well (1.5rem outer = 1rem iframe + 0.5rem padding) */}
+        <div className="rounded-[1.5rem]" style={{
+          flex: 'none', height: '50vh',
+          borderRadius: '1.5rem',
+          background: T.lgTrackBg,
+          boxShadow: `${T.shadowInset}, 0 1px 0 var(--lg-rim-top)`,
+          overflow: 'hidden',
           padding: T.spacingMd,
           display: 'flex', flexDirection: 'column' as const,
           marginBottom: T.spacingLg,
@@ -266,9 +283,10 @@ const WechatExportModal: FC<WechatExportModalProps> = ({
               title="WeChat preview"
               srcDoc={buildSrcdoc(styledHtml)}
               sandbox="allow-same-origin"
+              className="rounded-[1rem]"
               style={{
                 width: '100%', flex: 1, border: 'none',
-                borderRadius: T.radiusSm, background: '#fff',
+                borderRadius: '1rem', background: '#fff',
               }}
             />
           )}
@@ -289,11 +307,12 @@ const WechatExportModal: FC<WechatExportModalProps> = ({
           </div>
           <div style={{ display: 'flex', gap: T.spacingMd }}>
             <button
+              type="button"
               onClick={handleClose}
               className="editor-btn"
               style={{
-                padding: `${T.spacingSm} ${T.spacingLg}`, background: T.colorBg,
-                border: 'none', borderRadius: T.radiusSm,
+                padding: `${T.spacingMd} ${T.spacingXl}`, background: T.lgInputBg,
+                border: 'none', borderRadius: T.radiusPill,
                 fontSize: T.fontSizeSm, color: T.colorTextSecondary, cursor: 'pointer',
                 transition: `all ${T.transitionFast}`,
                 boxShadow: T.shadowBtn,
@@ -302,17 +321,21 @@ const WechatExportModal: FC<WechatExportModalProps> = ({
               Close
             </button>
             <button
+              type="button"
               onClick={handleCopy}
               disabled={loading || !!error || !styledHtml}
               className={!(loading || error || !styledHtml) ? 'editor-btn' : ''}
               style={{
-                padding: `${T.spacingSm} ${T.spacingLg}`,
-                background: loading || error || !styledHtml ? T.colorBorder : T.colorAccent,
-                color: loading || error || !styledHtml ? T.colorTextMuted : T.colorBg,
-                border: 'none', borderRadius: T.radiusSm,
-                fontSize: T.fontSizeSm, fontWeight: 500,
+                padding: `${T.spacingMd} ${T.spacing2xl}`,
+                background: loading || error || !styledHtml ? T.lgTrackBg : T.lgPillBg,
+                backdropFilter: loading || error || !styledHtml ? undefined : T.lgPillBlur,
+                WebkitBackdropFilter: loading || error || !styledHtml ? undefined : T.lgPillBlur,
+                color: loading || error || !styledHtml ? T.colorTextMuted : T.colorAccent,
+                border: 'none', borderRadius: T.radiusPill,
+                fontSize: T.fontSizeSm, fontWeight: 700,
                 cursor: loading || error || !styledHtml ? 'default' : 'pointer',
-                boxShadow: T.shadowBtn,
+                opacity: loading || error || !styledHtml ? 0.5 : 1,
+                boxShadow: loading || error || !styledHtml ? 'none' : T.lgPillShadow,
                 transition: `all ${T.transitionFast}`,
               }}
             >

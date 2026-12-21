@@ -27,7 +27,7 @@ const styles = `
     display: flex; flex-direction: column; gap: ${T.spacingXl};
     height: 100%; min-height: 0; min-width: 0; box-sizing: border-box; overflow-y: auto;
     padding: ${T.spacingXl}; color: ${T.colorText};
-    background: ${T.colorBg}; font: ${T.fontSizeSm} ${T.fontSans};
+    background: transparent; font: ${T.fontSizeSm} ${T.fontSans};
   }
   .attachment-panel *, .attachment-panel *::before, .attachment-panel *::after { box-sizing: border-box; }
   .attachment-heading { display: flex; flex-shrink: 0; align-items: start; gap: ${T.spacingLg}; justify-content: space-between; }
@@ -35,31 +35,33 @@ const styles = `
   .attachment-caption { margin: ${T.spacingXs} 0 0; color: ${T.colorTextMuted}; overflow-wrap: anywhere; }
   .attachment-controls {
     display: flex; flex-direction: column; gap: ${T.spacingLg}; flex-shrink: 0;
-    padding: ${T.spacingXl}; margin: 0; border: none; border-radius: ${T.radiusLg};
-    background: ${T.colorBg}; box-shadow: ${T.shadowRaised};
+    padding: ${T.spacingXl}; margin: 0; border: none; border-radius: 1.5rem;
+    corner-shape: var(--corner-shape-g2);
+    background: ${T.lgInputBg}; box-shadow: ${T.shadowRaised};
   }
   .attachment-fields { display: flex; align-items: end; flex-wrap: wrap; gap: ${T.spacingLg}; }
   .attachment-field { display: flex; flex: 1 1 12rem; flex-direction: column; gap: ${T.spacingSm}; min-width: 0; color: ${T.colorTextSecondary}; }
   .attachment-field-small { flex-basis: 9rem; }
   .attachment-input {
-    width: 100%; min-width: 0; padding: ${T.spacingLg};
-    color: ${T.colorText}; background: ${T.colorBg}; border: none; outline: none;
-    border-radius: ${T.radiusMd}; box-shadow: ${T.shadowInset};
+    width: 100%; min-width: 0; padding: ${T.spacingMd} ${T.spacingLg};
+    color: ${T.colorText}; background: ${T.lgInputBg}; border: none; outline: none;
+    border-radius: 1rem; corner-shape: var(--corner-shape-g2);
+    box-shadow: ${T.shadowInset};
     font: inherit; transition: box-shadow ${T.transitionFast}, opacity ${T.transitionFast};
   }
   .attachment-input::placeholder { color: ${T.colorTextMuted}; opacity: 1; }
   .attachment-panel .attachment-button {
     display: inline-flex; align-items: center; justify-content: center;
-    min-height: 2.25rem; padding: ${T.spacingMd} ${T.spacingLg}; flex-shrink: 0;
-    border: none; border-radius: ${T.radiusMd}; font: inherit; line-height: 1.3;
-    color: ${T.colorTextSecondary}; background: ${T.colorBg};
+    min-height: 2.25rem; padding: ${T.spacingMd} ${T.spacingXl}; flex-shrink: 0;
+    border: none; border-radius: 9999px; corner-shape: round; font: inherit; line-height: 1.3;
+    color: ${T.colorTextSecondary}; background: ${T.lgInputBg};
     box-shadow: ${T.shadowBtn}; cursor: pointer; text-decoration: none;
-    transition: box-shadow ${T.transitionFast}, transform ${T.transitionFast}, opacity ${T.transitionFast};
+    transition: box-shadow ${T.transitionFast}, transform ${T.transitionFast}, opacity ${T.transitionFast}, color ${T.transitionFast};
   }
   .attachment-panel .attachment-button:hover:not(:disabled):not([aria-disabled="true"]) {
+    color: ${T.colorAccent};
     box-shadow: ${T.shadowBtnHover};
-    background: linear-gradient(145deg, var(--neu-gradient-light), var(--neu-gradient-dark));
-    transform: translateY(1px);
+    transform: translateY(-1px);
   }
   .attachment-panel .attachment-button:active:not(:disabled):not([aria-disabled="true"]) {
     box-shadow: ${T.shadowInset}; transform: translateY(0);
@@ -67,31 +69,38 @@ const styles = `
   .attachment-panel .attachment-button:disabled,
   .attachment-panel .attachment-button[aria-disabled="true"] {
     opacity: 0.45; cursor: not-allowed; transform: none;
-    background: ${T.colorBg}; box-shadow: ${T.shadowInset};
+    background: ${T.lgTrackBg}; box-shadow: ${T.shadowInset};
   }
   .attachment-input:disabled { opacity: 0.6; cursor: not-allowed; }
   .attachment-panel .attachment-button:focus-visible,
   .attachment-input:focus-visible, .attachment-reference:focus-visible {
     outline: none; box-shadow: ${T.shadowInset};
   }
-  .attachment-panel .attachment-primary { color: ${T.colorAccent}; font-weight: 600; }
+  .attachment-panel .attachment-primary {
+    color: ${T.colorAccent}; font-weight: 700;
+    background: ${T.lgPillBg};
+    backdrop-filter: ${T.lgPillBlur};
+    -webkit-backdrop-filter: ${T.lgPillBlur};
+    box-shadow: ${T.lgPillShadow};
+  }
   .attachment-panel .attachment-danger { color: ${T.colorError}; }
   .attachment-help, .attachment-status { margin: 0; color: ${T.colorTextMuted}; font-size: ${T.fontSizeXs}; overflow-wrap: anywhere; }
   .attachment-error {
-    margin: 0; padding: ${T.spacingLg}; border-radius: ${T.radiusMd};
+    margin: 0; padding: ${T.spacingLg}; border-radius: 1rem; corner-shape: var(--corner-shape-g2);
     background: ${T.colorErrorBg}; color: ${T.colorError}; box-shadow: ${T.shadowInset}; overflow-wrap: anywhere;
   }
   .attachment-list-scroll { flex: 1 0 auto; min-height: 0; margin: -${T.spacingSm}; padding: ${T.spacingSm}; }
   .attachment-list { list-style: none; padding: 0; margin: 0; display: grid; gap: ${T.spacingXl}; }
   .attachment-card {
-    min-width: 0; padding: ${T.spacingXl}; border: none; border-radius: ${T.radiusLg};
-    background: ${T.colorBg}; box-shadow: ${T.shadowRaised};
+    min-width: 0; padding: ${T.spacingXl}; border: none; border-radius: 1.5rem;
+    corner-shape: var(--corner-shape-g2);
+    background: ${T.lgInputBg}; box-shadow: ${T.shadowRaised};
   }
   .attachment-file { display: flex; align-items: center; gap: ${T.spacingLg}; }
   .attachment-file-icon {
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    width: 2.5rem; height: 2.5rem; border-radius: ${T.radiusMd};
-    color: ${T.colorTextMuted}; background: ${T.colorBg}; box-shadow: ${T.shadowBtn};
+    width: 2.5rem; height: 2.5rem; border-radius: 9999px; corner-shape: round;
+    color: ${T.colorTextMuted}; background: ${T.lgInputBg}; box-shadow: ${T.shadowBtn};
   }
   .attachment-file-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .attachment-name { margin: 0; font-weight: 600; font-size: ${T.fontSizeMd}; color: ${T.colorAccent}; }
@@ -100,14 +109,16 @@ const styles = `
   .attachment-actions .attachment-button { font-size: ${T.fontSizeXs}; }
   .attachment-inline {
     display: flex; flex-direction: column; gap: ${T.spacingLg}; margin-top: ${T.spacingXl};
-    padding: ${T.spacingLg}; border: none; border-radius: ${T.radiusMd}; box-shadow: ${T.shadowInset};
+    padding: ${T.spacingLg}; border: none; border-radius: 1.15rem; corner-shape: var(--corner-shape-g2);
+    background: ${T.lgTrackBg}; box-shadow: ${T.shadowInset};
   }
   .attachment-inline .attachment-field { flex: initial; }
   .attachment-inline p { margin: 0; overflow-wrap: anywhere; }
   .attachment-inline .attachment-actions { margin-top: 0; }
   .attachment-reference {
-    display: block; margin-top: ${T.spacingLg}; padding: ${T.spacingMd}; border-radius: ${T.radiusSm};
-    font: ${T.fontSizeXs} ${T.fontMono}; color: ${T.colorTextSecondary}; background: ${T.colorBg};
+    display: block; margin-top: ${T.spacingLg}; padding: ${T.spacingMd}; border-radius: 1rem;
+    corner-shape: var(--corner-shape-g2);
+    font: ${T.fontSizeXs} ${T.fontMono}; color: ${T.colorTextSecondary}; background: ${T.lgTrackBg};
     box-shadow: ${T.shadowInset}; overflow-wrap: anywhere; user-select: all;
   }
   .attachment-empty { padding: ${T.spacing3xl}; text-align: center; color: ${T.colorTextMuted}; }

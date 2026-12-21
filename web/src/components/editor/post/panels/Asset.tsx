@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, type FC } from 'react';
+import { createPortal } from 'react-dom';
 import AssetNameDialog from './AssetName';
 import { EDITOR_TOKENS as T } from '~/components/editor/shared/editor-tokens';
 
@@ -112,26 +113,31 @@ const AssetPanel: FC<AssetPanelProps> = ({ aiEnabled = false, refreshKey = 0, on
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      {/* Image preview lightbox */}
-      {previewAsset && (
+      {/* Image preview lightbox — portaled to body so backdropFilter parent never traps fixed positioning */}
+      {previewAsset && createPortal(
         <div
+          className="editor-overlay"
           onClick={() => setPreviewAsset(null)}
           style={{
-            position: 'fixed', inset: 0, zIndex: 2000,
-            background: 'rgba(0,0,0,0.7)', display: 'flex',
-            alignItems: 'center', justifyContent: 'center',
-            cursor: 'zoom-out',
+            position: 'fixed', inset: 0, zIndex: 2500,
+            background: T.overlayBg,
+            backdropFilter: T.backdropBlur,
+            WebkitBackdropFilter: T.backdropBlur,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            cursor: 'zoom-out', padding: '1.5rem',
           }}
         >
           <img
             src={`/api/editor/assets/${encodeURIComponent(previewAsset)}`}
             alt={previewAsset}
+            className="rounded-[1.75rem]"
             style={{
-              maxWidth: '90vw', maxHeight: '90vh', objectFit: 'contain',
-              borderRadius: T.radiusMd, boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
+              maxWidth: '90vw', maxHeight: '88vh', objectFit: 'contain',
+              borderRadius: '1.75rem', boxShadow: T.lgModalShadow,
             }}
           />
-        </div>
+        </div>,
+        document.body,
       )}
 
       {/* Asset naming dialog */}
@@ -143,20 +149,32 @@ const AssetPanel: FC<AssetPanelProps> = ({ aiEnabled = false, refreshKey = 0, on
         onCancel={() => setPendingFile(null)}
       />
 
-      {/* Delete warning modal */}
-      {deleteWarning && (
-        <div style={{
-          position: 'fixed', inset: 0, zIndex: 2000,
-          background: 'rgba(0,0,0,0.3)', display: 'flex',
-          alignItems: 'center', justifyContent: 'center',
-        }} onClick={(e) => { if (e.target === e.currentTarget) setDeleteWarning(null); }}>
-          <div style={{
-            background: T.colorBg, borderRadius: T.radiusLg,
-            boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
-            padding: T.spacingXl, width: '320px', fontFamily: T.fontSans,
-          }}>
-            <div style={{ fontSize: T.fontSizeMd, fontWeight: 600, color: T.colorError, marginBottom: T.spacingMd }}>
-              Cannot Delete
+      {/* Delete warning modal — portaled Apple Liquid Glass */}
+      {deleteWarning && createPortal(
+        <div
+          className="editor-overlay"
+          style={{
+            position: 'fixed', inset: 0, zIndex: 2500,
+            background: T.overlayBg,
+            backdropFilter: T.backdropBlur,
+            WebkitBackdropFilter: T.backdropBlur,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}
+          onClick={(e) => { if (e.target === e.currentTarget) setDeleteWarning(null); }}
+        >
+          <div
+            className="editor-panel rounded-[2rem]"
+            style={{
+              background: T.lgSurfaceStrong,
+              backdropFilter: T.lgModalBlur,
+              WebkitBackdropFilter: T.lgModalBlur,
+              borderRadius: '2rem',
+              boxShadow: T.lgModalShadow,
+              padding: T.spacing2xl, width: '360px', maxWidth: '92vw', fontFamily: T.fontSans,
+            }}
+          >
+            <div style={{ fontSize: T.fontSizeBase, fontWeight: 700, color: T.colorError, marginBottom: T.spacingMd }}>
+              ⚠️ Cannot Delete
             </div>
             <div style={{ fontSize: T.fontSizeSm, color: T.colorText, marginBottom: T.spacingSm }}>
               "{deleteWarning.name}" is referenced by {deleteWarning.refCount} post{deleteWarning.refCount > 1 ? 's' : ''}:
@@ -167,33 +185,44 @@ const AssetPanel: FC<AssetPanelProps> = ({ aiEnabled = false, refreshKey = 0, on
             <div style={{ fontSize: T.fontSizeXs, color: T.colorTextMuted, marginTop: T.spacingSm }}>
               Remove all references before deleting this asset.
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: T.spacingLg }}>
-              <button onClick={() => setDeleteWarning(null)} style={{
-                padding: `${T.spacingSm} ${T.spacingLg}`,
-                background: T.colorAccent, color: T.colorBg,
-                border: 'none', borderRadius: T.radiusSm,
-                fontSize: T.fontSizeSm, cursor: 'pointer',
-              }}>OK</button>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: T.spacingXl }}>
+              <button
+                type="button"
+                className="editor-btn"
+                onClick={() => setDeleteWarning(null)}
+                style={{
+                  padding: `${T.spacingMd} ${T.spacing2xl}`,
+                  background: T.lgPillBg,
+                  backdropFilter: T.lgPillBlur,
+                  WebkitBackdropFilter: T.lgPillBlur,
+                  color: T.colorAccent,
+                  border: 'none', borderRadius: T.radiusPill,
+                  boxShadow: T.lgPillShadow,
+                  fontSize: T.fontSizeSm, fontWeight: 700, cursor: 'pointer',
+                }}
+              >OK</button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
-      {/* Upload area — neumorphism styled */}
+      {/* Upload area — borderless pill */}
       <div onDrop={handleDrop} onDragOver={(e) => e.preventDefault()} style={{
         padding: T.spacingXl,
       }}>
         <input ref={fileInputRef} type="file" multiple={false} accept="image/*,.pdf"
           onChange={(e) => handleFileSelect(e.target.files)} style={{ display: 'none' }} />
         <button
-          className="editor-btn"
+          type="button"
+          className={!uploading ? 'editor-btn' : ''}
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
           style={{
             width: '100%', padding: `${T.spacingLg} ${T.spacingXl}`,
-            background: T.colorBg, border: 'none',
-            borderRadius: T.radiusMd, cursor: 'pointer',
-            fontSize: T.fontSizeSm, color: T.colorTextSecondary,
+            background: T.lgInputBg, border: 'none',
+            borderRadius: T.radiusPill, cursor: uploading ? 'wait' : 'pointer',
+            fontSize: T.fontSizeSm, fontWeight: 600, color: T.colorTextSecondary,
             boxShadow: T.shadowBtn,
             transition: `all 0.2s ease`,
           }}
@@ -233,13 +262,13 @@ const AssetPanel: FC<AssetPanelProps> = ({ aiEnabled = false, refreshKey = 0, on
               return (
                 <div
                   key={asset.name}
-                  className="editor-btn"
+                  className="rounded-[1.25rem]"
                   style={{
                     display: 'flex', flexDirection: 'column',
-                    background: T.colorBg, borderRadius: T.radiusMd,
+                    background: T.lgInputBg, borderRadius: '1.25rem',
                     boxShadow: T.shadowBtn,
                     overflow: 'hidden', cursor: 'default',
-                    transition: 'all 0.2s ease',
+                    transition: 'box-shadow 0.2s ease, transform 0.2s ease',
                     animation: 'editorPanelItemIn 0.2s ease both',
                     animationDelay: `${Math.min(idx * 30, 600)}ms`,
                   }}

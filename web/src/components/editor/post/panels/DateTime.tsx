@@ -144,6 +144,7 @@ const DateTimePicker: FC<DateTimePickerProps> = ({ value, onChange, placeholder 
       {/* Trigger button */}
       <button
         type="button"
+        className="rounded-[1rem]"
         onClick={() => setOpen(!open)}
         style={{
           width: '100%',
@@ -243,11 +244,12 @@ const DateTimePicker: FC<DateTimePickerProps> = ({ value, onChange, placeholder 
             gap: '6px',
             marginTop: '10px',
             paddingTop: '8px',
-            borderTop: `1px solid ${T.colorBorderLight}`,
+            borderTop: '1px solid var(--lg-rim-bottom)',
           }}>
             <span style={{ fontSize: T.fontSizeXs, color: T.colorTextSecondary, fontWeight: 600 }}>Time</span>
             <input
               type="number"
+              className="rounded-[0.75rem]"
               min={0}
               max={23}
               value={hour}
@@ -255,7 +257,7 @@ const DateTimePicker: FC<DateTimePickerProps> = ({ value, onChange, placeholder 
               style={{
                 width: '42px',
                 padding: '3px 6px',
-                background: 'color-mix(in srgb, var(--neu-bg) 78%, transparent)',
+                background: T.lgInputBg,
                 border: 'none',
                 borderRadius: '0.75rem',
                 fontSize: T.fontSizeSm,
@@ -269,6 +271,7 @@ const DateTimePicker: FC<DateTimePickerProps> = ({ value, onChange, placeholder 
             <span style={{ fontSize: T.fontSizeSm, color: T.colorTextMuted, fontWeight: 600 }}>:</span>
             <input
               type="number"
+              className="rounded-[0.75rem]"
               min={0}
               max={59}
               value={minute}
@@ -276,7 +279,7 @@ const DateTimePicker: FC<DateTimePickerProps> = ({ value, onChange, placeholder 
               style={{
                 width: '42px',
                 padding: '3px 6px',
-                background: 'color-mix(in srgb, var(--neu-bg) 78%, transparent)',
+                background: T.lgInputBg,
                 border: 'none',
                 borderRadius: '0.75rem',
                 fontSize: T.fontSizeSm,
@@ -290,6 +293,7 @@ const DateTimePicker: FC<DateTimePickerProps> = ({ value, onChange, placeholder 
             {/* Now button */}
             <button
               type="button"
+              className="editor-btn"
               onClick={() => {
                 const n = new Date();
                 setViewYear(n.getFullYear());
@@ -301,7 +305,7 @@ const DateTimePicker: FC<DateTimePickerProps> = ({ value, onChange, placeholder 
               style={{
                 marginLeft: 'auto',
                 padding: '3px 10px',
-                background: T.colorBg,
+                background: T.lgInputBg,
                 border: 'none',
                 borderRadius: T.radiusPill,
                 fontSize: T.fontSizeXs,

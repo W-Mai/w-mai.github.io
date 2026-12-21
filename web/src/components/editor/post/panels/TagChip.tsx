@@ -42,10 +42,10 @@ const TagChipEditor: FC<TagChipEditorProps> = ({ tags, onAdd, onRemove }) => {
       }}>
         {tags.map((tag, i) => (
           <span key={`${tag}-${i}`} style={{
-            display: 'inline-flex', alignItems: 'center', gap: '2px',
-            padding: `1px ${T.spacingSm}`,
-            background: T.colorBgTertiary,
-            borderRadius: T.radiusSm,
+            display: 'inline-flex', alignItems: 'center', gap: '4px',
+            padding: `0.2rem ${T.spacingMd}`,
+            background: T.lgInputBg,
+            borderRadius: T.radiusPill,
             fontSize: T.fontSizeSm,
             fontFamily: T.fontSans,
             color: T.colorText,
@@ -54,12 +54,13 @@ const TagChipEditor: FC<TagChipEditorProps> = ({ tags, onAdd, onRemove }) => {
           }}>
             {tag}
             <button
+              type="button"
               onClick={() => onRemove(i)}
               aria-label={`Remove tag ${tag}`}
               style={{
-                background: 'none', border: 'none', cursor: 'pointer',
-                padding: '0 2px', lineHeight: 1,
-                fontSize: T.fontSizeSm, color: T.colorTextMuted,
+                background: 'none', border: 'none', borderRadius: T.radiusPill, cursor: 'pointer',
+                width: '1.1rem', height: '1.1rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                lineHeight: 1, fontSize: T.fontSizeSm, color: T.colorTextMuted,
                 transition: `color ${T.transitionFast}`,
               }}
             >×</button>
@@ -70,35 +71,37 @@ const TagChipEditor: FC<TagChipEditorProps> = ({ tags, onAdd, onRemove }) => {
       {/* Input for new tags */}
       <input
         type="text"
+        className="rounded-[1rem]"
         value={input}
         onChange={(e) => setInput(e.target.value)}
         onKeyDown={handleKeyDown}
         placeholder="Add tag, press Enter"
         style={{
           width: '100%', boxSizing: 'border-box',
-          padding: `${T.spacingXs} ${T.spacingSm}`,
-          background: T.colorBg,
-          border: `1px solid ${T.colorBorderLight}`,
-          borderRadius: T.radiusSm,
+          padding: `${T.spacingMd} ${T.spacingLg}`,
+          background: T.lgInputBg,
+          border: 'none',
+          borderRadius: '1rem',
           fontSize: T.fontSizeSm,
           fontFamily: T.fontSans,
           color: T.colorText,
           boxShadow: T.shadowInset,
           outline: 'none',
-          transition: `border-color ${T.transitionFast}`,
+          transition: `box-shadow ${T.transitionFast}`,
         }}
       />
 
       {/* Duplicate warning */}
       {warning && (
-        <div style={{
-          marginTop: T.spacingXs,
-          padding: `${T.spacingXs} ${T.spacingSm}`,
+        <div className="rounded-[1rem]" style={{
+          marginTop: T.spacingSm,
+          padding: `${T.spacingSm} ${T.spacingMd}`,
           background: T.colorWarningBg,
           color: T.colorWarning,
           fontSize: T.fontSizeSm,
           fontFamily: T.fontSans,
-          borderRadius: T.radiusSm,
+          borderRadius: '1rem',
+          boxShadow: T.shadowInset,
           transition: `opacity ${T.transitionFast}`,
         }}>
           {warning}

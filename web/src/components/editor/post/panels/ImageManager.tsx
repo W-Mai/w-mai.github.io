@@ -106,6 +106,7 @@ const PostImageManager: FC<Props> = ({ slug, isOpen, onClose, onInsert }) => {
 
   return (
     <div
+      className="rounded-[2rem]"
       style={{
         position: 'relative',
         overflow: 'hidden',
@@ -164,11 +165,11 @@ const PostImageManager: FC<Props> = ({ slug, isOpen, onClose, onInsert }) => {
       `}</style>
 
       {/* Inset shadow overlay — fixed, does not scroll */}
-      <div style={{
+      <div className="rounded-[2rem]" style={{
         position: 'absolute',
         inset: 0,
         borderRadius: '2rem',
-        boxShadow: T.shadowInset,
+        boxShadow: `${T.shadowInset}, 0 1px 0 var(--lg-rim-top)`,
         pointerEvents: 'none',
         zIndex: 10,
       }} />
@@ -215,7 +216,7 @@ const PostImageManager: FC<Props> = ({ slug, isOpen, onClose, onInsert }) => {
         style={{
           overflowX: 'auto',
           overflowY: 'hidden',
-          background: T.colorBg,
+          background: T.lgTrackBg,
         }}
       >
         <div style={{
@@ -247,19 +248,20 @@ const PostImageManager: FC<Props> = ({ slug, isOpen, onClose, onInsert }) => {
                 height: '4.5rem',
               }}
             >
-              {/* Thumbnail — fixed height, proportional width */}
-              <div className="img-rail-thumb" style={{
+              {/* Thumbnail — fixed height, proportional width, concentric G2 */}
+              <div className="img-rail-thumb rounded-[1.25rem]" style={{
                 height: '4.5rem',
-                borderRadius: T.radiusLg,
+                borderRadius: '1.25rem',
                 boxShadow: T.shadowBtn,
                 overflow: 'hidden',
-                background: T.colorBg,
+                background: T.lgInputBg,
                 position: 'relative',
                 display: 'flex',
               }}>
                 <img
                   src={`/api/editor/posts/${slug}/images/${img.name}`}
                   alt={img.name}
+                  className="rounded-none"
                   style={{
                     height: '100%',
                     width: 'auto',
@@ -275,33 +277,38 @@ const PostImageManager: FC<Props> = ({ slug, isOpen, onClose, onInsert }) => {
                     (e.target as HTMLImageElement).style.display = 'none';
                   }}
                 />
-                {/* Hover overlay with actions */}
+                {/* Hover overlay with frosted Liquid Glass actions */}
                 <div className="img-rail-overlay" style={{
                     position: 'absolute', inset: 0,
-                    background: 'rgba(0,0,0,0.55)',
-                    borderRadius: T.radiusSm,
+                    background: 'rgba(15, 23, 42, 0.36)',
+                    backdropFilter: 'blur(8px) saturate(160%)',
+                    WebkitBackdropFilter: 'blur(8px) saturate(160%)',
+                    borderRadius: 'inherit',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     gap: '4px',
                     pointerEvents: hoveredImg === img.name ? 'auto' : 'none',
                   }}>
                     <button
+                      type="button"
                       onClick={(e) => { e.stopPropagation(); insertImage(img.name); }}
                       title="Insert into editor"
                       style={actionBtnStyle}
                     >📥</button>
                     <button
+                      type="button"
                       onClick={(e) => { e.stopPropagation(); copyRef(img.name); }}
                       title="Copy path"
                       style={actionBtnStyle}
                     >{copied === img.name ? '✓' : '📋'}</button>
                     <button
+                      type="button"
                       onClick={(e) => { e.stopPropagation(); handleDelete(img.name); }}
                       title="Delete"
                       style={actionBtnStyle}
                     >🗑</button>
                   </div>
               </div>
-              {/* Capsule: name + size */}
+              {/* Capsule: name + size — Apple Liquid Glass pill */}
               <div
                 className="img-rail-capsule"
                 title={img.name}
@@ -310,12 +317,14 @@ const PostImageManager: FC<Props> = ({ slug, isOpen, onClose, onInsert }) => {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '3px',
-                  padding: '1px 6px',
+                  padding: '2px 8px',
                   borderRadius: '9999px',
-                  background: T.colorBg,
-                  boxShadow: '1px 1px 2px var(--neu-shadow-dark), -1px -1px 2px var(--neu-shadow-light)',
-                  fontSize: '0.5rem',
-                  color: T.colorTextMuted,
+                  background: T.lgSurfaceStrong,
+                  backdropFilter: T.lgPillBlur,
+                  WebkitBackdropFilter: T.lgPillBlur,
+                  boxShadow: T.lgPillShadow,
+                  fontSize: '0.62rem',
+                  color: T.colorTextSecondary,
                   lineHeight: 1.4,
                   whiteSpace: 'nowrap',
                 } as React.CSSProperties}
@@ -333,10 +342,17 @@ const PostImageManager: FC<Props> = ({ slug, isOpen, onClose, onInsert }) => {
 };
 
 const actionBtnStyle: React.CSSProperties = {
-  background: 'none', border: 'none',
-  cursor: 'pointer', fontSize: '0.875rem',
-  padding: '2px',
-  filter: 'brightness(1.2)',
+  background: 'rgba(255, 255, 255, 0.2)',
+  border: 'none',
+  borderRadius: '9999px',
+  cursor: 'pointer',
+  fontSize: '0.78rem',
+  width: '1.65rem',
+  height: '1.65rem',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  color: '#ffffff',
 };
 
 export default PostImageManager;

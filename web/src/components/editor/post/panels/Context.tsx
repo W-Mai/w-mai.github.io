@@ -71,34 +71,41 @@ const ContextMenu: FC<ContextMenuProps> = ({ position, hasSelection, aiEnabled, 
   return (
     <div
       ref={menuRef}
+      className="rounded-[1.5rem]"
       style={{
         position: 'fixed', left: position.x, top: position.y,
-        background: T.colorBg, border: `1px solid ${T.colorBorder}`,
-        borderRadius: T.radiusMd, boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-        padding: `${T.spacingXs} 0`, minWidth: '180px', zIndex: 1000,
+        background: T.lgSurfaceStrong,
+        backdropFilter: T.lgModalBlur,
+        WebkitBackdropFilter: T.lgModalBlur,
+        border: 'none',
+        borderRadius: '1.5rem',
+        boxShadow: T.lgModalShadow,
+        padding: '0.45rem', minWidth: '196px', zIndex: 2100,
         fontFamily: T.fontSans, fontSize: T.fontSizeSm,
       }}
     >
       {items.map((item, i) => {
         if (item === DIVIDER) {
-          return <div key={`d-${i}`} style={{ height: '1px', background: T.colorBorderLight, margin: `${T.spacingXs} 0` }} />;
+          return <div key={`d-${i}`} style={{ height: '1px', background: 'var(--lg-rim-bottom)', margin: '0.3rem 0.65rem' }} />;
         }
         return (
           <button
             key={item.action}
+            type="button"
             onClick={() => { if (!item.disabled) { onAction(item.action); onClose(); } }}
             disabled={item.disabled}
             title={item.disabled ? item.disabledTip : undefined}
             style={{
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              width: '100%', padding: `${T.spacingSm} ${T.spacingLg}`,
-              background: 'none', border: 'none', cursor: item.disabled ? 'default' : 'pointer',
+              width: '100%', padding: '0.45rem 0.85rem',
+              background: 'transparent', border: 'none', borderRadius: T.radiusPill,
+              cursor: item.disabled ? 'default' : 'pointer',
               color: item.disabled ? T.colorTextMuted : T.colorText,
               fontSize: T.fontSizeSm, textAlign: 'left',
-              transition: `background ${T.transitionFast}`,
+              transition: `background ${T.transitionFast}, color ${T.transitionFast}`,
             }}
-            onMouseEnter={(e) => { if (!item.disabled) e.currentTarget.style.background = T.colorBgTertiary; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = 'none'; }}
+            onMouseEnter={(e) => { if (!item.disabled) e.currentTarget.style.background = T.lgHoverBg; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
           >
             <span>{item.label}</span>
             {item.shortcut && <span style={{ color: T.colorTextMuted, fontSize: T.fontSizeXs, marginLeft: T.spacingLg }}>{item.shortcut}</span>}

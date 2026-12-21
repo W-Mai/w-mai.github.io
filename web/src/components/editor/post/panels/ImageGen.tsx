@@ -100,29 +100,38 @@ const ImageGenPanel: FC<ImageGenPanelProps> = ({
 
   return (
     <div style={{
-      display: 'flex', flexDirection: 'column', gap: T.spacingMd,
-      padding: T.spacingLg, fontFamily: T.fontSans,
+      display: 'flex', flexDirection: 'column', gap: T.spacingLg,
+      padding: T.spacing2xl, fontFamily: T.fontSans,
     }}>
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontWeight: 600, fontSize: T.fontSizeMd, color: T.colorText }}>
+        <span style={{ fontWeight: 700, fontSize: T.fontSizeBase, color: T.colorAccent }}>
           {mode === 'hero' ? '🎨 生成题图' : '🖼️ 生成插图'}
         </span>
-        <button onClick={onClose} style={{
-          background: 'none', border: 'none', cursor: 'pointer',
-          fontSize: T.fontSizeMd, color: T.colorTextMuted,
-        }}>✕</button>
+        <button
+          type="button"
+          className="editor-btn"
+          onClick={onClose}
+          aria-label="Close"
+          style={{
+            background: T.lgInputBg, border: 'none', borderRadius: T.radiusPill,
+            cursor: 'pointer', fontSize: T.fontSizeMd, color: T.colorTextMuted,
+            width: '2.15rem', height: '2.15rem',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: T.shadowBtn,
+          }}
+        >✕</button>
       </div>
 
       {/* Content display */}
-      <div style={{
-        padding: `${T.spacingXs} ${T.spacingSm}`,
-        background: T.colorBg,
-        borderRadius: T.radiusSm,
+      <div className="rounded-[1rem]" style={{
+        padding: `${T.spacingMd} ${T.spacingLg}`,
+        background: T.lgInputBg,
+        borderRadius: '1rem',
         fontSize: T.fontSizeSm,
         color: T.colorTextMuted,
         boxShadow: T.shadowInset,
-        maxHeight: '60px', overflow: 'hidden',
+        maxHeight: '72px', overflow: 'hidden',
       }}>
         {mode === 'hero' ? (
           <span style={{ fontStyle: 'italic' }}>📄 全文内容</span>
@@ -133,7 +142,7 @@ const ImageGenPanel: FC<ImageGenPanelProps> = ({
 
       {/* Style selector */}
       <div>
-        <label style={{ fontSize: T.fontSizeXs, color: T.colorTextSecondary, fontWeight: 600, marginBottom: '4px', display: 'block' }}>
+        <label style={{ fontSize: T.fontSizeXs, color: T.colorTextSecondary, fontWeight: 600, marginBottom: '6px', display: 'block' }}>
           风格
         </label>
         <div style={{ display: 'flex', alignItems: 'center', gap: T.spacingMd }}>
@@ -141,6 +150,7 @@ const ImageGenPanel: FC<ImageGenPanelProps> = ({
             {STYLES.map(s => (
               <button
                 key={s.id}
+                type="button"
                 className={`neu-mood-item${style === s.id ? ' selected' : ''}`}
                 onClick={() => setStyle(s.id)}
                 title={s.label}
@@ -149,7 +159,7 @@ const ImageGenPanel: FC<ImageGenPanelProps> = ({
               </button>
             ))}
           </div>
-          <span style={{ fontSize: T.fontSizeSm, color: T.colorTextSecondary, whiteSpace: 'nowrap' }}>
+          <span style={{ fontSize: T.fontSizeSm, color: T.colorTextSecondary, fontWeight: 500, whiteSpace: 'nowrap' }}>
             {STYLES.find(s => s.id === style)?.label}
           </span>
         </div>
@@ -157,14 +167,21 @@ const ImageGenPanel: FC<ImageGenPanelProps> = ({
 
       {/* Generate prompt button */}
       <button
+        type="button"
+        className={!isLoading ? 'editor-btn' : ''}
         onClick={handleGenPrompt}
         disabled={isLoading}
         style={{
-          padding: `${T.spacingSm} ${T.spacingMd}`,
-          background: T.colorBg, border: `1px solid ${T.colorBorderLight}`,
-          borderRadius: T.radiusSm, fontSize: T.fontSizeSm,
-          fontFamily: T.fontSans, color: T.colorText,
-          cursor: isLoading ? 'wait' : 'pointer', boxShadow: T.shadowBtn,
+          padding: `${T.spacingMd} ${T.spacingXl}`,
+          background: T.lgPillBg,
+          backdropFilter: T.lgPillBlur,
+          WebkitBackdropFilter: T.lgPillBlur,
+          border: 'none', borderRadius: T.radiusPill,
+          fontSize: T.fontSizeSm, fontWeight: 700,
+          fontFamily: T.fontSans, color: T.colorAccent,
+          cursor: isLoading ? 'wait' : 'pointer',
+          boxShadow: T.lgPillShadow,
+          opacity: isLoading ? 0.65 : 1,
         }}
       >
         {promptLoading ? '✨ 生成提示词中…' : '✨ 第一步：生成提示词'}
@@ -176,13 +193,13 @@ const ImageGenPanel: FC<ImageGenPanelProps> = ({
           value={prompt}
           onChange={e => setPrompt(e.target.value)}
           rows={3}
+          className="rounded-[1rem]"
           style={{
             width: '100%', boxSizing: 'border-box',
-            padding: T.spacingSm, background: T.colorBg,
-            border: `1px solid ${T.colorBorderLight}`,
-            borderRadius: T.radiusSm, fontSize: T.fontSizeSm,
+            padding: `${T.spacingMd} ${T.spacingLg}`, background: T.lgInputBg,
+            border: 'none', borderRadius: '1rem', fontSize: T.fontSizeSm,
             fontFamily: T.fontSans, color: T.colorText,
-            boxShadow: T.shadowInset, resize: 'vertical',
+            boxShadow: T.shadowInset, resize: 'vertical', outline: 'none',
           }}
         />
       )}
@@ -190,22 +207,23 @@ const ImageGenPanel: FC<ImageGenPanelProps> = ({
       {/* Filename */}
       {prompt && (
         <div>
-          <label style={{ fontSize: T.fontSizeXs, color: T.colorTextSecondary, fontWeight: 600, marginBottom: '4px', display: 'block' }}>
+          <label style={{ fontSize: T.fontSizeXs, color: T.colorTextSecondary, fontWeight: 600, marginBottom: '6px', display: 'block' }}>
             文件名
           </label>
           {mode === 'hero' ? (
-            <span style={{ fontSize: T.fontSizeSm, color: T.colorTextMuted }}>{filename}</span>
+            <span style={{ fontSize: T.fontSizeSm, color: T.colorTextMuted, fontFamily: T.fontMono }}>{filename}</span>
           ) : (
             <input
               value={filename}
               onChange={e => setFilename(e.target.value)}
+              className="rounded-[1rem]"
               style={{
                 width: '100%', boxSizing: 'border-box',
-                padding: `${T.spacingXs} ${T.spacingSm}`,
-                background: T.colorBg, border: `1px solid ${T.colorBorderLight}`,
-                borderRadius: T.radiusSm, fontSize: T.fontSizeSm,
+                padding: `${T.spacingMd} ${T.spacingLg}`,
+                background: T.lgInputBg, border: 'none',
+                borderRadius: '1rem', fontSize: T.fontSizeSm,
                 fontFamily: T.fontMono, color: T.colorText,
-                boxShadow: T.shadowInset,
+                boxShadow: T.shadowInset, outline: 'none',
               }}
             />
           )}
@@ -215,14 +233,21 @@ const ImageGenPanel: FC<ImageGenPanelProps> = ({
       {/* Generate image button */}
       {prompt && (
         <button
+          type="button"
+          className={!isLoading && prompt ? 'editor-btn' : ''}
           onClick={handleGenImage}
           disabled={isLoading || !prompt}
           style={{
-            padding: `${T.spacingSm} ${T.spacingMd}`,
-            background: T.colorBg, border: `1px solid ${T.colorBorderLight}`,
-            borderRadius: T.radiusSm, fontSize: T.fontSizeSm,
-            fontFamily: T.fontSans, color: T.colorText,
-            cursor: isLoading ? 'wait' : 'pointer', boxShadow: T.shadowBtn,
+            padding: `${T.spacingMd} ${T.spacingXl}`,
+            background: T.lgPillBg,
+            backdropFilter: T.lgPillBlur,
+            WebkitBackdropFilter: T.lgPillBlur,
+            border: 'none', borderRadius: T.radiusPill,
+            fontSize: T.fontSizeSm, fontWeight: 700,
+            fontFamily: T.fontSans, color: T.colorAccent,
+            cursor: isLoading ? 'wait' : 'pointer',
+            boxShadow: T.lgPillShadow,
+            opacity: isLoading ? 0.65 : 1,
           }}
         >
           {imageLoading ? '🎨 生成图片中…' : '🎨 第二步：生成图片'}
@@ -234,13 +259,19 @@ const ImageGenPanel: FC<ImageGenPanelProps> = ({
         <img
           src={previewUrl}
           alt="Generated preview"
-          style={{ width: '100%', borderRadius: T.radiusSm, boxShadow: T.shadowInset }}
+          className="rounded-[1.25rem]"
+          style={{ width: '100%', borderRadius: '1.25rem', boxShadow: T.shadowInset }}
         />
       )}
 
       {/* Error */}
       {error && (
-        <div style={{ fontSize: T.fontSizeSm, color: T.colorError, padding: T.spacingXs }}>
+        <div className="rounded-[1rem]" style={{
+          fontSize: T.fontSizeSm, color: T.colorError,
+          padding: `${T.spacingSm} ${T.spacingMd}`,
+          background: T.colorErrorBg, borderRadius: '1rem',
+          boxShadow: T.shadowInset,
+        }}>
           {error}
         </div>
       )}

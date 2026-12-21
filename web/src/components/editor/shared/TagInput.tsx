@@ -132,16 +132,17 @@ const TagInput: FC<TagInputProps> = ({ tags, allTags, onChange }) => {
           `}</style>
           {/* New tag option */}
           {isNew && (
-            <div style={{ marginBottom: suggestions.length > 0 ? '0.4rem' : 0, paddingBottom: suggestions.length > 0 ? '0.4rem' : 0, borderBottom: suggestions.length > 0 ? '1px solid var(--border-subtle)' : 'none' }}>
+            <div style={{ marginBottom: suggestions.length > 0 ? '0.4rem' : 0, paddingBottom: suggestions.length > 0 ? '0.4rem' : 0, borderBottom: suggestions.length > 0 ? '1px solid var(--lg-rim-bottom)' : 'none' }}>
               <button
+                type="button"
                 onMouseDown={(e) => { e.preventDefault(); addTag(inputValue); closeDropdown(); }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = 'linear-gradient(135deg, #a78bfa33, #818cf833)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = T.lgHoverBg; e.currentTarget.style.transform = 'translateY(-1px)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.background = 'none'; e.currentTarget.style.transform = ''; }}
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: '4px',
                   padding: '4px 12px', background: 'none', border: 'none',
                   cursor: 'pointer', borderRadius: '9999px', fontSize: T.fontSizeXs,
-                  color: '#7c3aed', fontFamily: T.fontSans,
+                  color: 'var(--skill-highlight)', fontWeight: 600, fontFamily: T.fontSans,
                   transition: 'background 150ms ease, transform 150ms ease',
                 }}
               >
@@ -156,8 +157,9 @@ const TagInput: FC<TagInputProps> = ({ tags, allTags, onChange }) => {
               {suggestions.slice(0, 30).map(tag => (
                 <button
                   key={tag}
+                  type="button"
                   onMouseDown={(e) => { e.preventDefault(); addTag(tag); }}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = 'linear-gradient(145deg, var(--neu-gradient-light), var(--neu-gradient-dark))'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = T.lgHoverBg; e.currentTarget.style.transform = 'translateY(-1px)'; }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.transform = ''; }}
                   style={{
                     padding: '4px 12px', background: 'transparent',
@@ -181,15 +183,16 @@ const TagInput: FC<TagInputProps> = ({ tags, allTags, onChange }) => {
     <div ref={containerRef} style={{ position: 'relative', flex: 1, minWidth: '140px' }}>
       <div
         ref={innerRef}
+        className="rounded-[1rem]"
         onClick={() => { setOpen(true); inputRef.current?.focus(); }}
         style={{
           display: 'flex', flexWrap: 'wrap', gap: '4px', alignItems: 'center',
-          padding: (isMobile || isMultiLine) ? '0.4rem 0.75rem' : '0.25rem 0.5rem',
-          borderRadius: '1.5rem',
-          background: T.colorBg,
-          boxShadow: 'inset 2px 2px 4px var(--neu-shadow-dark-strong), inset -2px -2px 4px var(--neu-shadow-light-strong)',
+          padding: (isMobile || isMultiLine) ? '0.45rem 0.75rem' : '0.35rem 0.65rem',
+          borderRadius: '1rem',
+          background: T.lgInputBg,
+          boxShadow: T.shadowInset,
           cursor: 'text',
-          minHeight: '2.2rem',
+          minHeight: '2.35rem',
         }}
       >
         {tags.map(tag => {
@@ -200,23 +203,21 @@ const TagInput: FC<TagInputProps> = ({ tags, allTags, onChange }) => {
               data-chip
               onMouseEnter={(e) => {
                 const el = e.currentTarget as HTMLSpanElement;
-                el.style.background = isNewTag ? 'linear-gradient(135deg, #a78bfa44, #818cf844)' : 'linear-gradient(145deg, var(--neu-gradient-light), var(--neu-gradient-dark))';
-                el.style.boxShadow = isNewTag ? '0 0 0 1px #a78bfa66' : 'none';
+                el.style.background = isNewTag ? 'color-mix(in srgb, var(--skill-highlight) 18%, transparent)' : T.lgHoverBg;
                 el.style.transform = 'translateY(-1px)';
               }}
               onMouseLeave={(e) => {
                 const el = e.currentTarget as HTMLSpanElement;
-                el.style.background = isNewTag ? 'linear-gradient(135deg, #a78bfa22, #818cf822)' : 'transparent';
-                el.style.boxShadow = isNewTag ? '0 0 0 1px #a78bfa44' : 'none';
+                el.style.background = isNewTag ? 'color-mix(in srgb, var(--skill-highlight) 12%, transparent)' : 'transparent';
                 el.style.transform = '';
               }}
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: '3px',
-                padding: '2px 8px', borderRadius: '9999px',
+                padding: '2px 9px', borderRadius: '9999px',
                 fontSize: T.fontSizeXs, fontWeight: 500,
-                background: isNewTag ? 'linear-gradient(135deg, #a78bfa22, #818cf822)' : 'transparent',
-                color: isNewTag ? '#7c3aed' : 'var(--text-secondary)',
-                boxShadow: isNewTag ? '0 0 0 1px #a78bfa44' : 'none',
+                background: isNewTag ? 'color-mix(in srgb, var(--skill-highlight) 12%, transparent)' : 'transparent',
+                color: isNewTag ? 'var(--skill-highlight)' : 'var(--text-secondary)',
+                boxShadow: isNewTag ? '0 0 0 1px color-mix(in srgb, var(--skill-highlight) 36%, transparent)' : 'none',
                 transition: 'transform 150ms ease, background 150ms ease, box-shadow 150ms ease',
                 cursor: 'default',
               }}

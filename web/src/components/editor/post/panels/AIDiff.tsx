@@ -15,31 +15,44 @@ const AIDiffPanel: FC<AIDiffPanelProps> = ({
   originalText, suggestedText, isStreaming, position, onAccept, onReject, onCancel,
 }) => {
   return (
-    <div style={{
-      position: 'absolute', top: position.top, left: position.left,
-      background: T.colorBg, border: `1px solid ${T.colorBorder}`,
-      borderRadius: T.radiusMd, boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
-      width: '400px', maxHeight: '300px', zIndex: 1500,
-      fontFamily: T.fontSans, fontSize: T.fontSizeSm,
-      display: 'flex', flexDirection: 'column',
-    }}>
-      {/* Diff content */}
-      <div style={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'auto' }}>
-        <div style={{
+    <div
+      className="rounded-[1.75rem]"
+      style={{
+        position: 'absolute', top: position.top, left: position.left,
+        background: T.lgSurfaceStrong,
+        backdropFilter: T.lgModalBlur,
+        WebkitBackdropFilter: T.lgModalBlur,
+        border: 'none',
+        borderRadius: '1.75rem',
+        boxShadow: T.lgModalShadow,
+        width: '440px', maxWidth: '92vw', maxHeight: '320px', zIndex: 1500,
+        padding: T.spacingMd,
+        fontFamily: T.fontSans, fontSize: T.fontSizeSm,
+        display: 'flex', flexDirection: 'column', gap: T.spacingMd,
+        overflow: 'hidden',
+      }}
+    >
+      {/* Diff content — two borderless recessed G2 wells (theme-safe) */}
+      <div style={{ display: 'flex', gap: T.spacingSm, flex: 1, minHeight: 0, overflow: 'hidden' }}>
+        <div className="rounded-[1.15rem]" style={{
           flex: 1, padding: T.spacingMd,
-          background: '#fef2f2', borderRight: `1px solid ${T.colorBorderLight}`,
+          borderRadius: '1.15rem',
+          background: 'color-mix(in srgb, var(--easter-egg-found) 12%, var(--neu-bg))',
+          boxShadow: T.shadowInset,
           fontSize: T.fontSizeXs, fontFamily: T.fontMono,
           whiteSpace: 'pre-wrap', wordBreak: 'break-word',
-          color: T.colorError, maxHeight: '200px', overflow: 'auto',
+          color: T.colorText, maxHeight: '210px', overflow: 'auto',
         }}>
           {originalText}
         </div>
-        <div style={{
+        <div className="rounded-[1.15rem]" style={{
           flex: 1, padding: T.spacingMd,
-          background: '#f0fdf4',
+          borderRadius: '1.15rem',
+          background: 'color-mix(in srgb, var(--archive-cell-dark) 14%, var(--neu-bg))',
+          boxShadow: T.shadowInset,
           fontSize: T.fontSizeXs, fontFamily: T.fontMono,
           whiteSpace: 'pre-wrap', wordBreak: 'break-word',
-          color: '#166534', maxHeight: '200px', overflow: 'auto',
+          color: T.colorText, maxHeight: '210px', overflow: 'auto',
         }}>
           {suggestedText}
           {isStreaming && <span style={{ opacity: 0.5 }}>▊</span>}
@@ -49,18 +62,17 @@ const AIDiffPanel: FC<AIDiffPanelProps> = ({
       {/* Actions */}
       <div style={{
         display: 'flex', justifyContent: 'flex-end', gap: T.spacingSm,
-        padding: T.spacingSm, borderTop: `1px solid ${T.colorBorderLight}`,
       }}>
         {isStreaming ? (
-          <button onClick={onCancel} style={btnStyle(T.colorTextSecondary, T.colorBorder)}>
+          <button type="button" className="editor-btn" onClick={onCancel} style={pillBtnStyle(false)}>
             Cancel
           </button>
         ) : (
           <>
-            <button onClick={onReject} style={btnStyle(T.colorTextSecondary, T.colorBorder)}>
+            <button type="button" className="editor-btn" onClick={onReject} style={pillBtnStyle(false)}>
               Reject
             </button>
-            <button onClick={onAccept} style={btnStyle(T.colorBg, T.colorAccent, true)}>
+            <button type="button" className="editor-btn" onClick={onAccept} style={pillBtnStyle(true)}>
               Accept
             </button>
           </>
@@ -70,17 +82,21 @@ const AIDiffPanel: FC<AIDiffPanelProps> = ({
   );
 };
 
-function btnStyle(color: string, border: string, filled = false): React.CSSProperties {
+function pillBtnStyle(primary: boolean): React.CSSProperties {
   return {
-    padding: `2px ${T.spacingSm}`,
-    background: filled ? border : 'none',
-    color,
-    border: filled ? 'none' : `1px solid ${border}`,
-    borderRadius: T.radiusSm, fontSize: T.fontSizeXs,
-    cursor: 'pointer', fontWeight: 500,
+    padding: `${T.spacingXs} ${T.spacingXl}`,
+    background: primary ? T.lgPillBg : T.lgInputBg,
+    backdropFilter: primary ? T.lgPillBlur : undefined,
+    WebkitBackdropFilter: primary ? T.lgPillBlur : undefined,
+    color: primary ? T.colorAccent : T.colorTextSecondary,
+    border: 'none',
+    borderRadius: T.radiusPill,
+    fontSize: T.fontSizeXs,
+    boxShadow: primary ? T.lgPillShadow : T.shadowBtn,
+    cursor: 'pointer',
+    fontWeight: primary ? 700 : 500,
+    transition: `all ${T.transitionFast}`,
   };
 }
-
-const EDITOR_TOKENS_SPACING_SM = '0.375rem';
 
 export default AIDiffPanel;

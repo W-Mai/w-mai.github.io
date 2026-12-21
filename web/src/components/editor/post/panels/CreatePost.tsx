@@ -152,39 +152,70 @@ const CreatePostModal: FC<CreatePostModalProps> = ({
   if (!isOpen) return null;
 
   const inputStyle = (hasError: boolean): React.CSSProperties => ({
-    width: '100%', padding: `${T.spacingSm} ${T.spacingMd}`,
-    border: `1px solid ${hasError ? T.colorError : T.colorBorder}`,
-    borderRadius: T.radiusSm, fontSize: T.fontSizeSm,
+    width: '100%', padding: `${T.spacingMd} ${T.spacingLg}`,
+    border: 'none',
+    background: T.lgInputBg, color: T.colorText,
+    borderRadius: '1rem', fontSize: T.fontSizeSm,
+    boxShadow: hasError ? `${T.shadowInset}, 0 0 0 1.5px ${T.colorError}` : T.shadowInset,
     outline: 'none', boxSizing: 'border-box',
-    transition: `border-color ${T.transitionFast}`,
+    transition: `box-shadow ${T.transitionFast}`,
   });
 
   return createPortal(
     <div
+      className="editor-overlay"
       onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}
       style={{
         position: 'fixed', inset: 0, zIndex: 2000,
-        background: 'rgba(0,0,0,0.3)', display: 'flex',
+        background: T.overlayBg,
+        backdropFilter: T.backdropBlur,
+        WebkitBackdropFilter: T.backdropBlur,
+        display: 'flex',
         alignItems: 'center', justifyContent: 'center',
       }}
     >
-      <div style={{
-        background: T.colorBg, borderRadius: T.radiusLg,
-        boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
-        padding: T.spacingXl, width: '400px',
-        fontFamily: T.fontSans,
-      }}>
-        <div style={{ fontSize: T.fontSizeBase, fontWeight: 600, color: T.colorText, marginBottom: T.spacingLg }}>
-          New Post
+      <div
+        className="editor-panel rounded-[2.25rem]"
+        style={{
+          background: T.lgSurfaceStrong,
+          backdropFilter: T.lgModalBlur,
+          WebkitBackdropFilter: T.lgModalBlur,
+          borderRadius: '2.25rem',
+          boxShadow: T.lgModalShadow,
+          padding: T.spacing2xl, width: '440px', maxWidth: '92vw',
+          fontFamily: T.fontSans,
+        }}
+      >
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          marginBottom: T.spacingLg,
+        }}>
+          <span style={{ fontSize: T.fontSizeBase, fontWeight: 700, color: T.colorAccent }}>
+            ✍️ New Post
+          </span>
+          <button
+            type="button"
+            className="editor-btn"
+            onClick={onCancel}
+            aria-label="Close"
+            style={{
+              background: T.lgInputBg, border: 'none', borderRadius: T.radiusPill,
+              cursor: 'pointer', fontSize: T.fontSizeMd, color: T.colorTextMuted,
+              width: '2.15rem', height: '2.15rem',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              boxShadow: T.shadowBtn,
+            }}
+          >✕</button>
         </div>
 
         {/* Title input */}
-        <label style={{ fontSize: T.fontSizeXs, color: T.colorTextSecondary, fontWeight: 500 }}>
+        <label style={{ fontSize: T.fontSizeXs, color: T.colorTextSecondary, fontWeight: 600 }}>
           Title
         </label>
         <input
           ref={titleRef}
           type="text"
+          className="rounded-[1rem]"
           value={title}
           onChange={(e) => handleTitleChange(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -194,19 +225,23 @@ const CreatePostModal: FC<CreatePostModalProps> = ({
 
         {/* Slug input with AI button */}
         <div style={{ display: 'flex', alignItems: 'center', gap: T.spacingSm, marginBottom: T.spacingXs }}>
-          <label style={{ fontSize: T.fontSizeXs, color: T.colorTextSecondary, fontWeight: 500 }}>
+          <label style={{ fontSize: T.fontSizeXs, color: T.colorTextSecondary, fontWeight: 600 }}>
             Slug
           </label>
           {aiEnabled && title.trim() && (
             <button
+              type="button"
+              className={!aiLoading ? 'editor-btn' : ''}
               onClick={handleAIGenerate}
               disabled={aiLoading}
               title="Use AI to generate slug"
               style={{
-                background: 'none', border: `1px solid ${T.colorBorder}`,
-                borderRadius: T.radiusSm, padding: '0 0.4rem',
-                fontSize: T.fontSizeXs, color: aiLoading ? T.colorTextMuted : T.colorAccent,
-                cursor: aiLoading ? 'wait' : 'pointer', lineHeight: '1.6',
+                background: T.lgInputBg, border: 'none',
+                borderRadius: T.radiusPill, padding: '0.16rem 0.7rem',
+                fontSize: T.fontSizeXs, fontWeight: 600,
+                color: aiLoading ? T.colorTextMuted : T.colorAccent,
+                cursor: aiLoading ? 'wait' : 'pointer',
+                boxShadow: T.shadowBtn,
                 transition: `all ${T.transitionFast}`,
               }}
             >
@@ -216,6 +251,7 @@ const CreatePostModal: FC<CreatePostModalProps> = ({
         </div>
         <input
           type="text"
+          className="rounded-[1rem]"
           value={slug}
           onChange={(e) => handleSlugChange(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -229,13 +265,15 @@ const CreatePostModal: FC<CreatePostModalProps> = ({
             {aiSuggestions.map((s) => (
               <button
                 key={s}
+                type="button"
                 onClick={() => selectSuggestion(s)}
                 style={{
-                  background: slug === s ? T.colorAccent : T.colorBgTertiary,
-                  color: slug === s ? T.colorBg : T.colorTextSecondary,
-                  border: 'none', borderRadius: T.radiusSm,
-                  padding: `0.15rem ${T.spacingMd}`,
-                  fontSize: T.fontSizeXs, fontFamily: T.fontMono,
+                  background: slug === s ? T.lgPillBg : T.lgTrackBg,
+                  color: slug === s ? T.colorAccent : T.colorTextSecondary,
+                  border: 'none', borderRadius: T.radiusPill,
+                  padding: `0.24rem ${T.spacingLg}`,
+                  fontSize: T.fontSizeXs, fontFamily: T.fontMono, fontWeight: slug === s ? 700 : 500,
+                  boxShadow: slug === s ? T.lgPillShadow : T.shadowBtn,
                   cursor: 'pointer', transition: `all ${T.transitionFast}`,
                 }}
               >
@@ -246,39 +284,48 @@ const CreatePostModal: FC<CreatePostModalProps> = ({
         )}
 
         {error && (
-          <div style={{ color: T.colorError, fontSize: T.fontSizeXs, marginTop: T.spacingXs }}>
+          <div style={{ color: T.colorError, fontSize: T.fontSizeXs, marginTop: T.spacingSm }}>
             {error}
           </div>
         )}
 
         {slug && !error && (
-          <div style={{ color: T.colorTextMuted, fontSize: T.fontSizeXs, marginTop: T.spacingXs }}>
+          <div style={{ color: T.colorTextMuted, fontSize: T.fontSizeXs, marginTop: T.spacingSm, fontFamily: T.fontMono }}>
             /blog/{slug}
           </div>
         )}
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: T.spacingMd, marginTop: T.spacingLg }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: T.spacingMd, marginTop: T.spacingXl }}>
           <button
+            type="button"
+            className="editor-btn"
             onClick={onCancel}
             style={{
-              padding: `${T.spacingSm} ${T.spacingLg}`, background: 'none',
-              border: `1px solid ${T.colorBorder}`, borderRadius: T.radiusSm,
+              padding: `${T.spacingMd} ${T.spacingXl}`, background: T.lgInputBg,
+              border: 'none', borderRadius: T.radiusPill,
               fontSize: T.fontSizeSm, color: T.colorTextSecondary, cursor: 'pointer',
+              boxShadow: T.shadowBtn,
               transition: `all ${T.transitionFast}`,
             }}
           >
             Cancel
           </button>
           <button
+            type="button"
+            className={slug && !error ? 'editor-btn' : ''}
             onClick={handleSubmit}
             disabled={!slug || !!error}
             style={{
-              padding: `${T.spacingSm} ${T.spacingLg}`,
-              background: !slug || error ? T.colorBorder : T.colorAccent,
-              color: !slug || error ? T.colorTextMuted : T.colorBg,
-              border: 'none', borderRadius: T.radiusSm,
-              fontSize: T.fontSizeSm, fontWeight: 500,
+              padding: `${T.spacingMd} ${T.spacing2xl}`,
+              background: !slug || error ? T.lgTrackBg : T.lgPillBg,
+              backdropFilter: !slug || error ? undefined : T.lgPillBlur,
+              WebkitBackdropFilter: !slug || error ? undefined : T.lgPillBlur,
+              color: !slug || error ? T.colorTextMuted : T.colorAccent,
+              border: 'none', borderRadius: T.radiusPill,
+              fontSize: T.fontSizeSm, fontWeight: 700,
+              opacity: !slug || error ? 0.5 : 1,
               cursor: !slug || error ? 'default' : 'pointer',
+              boxShadow: !slug || error ? 'none' : T.lgPillShadow,
               transition: `all ${T.transitionFast}`,
             }}
           >

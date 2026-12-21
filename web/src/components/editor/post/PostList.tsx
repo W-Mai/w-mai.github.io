@@ -60,7 +60,7 @@ const PostList: FC<PostListProps> = ({ posts, selectedSlug, onSelect, onDelete }
     <div style={{ display: 'flex', height: '100%' }}>
       {/* Left sidebar — filter panel */}
       {hasFilters && (
-        <div style={{
+        <div className="editor-scrollbar-hide" style={{
           width: '200px', flexShrink: 0,
           display: 'flex', flexDirection: 'column',
           overflow: 'auto',
@@ -114,10 +114,13 @@ const PostList: FC<PostListProps> = ({ posts, selectedSlug, onSelect, onDelete }
                       className={!active ? 'editor-btn' : ''}
                       onClick={() => toggleTag(tag)}
                       style={{
-                        background: active ? T.lgPillBg : T.colorBg, border: 'none', borderRadius: T.radiusPill,
+                        background: active ? T.lgPillBg : T.lgInputBg,
+                        backdropFilter: active ? T.lgPillBlur : undefined,
+                        WebkitBackdropFilter: active ? T.lgPillBlur : undefined,
+                        border: 'none', borderRadius: T.radiusPill,
                         padding: '4px 12px', fontSize: T.fontSizeXs, cursor: 'pointer',
                         color: active ? T.colorAccent : T.colorTextMuted,
-                        fontWeight: active ? 700 : 400,
+                        fontWeight: active ? 700 : 500,
                         boxShadow: active ? T.lgPillShadow : T.shadowBtn,
                         transition: 'all 0.2s ease',
                       }}
@@ -143,10 +146,13 @@ const PostList: FC<PostListProps> = ({ posts, selectedSlug, onSelect, onDelete }
                       className={!active ? 'editor-btn' : ''}
                       onClick={() => setCategory(cat)}
                       style={{
-                        background: active ? T.lgPillBg : T.colorBg, border: 'none', borderRadius: T.radiusPill,
+                        background: active ? T.lgPillBg : T.lgInputBg,
+                        backdropFilter: active ? T.lgPillBlur : undefined,
+                        WebkitBackdropFilter: active ? T.lgPillBlur : undefined,
+                        border: 'none', borderRadius: T.radiusPill,
                         padding: '4px 12px', fontSize: T.fontSizeXs, cursor: 'pointer',
                         color: active ? T.colorAccent : T.colorTextMuted,
-                        fontWeight: active ? 700 : 400,
+                        fontWeight: active ? 700 : 500,
                         boxShadow: active ? T.lgPillShadow : T.shadowBtn,
                         transition: 'all 0.2s ease',
                       }}
@@ -191,15 +197,16 @@ const PostList: FC<PostListProps> = ({ posts, selectedSlug, onSelect, onDelete }
           <div style={{ display: 'flex', alignItems: 'center', gap: T.spacingLg }}>
             <input
               type="text"
+              className="rounded-full"
               value={filter.searchTerm}
               onChange={(e) => setFilter((f) => ({ ...f, searchTerm: e.target.value }))}
               placeholder="Search posts..."
               style={{
-                flex: 1, padding: `${T.spacingLg} ${T.spacingXl}`,
-                border: 'none', borderRadius: T.radiusMd,
+                flex: 1, padding: `${T.spacingMd} ${T.spacingXl}`,
+                border: 'none', borderRadius: T.radiusPill,
                 fontSize: T.fontSizeMd, outline: 'none', boxSizing: 'border-box',
                 fontFamily: T.fontSans, color: T.colorText,
-                background: T.colorBg, boxShadow: T.shadowInset,
+                background: T.lgInputBg, boxShadow: T.shadowInset,
                 transition: 'box-shadow 0.2s ease',
               }}
             />
@@ -207,11 +214,12 @@ const PostList: FC<PostListProps> = ({ posts, selectedSlug, onSelect, onDelete }
             {!hasFilters && (
               <>
                 <button
+                  type="button"
                   className="editor-btn"
                   onClick={cycleSortField}
                   title={`Sort by ${filter.sortField}`}
                   style={{
-                    background: T.colorBg, border: 'none', borderRadius: T.radiusMd,
+                    background: T.lgInputBg, border: 'none', borderRadius: T.radiusPill,
                     width: '2rem', height: '2rem',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     cursor: 'pointer', color: T.colorTextSecondary,
@@ -222,11 +230,12 @@ const PostList: FC<PostListProps> = ({ posts, selectedSlug, onSelect, onDelete }
                   {SORT_ICONS[filter.sortField]}
                 </button>
                 <button
+                  type="button"
                   className="editor-btn"
                   onClick={toggleSortDir}
                   title={filter.sortDirection === 'asc' ? 'Ascending' : 'Descending'}
                   style={{
-                    background: T.colorBg, border: 'none', borderRadius: T.radiusMd,
+                    background: T.lgInputBg, border: 'none', borderRadius: T.radiusPill,
                     width: '2rem', height: '2rem',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     cursor: 'pointer', color: T.colorTextSecondary,
@@ -271,14 +280,17 @@ const PostList: FC<PostListProps> = ({ posts, selectedSlug, onSelect, onDelete }
                 return (
                   <li
                     key={post.slug}
-                    className={!isSelected ? 'editor-btn' : ''}
+                    className={`rounded-[1.25rem]${!isSelected ? ' editor-btn' : ''}`}
                     onClick={() => onSelect(post.slug)}
                     title={tooltipParts.join('\n')}
                     style={{
                       display: 'flex', alignItems: 'center',
                       padding: `${T.spacingLg} ${T.spacingXl}`,
-                      background: T.colorBg, borderRadius: T.radiusMd,
-                      boxShadow: isSelected ? T.shadowInset : T.shadowBtn,
+                      background: isSelected ? T.lgPillBg : T.lgInputBg,
+                      backdropFilter: isSelected ? T.lgPillBlur : undefined,
+                      WebkitBackdropFilter: isSelected ? T.lgPillBlur : undefined,
+                      borderRadius: '1.25rem',
+                      boxShadow: isSelected ? T.lgPillShadow : T.shadowBtn,
                       cursor: 'pointer',
                       transition: 'all 0.2s ease',
                       animation: 'editorPanelItemIn 0.2s ease both',
@@ -287,8 +299,8 @@ const PostList: FC<PostListProps> = ({ posts, selectedSlug, onSelect, onDelete }
                   >
                     <div style={{
                       flex: 1, minWidth: 0, overflow: 'hidden',
-                      color: isSelected ? T.colorText : T.colorTextSecondary,
-                      fontWeight: isSelected ? 600 : 400,
+                      color: isSelected ? T.colorAccent : T.colorTextSecondary,
+                      fontWeight: isSelected ? 700 : 500,
                       fontSize: T.fontSizeMd,
                     }}>
                       <div style={{
@@ -303,8 +315,9 @@ const PostList: FC<PostListProps> = ({ posts, selectedSlug, onSelect, onDelete }
                         {post.category && (
                           <span style={{
                             fontSize: T.fontSizeXs, color: T.colorTextMuted,
-                            background: T.colorBgTertiary, borderRadius: T.radiusSm,
-                            padding: '1px 6px', whiteSpace: 'nowrap', flexShrink: 0,
+                            background: T.lgTrackBg, borderRadius: T.radiusPill,
+                            padding: '2px 8px', whiteSpace: 'nowrap', flexShrink: 0,
+                            boxShadow: T.shadowInset,
                           }}>
                             {post.category}
                           </span>
@@ -323,17 +336,19 @@ const PostList: FC<PostListProps> = ({ posts, selectedSlug, onSelect, onDelete }
                       </div>
                     </div>
                     <button
+                      type="button"
                       onClick={(e) => { e.stopPropagation(); onDelete(post.slug); }}
                       title={`Delete ${post.slug}`}
                       style={{
                         background: 'none', border: 'none', cursor: 'pointer',
-                        color: 'var(--border-subtle)', fontSize: T.fontSizeSm,
-                        padding: T.spacingMd, flexShrink: 0,
-                        borderRadius: T.radiusSm,
-                        transition: 'color 0.2s ease',
+                        color: T.colorTextMuted, fontSize: T.fontSizeSm,
+                        width: '1.85rem', height: '1.85rem', flexShrink: 0,
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        borderRadius: T.radiusPill,
+                        transition: 'color 0.2s ease, background 0.2s ease',
                       }}
-                      onMouseEnter={(e) => { e.currentTarget.style.color = T.colorError; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--border-subtle)'; }}
+                      onMouseEnter={(e) => { e.currentTarget.style.color = T.colorError; e.currentTarget.style.background = T.lgHoverBg; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.color = T.colorTextMuted; e.currentTarget.style.background = 'none'; }}
                     >
                       ✕
                     </button>

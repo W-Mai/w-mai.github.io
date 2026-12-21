@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, type FC } from 'react';
+import { createPortal } from 'react-dom';
 import AssetPanel from './panels/Asset';
 import AttachmentPanel from './panels/Attachment';
 import PostAttachments from './panels/PostAttachments';
@@ -612,19 +613,23 @@ const LiveEditor: FC = () => {
           justify-content: center;
           gap: ${T.spacingSm};
           width: 100%;
-          padding: ${T.spacingSm} ${T.spacingMd};
+          padding: 0.55rem 1rem;
           border: none;
           border-radius: 9999px;
+          corner-shape: round;
           font-size: ${T.fontSizeSm};
+          font-weight: 500;
           color: var(--text-secondary);
-          background: var(--neu-bg);
+          background: ${T.lgInputBg};
           cursor: pointer;
           box-shadow: ${T.shadowBtn};
-          transition: all ${T.transitionFast};
+          transition: box-shadow ${T.transitionFast}, color ${T.transitionFast}, transform ${T.transitionFast}, background ${T.transitionFast};
         }
         .editor-btn-pill:hover {
+          color: var(--text-heading);
+          background: ${T.lgHoverBg};
           box-shadow: ${T.shadowBtnHover};
-          transform: translateY(1px);
+          transform: translateY(-1px);
         }
         .editor-btn-pill:active {
           box-shadow: ${T.shadowInset};
@@ -633,126 +638,180 @@ const LiveEditor: FC = () => {
         .editor-tab-bar {
           display: inline-flex;
           align-items: center;
-          gap: 0.25em;
-          padding: 0.4em;
+          gap: 0.25rem;
+          padding: 0.35rem;
           border-radius: 9999px;
-          box-shadow: inset 2px 2px 5px var(--neu-shadow-dark-strong),
-                      inset -2px -2px 5px var(--neu-shadow-light-strong);
+          corner-shape: round;
+          background: ${T.lgTrackBg};
+          box-shadow:
+            inset 2px 2px 5px var(--neu-shadow-dark-strong),
+            inset -2px -2px 5px var(--neu-shadow-light-strong),
+            0 1px 0 var(--lg-rim-top);
         }
         .editor-tab {
-          padding: 0.45em 1.1em;
+          position: relative;
+          overflow: hidden;
+          padding: 0.48rem 0.9rem;
           color: var(--text-secondary);
           border: none;
           border-radius: 9999px;
-          font-size: 0.75em;
+          corner-shape: round;
+          font-size: ${T.fontSizeSm};
           font-weight: 500;
           cursor: pointer;
           white-space: nowrap;
           background: transparent;
           box-shadow: none;
-          transition: background 200ms ease, box-shadow 200ms ease, color 200ms ease, transform 200ms ease;
+          transition: background 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         .editor-tab:hover:not(.active) {
-          color: var(--text-primary);
-          background: linear-gradient(145deg, var(--neu-gradient-light), var(--neu-gradient-dark));
-          transform: translateY(-1px);
+          color: var(--text-heading);
+          background: ${T.lgHoverBg};
+        }
+        .editor-tab:active:not(.active) {
+          transform: scale(0.97);
         }
         .editor-tab.active {
           color: var(--text-heading);
           font-weight: 700;
           background: ${T.lgPillBg};
+          backdrop-filter: ${T.lgPillBlur};
+          -webkit-backdrop-filter: ${T.lgPillBlur};
           box-shadow: ${T.lgPillShadow};
         }
-        /* Settings panel — collapsible inset container */
+        .editor-tab.active::before {
+          content: '';
+          position: absolute;
+          inset: 2px 10px auto 10px;
+          height: 36%;
+          border-radius: 9999px;
+          background: linear-gradient(180deg, var(--lg-pill-glint), transparent);
+          pointer-events: none;
+          opacity: 0.72;
+        }
+        /* Settings panel — collapsible recessed G2 well */
         .editor-settings-body {
           padding: ${T.spacingXl};
-          margin-top: ${T.spacingSm};
-          border-radius: ${T.radiusMd};
-          box-shadow: ${T.shadowInset};
+          margin-top: ${T.spacingMd};
+          border-radius: 1.5rem;
+          corner-shape: var(--corner-shape-g2);
+          background: ${T.lgTrackBg};
+          box-shadow: ${T.shadowInset}, 0 1px 0 var(--lg-rim-top);
           display: flex;
           flex-direction: column;
-          gap: ${T.spacingMd};
+          gap: ${T.spacingLg};
         }
         .editor-settings-label {
           font-size: ${T.fontSizeXs};
+          font-weight: 600;
           color: var(--text-muted);
-          margin-bottom: ${T.spacingXs};
+          margin-bottom: ${T.spacingSm};
           user-select: none;
         }
         .editor-settings-row {
           display: flex;
           gap: ${T.spacingSm};
         }
-        /* Option chip — toggle button inside settings (font/size/indent) */
+        /* Recessed pill groove for segmented option rows */
+        .editor-settings-track {
+          display: flex;
+          gap: 0.25rem;
+          padding: 0.3rem;
+          border-radius: 9999px;
+          corner-shape: round;
+          background: ${T.lgTrackBg};
+          box-shadow:
+            inset 2px 2px 5px var(--neu-shadow-dark-strong),
+            inset -2px -2px 5px var(--neu-shadow-light-strong),
+            0 1px 0 var(--lg-rim-top);
+        }
+        /* Option chip — Apple Liquid Glass segmented pill */
         .editor-option-chip {
           flex: 1;
-          padding: ${T.spacingXs} ${T.spacingSm};
+          padding: 0.36rem 0.65rem;
           border: none;
-          border-radius: ${T.radiusSm};
+          border-radius: 9999px;
+          corner-shape: round;
           font-size: ${T.fontSizeXs};
           cursor: pointer;
           color: var(--text-secondary);
-          font-weight: 400;
+          font-weight: 500;
           background: transparent;
           box-shadow: none;
-          transition: all ${T.transitionFast};
+          transition: background 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms ease;
         }
         .editor-option-chip.active {
           color: var(--text-heading);
           font-weight: 700;
           background: ${T.lgPillBg};
+          backdrop-filter: ${T.lgPillBlur};
+          -webkit-backdrop-filter: ${T.lgPillBlur};
           box-shadow: ${T.lgPillShadow};
         }
         .editor-option-chip:hover:not(.active) {
-          box-shadow: ${T.shadowBtnHover};
-          transform: translateY(1px);
+          color: var(--text-heading);
+          background: ${T.lgHoverBg};
         }
-        /* Color swatch — circular color picker button */
+        /* Color swatch — borderless circular color button with optical halo */
         .editor-color-swatch {
           width: 24px;
           height: 24px;
           border-radius: 50%;
-          border: 2px solid transparent;
+          corner-shape: round;
+          border: none;
           cursor: pointer;
           padding: 0;
           flex-shrink: 0;
-          transition: border-color ${T.transitionFast};
+          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+          transition: transform ${T.transitionFast}, box-shadow ${T.transitionFast};
+        }
+        .editor-color-swatch:hover {
+          transform: scale(1.1);
         }
         .editor-color-swatch.active {
-          border-color: var(--text-primary);
+          transform: scale(1.12);
+          box-shadow: 0 0 0 2px var(--neu-bg), 0 0 0 4px var(--text-heading);
         }
         /* Hex color input */
         .editor-hex-input {
-          width: 72px;
-          padding: ${T.spacingXs} ${T.spacingSm};
+          width: 78px;
+          padding: 0.32rem 0.65rem;
           border: none;
-          border-radius: ${T.radiusSm};
+          border-radius: 9999px;
+          corner-shape: round;
           font-size: ${T.fontSizeXs};
           color: var(--text-primary);
-          background: var(--neu-bg);
+          background: ${T.lgInputBg};
           box-shadow: ${T.shadowInset};
           outline: none;
           font-family: ${T.fontMono};
         }
         /* Small reset button */
         .editor-btn-sm {
-          padding: ${T.spacingXs} ${T.spacingLg};
+          padding: 0.35rem 0.95rem;
           border: none;
-          border-radius: ${T.radiusSm};
+          border-radius: 9999px;
+          corner-shape: round;
           font-size: ${T.fontSizeXs};
+          font-weight: 500;
           color: var(--text-secondary);
-          background: var(--neu-bg);
+          background: ${T.lgInputBg};
           cursor: pointer;
           box-shadow: ${T.shadowBtn};
           transition: all ${T.transitionFast};
         }
         .editor-btn-sm:hover {
+          color: var(--text-heading);
           box-shadow: ${T.shadowBtnHover};
-          transform: translateY(1px);
+          transform: translateY(-1px);
         }
         .editor-btn-sm:active {
           box-shadow: ${T.shadowInset};
           transform: translateY(0);
+        }
+        .editor-file-tab-hover:hover {
+          color: var(--text-heading) !important;
+          background: ${T.lgHoverBg} !important;
         }
         .editor-scrollbar-hide::-webkit-scrollbar { display: none; }
         .editor-scrollbar-hide { scrollbar-width: none; }
@@ -833,26 +892,31 @@ const LiveEditor: FC = () => {
           <div style={{ flex: 1 }} />
           {state.selectedSlug && (
             <button
-              className="editor-btn"
+              type="button"
+              className={state.isDirty && !state.isLoading ? 'editor-btn' : ''}
               onClick={handleSave}
               disabled={!state.isDirty || state.isLoading}
               style={{
                 padding: `${T.spacingSm} ${T.spacingXl}`,
                 minWidth: '5rem',
-                background: state.isDirty ? T.colorAccent : T.colorBg,
-                color: state.isDirty ? '#ffffff' : T.colorTextMuted,
+                background: state.isDirty ? T.lgPillBg : T.lgTrackBg,
+                backdropFilter: state.isDirty ? T.lgPillBlur : undefined,
+                WebkitBackdropFilter: state.isDirty ? T.lgPillBlur : undefined,
+                color: state.isDirty ? T.colorAccent : T.colorTextMuted,
                 border: 'none', borderRadius: T.radiusPill,
-                fontSize: T.fontSizeMd, fontWeight: 600,
+                fontSize: T.fontSizeMd, fontWeight: state.isDirty ? 700 : 600,
                 cursor: state.isDirty ? 'pointer' : 'default',
+                opacity: state.isDirty ? 1 : 0.6,
                 transition: `all 0.2s ease`,
-                boxShadow: state.isDirty ? T.shadowBtn : 'none',
+                boxShadow: state.isDirty ? T.lgPillShadow : 'none',
               }}
             >
               {state.isLoading ? 'Saving...' : 'Save'}
             </button>
           )}
           <button
-            className="editor-btn"
+            type="button"
+            className={gitPending.length > 0 && !gitCommitting ? 'editor-btn' : ''}
             onClick={handleGitCommit}
             disabled={gitCommitting || gitPending.length === 0}
             title={gitPending.length > 0
@@ -861,16 +925,14 @@ const LiveEditor: FC = () => {
             style={{
               padding: `${T.spacingSm} ${T.spacingXl}`,
               minWidth: '7rem',
-              background: gitPending.length === 0 ? T.colorBg
-                : gitCommitting ? T.colorBg : '#059669',
-              color: gitPending.length === 0 ? T.colorTextMuted
-                : gitCommitting ? T.colorTextMuted : '#fff',
+              background: gitPending.length === 0 || gitCommitting ? T.lgTrackBg : '#059669',
+              color: gitPending.length === 0 || gitCommitting ? T.colorTextMuted : '#fff',
               border: 'none', borderRadius: T.radiusPill,
               fontSize: T.fontSizeMd, fontWeight: 600,
               cursor: gitPending.length === 0 || gitCommitting ? 'default' : 'pointer',
               transition: `all 0.2s ease`,
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: T.spacingSm,
-              opacity: gitPending.length === 0 ? 0.5 : 1,
+              opacity: gitPending.length === 0 ? 0.55 : 1,
               boxShadow: gitPending.length > 0 && !gitCommitting ? T.shadowBtn : 'none',
             }}
           >
@@ -919,18 +981,27 @@ const LiveEditor: FC = () => {
           </button>
         </div>
 
-        {/* Error banner */}
+        {/* Error banner — borderless G2 recessed banner */}
         {state.error && (
-          <div style={{
+          <div className="rounded-[1.25rem]" style={{
             display: 'flex', alignItems: 'center', gap: T.spacingMd,
+            margin: '0.5rem 0.75rem 0',
             padding: `${T.spacingMd} ${T.spacingXl}`,
+            borderRadius: '1.25rem',
             background: T.colorErrorBg, color: T.colorError,
-            fontSize: T.fontSizeMd, borderBottom: `1px solid ${T.colorError}`,
+            fontSize: T.fontSizeMd, border: 'none',
+            boxShadow: T.shadowInset,
           }}>
             <span style={{ flex: 1 }}>{state.error}</span>
             <button
+              type="button"
               onClick={dismissError}
-              style={{ background: 'none', border: 'none', color: T.colorError, cursor: 'pointer', fontSize: T.fontSizeBase }}
+              style={{
+                background: 'none', border: 'none', borderRadius: T.radiusPill,
+                color: T.colorError, cursor: 'pointer', fontSize: T.fontSizeBase,
+                width: '1.75rem', height: '1.75rem',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+              }}
             >×</button>
           </div>
         )}
@@ -1040,19 +1111,31 @@ const LiveEditor: FC = () => {
         onInsertBlock={(syntax) => editorRef.current?.insertText(syntax)}
       />
 
-      {/* AI Image Generation Panel (from context menu) */}
-      {imageGenContext && state.selectedSlug && (
-        <div style={{
-          position: 'fixed', inset: 0, zIndex: 2000,
-          background: 'var(--editor-overlay-bg, rgba(0,0,0,0.3))',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }} onClick={(e) => { if (e.target === e.currentTarget) setImageGenContext(null); }}>
-          <div style={{
-            background: T.colorBg, borderRadius: '2rem',
-            boxShadow: T.shadowRaised,
-            width: '480px', maxWidth: '95vw', maxHeight: '90vh',
-            overflowY: 'auto',
-          }}>
+      {/* AI Image Generation Panel (from context menu) — portaled Apple Liquid Glass */}
+      {imageGenContext && state.selectedSlug && createPortal(
+        <div
+          className="editor-overlay"
+          style={{
+            position: 'fixed', inset: 0, zIndex: 2000,
+            background: T.overlayBg,
+            backdropFilter: T.backdropBlur,
+            WebkitBackdropFilter: T.backdropBlur,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}
+          onClick={(e) => { if (e.target === e.currentTarget) setImageGenContext(null); }}
+        >
+          <div
+            className="editor-panel rounded-[2.25rem]"
+            style={{
+              background: T.lgSurfaceStrong,
+              backdropFilter: T.lgModalBlur,
+              WebkitBackdropFilter: T.lgModalBlur,
+              borderRadius: '2.25rem',
+              boxShadow: T.lgModalShadow,
+              width: '480px', maxWidth: '95vw', maxHeight: '90vh',
+              overflowY: 'auto',
+            }}
+          >
             <ImageGenPanel
               mode="inline"
               slug={state.selectedSlug}
@@ -1064,7 +1147,8 @@ const LiveEditor: FC = () => {
               onClose={() => setImageGenContext(null)}
             />
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
       {/* Inline sticker grid picker (from autocomplete) */}
@@ -1107,34 +1191,28 @@ const LiveEditor: FC = () => {
         />
       )}
 
-      {/* File Panel Overlay */}
-      {showFilePanel && (
+      {/* File Panel Overlay — portaled above sticky Header (zIndex: 2000) */}
+      {showFilePanel && createPortal(
         <div
           className={`editor-overlay${filePanelClosing ? ' closing' : ''}`}
+          onClick={() => closeFilePanel()}
           style={{
-            position: 'fixed', inset: 0, zIndex: 50,
+            position: 'fixed', inset: 0, zIndex: 2000,
+            background: T.overlayBg,
+            backdropFilter: T.backdropBlur,
+            WebkitBackdropFilter: T.backdropBlur,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}
         >
-          {/* Liquid Glass overlay backdrop */}
           <div
-            onClick={() => closeFilePanel()}
-            style={{
-              position: 'absolute', inset: 0,
-              background: 'var(--overlay-bg)',
-              backdropFilter: 'blur(10px)',
-              WebkitBackdropFilter: 'blur(10px)',
-            }}
-          />
-          <div
-            className={`editor-panel${filePanelClosing ? ' closing' : ''}`}
+            className={`editor-panel rounded-[2.75rem]${filePanelClosing ? ' closing' : ''}`}
             onClick={(e) => e.stopPropagation()}
             style={{
               position: 'relative', zIndex: 1,
               width: '840px', maxWidth: '92vw', height: sidebarTab === 'attachments' ? '82dvh' : '70vh', maxHeight: '90dvh',
               background: T.lgSurfaceStrong,
-              backdropFilter: 'blur(24px) saturate(195%)',
-              WebkitBackdropFilter: 'blur(24px) saturate(195%)',
+              backdropFilter: T.lgModalBlur,
+              WebkitBackdropFilter: T.lgModalBlur,
               borderRadius: '2.75rem',
               boxShadow: T.lgModalShadow,
               display: 'flex', flexDirection: 'column',
@@ -1149,25 +1227,28 @@ const LiveEditor: FC = () => {
               {/* Liquid Glass tab switcher */}
               <div style={{
                 flex: '1 1 18rem', minWidth: 0, overflowX: 'auto', display: 'flex', gap: T.spacingSm,
-                background: 'color-mix(in srgb, var(--neu-bg) 68%, transparent)', borderRadius: T.radiusPill,
+                background: T.lgTrackBg, borderRadius: T.radiusPill,
                 padding: '6px',
-                boxShadow: T.shadowInset,
+                boxShadow: `${T.shadowInset}, 0 1px 0 var(--lg-rim-top)`,
               }}>
                 {(['posts', 'assets', 'attachments'] as const).map((tab) => (
                   <button
                     key={tab}
-                    className={sidebarTab !== tab ? 'editor-btn' : ''}
+                    type="button"
+                    className={sidebarTab !== tab ? 'editor-file-tab-hover' : ''}
                     onClick={() => setSidebarTab(tab)}
                     style={{
                       flex: 1, padding: `${T.spacingMd} ${T.spacingLg}`,
                       background: sidebarTab === tab ? T.lgPillBg : 'transparent',
+                      backdropFilter: sidebarTab === tab ? T.lgPillBlur : undefined,
+                      WebkitBackdropFilter: sidebarTab === tab ? T.lgPillBlur : undefined,
                       border: 'none', borderRadius: T.radiusPill,
                       fontSize: T.fontSizeMd, fontWeight: sidebarTab === tab ? 700 : 500,
                       letterSpacing: '0.02em', whiteSpace: 'nowrap',
                       color: sidebarTab === tab ? T.colorAccent : T.colorTextMuted,
                       cursor: 'pointer',
                       boxShadow: sidebarTab === tab ? T.lgPillShadow : 'none',
-                      transition: `all 0.25s ease`,
+                      transition: `all 0.2s ease`,
                     }}
                   >
                     {tab === 'posts' ? '📝 Posts' : tab === 'assets' ? '🖼 Assets' : '📎 全局附件'}
@@ -1177,11 +1258,12 @@ const LiveEditor: FC = () => {
 
               {/* Action buttons — circular glass/ceramic pills */}
               <button
+                type="button"
                 className="editor-btn"
                 onClick={() => { closeFilePanel(); setShowCreateModal(true); }}
                 title="New post"
                 style={{
-                  background: T.colorBg, border: 'none', borderRadius: T.radiusPill,
+                  background: T.lgInputBg, border: 'none', borderRadius: T.radiusPill,
                   cursor: 'pointer', fontSize: T.fontSizeLg, color: T.colorTextSecondary,
                   width: '2.25rem', height: '2.25rem',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -1195,11 +1277,12 @@ const LiveEditor: FC = () => {
                 +
               </button>
               <button
+                type="button"
                 className="editor-btn"
                 onClick={() => closeFilePanel()}
                 aria-label="关闭文件面板"
                 style={{
-                  background: T.colorBg, border: 'none', borderRadius: T.radiusPill,
+                  background: T.lgInputBg, border: 'none', borderRadius: T.radiusPill,
                   cursor: 'pointer', color: T.colorTextMuted, fontSize: T.fontSizeLg, marginLeft: 'auto',
                   width: '2.25rem', height: '2.25rem',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -1217,9 +1300,9 @@ const LiveEditor: FC = () => {
               flex: 1, minHeight: 0, overflow: 'hidden',
               padding: '0 clamp(1rem, 4vw, 2rem) clamp(1rem, 4vw, 2rem)',
             }}>
-              <div style={{
-                background: T.colorBg, borderRadius: T.radiusLg,
-                boxShadow: T.shadowInset,
+              <div className="rounded-[1.75rem]" style={{
+                background: T.lgTrackBg, borderRadius: T.radiusLg,
+                boxShadow: `${T.shadowInset}, 0 1px 0 var(--lg-rim-top)`,
                 overflow: 'hidden', height: '100%',
               }}>
                 {sidebarTab === 'posts' ? (
@@ -1243,7 +1326,8 @@ const LiveEditor: FC = () => {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

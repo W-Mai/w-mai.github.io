@@ -231,6 +231,7 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
         <label style={labelStyle}>Title</label>
         <input
           type="text"
+          className="rounded-[1rem]"
           value={local.title}
           onChange={(e) => handleChange('title', e.target.value)}
           placeholder="Post title"
@@ -242,6 +243,7 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
       <div style={{ gridColumn: '1 / -1' }}>
         <label style={labelStyle}>Description</label>
         <textarea
+          className="rounded-[1rem]"
           value={local.description}
           onChange={(e) => handleChange('description', e.target.value)}
           placeholder="Post description"
@@ -316,6 +318,7 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
         <div style={{ marginTop: T.spacingXs }}>
           <button
             type="button"
+            className="rounded-[1rem]"
             onClick={() => setShowImagePicker((v) => !v)}
             style={{
               ...inputBaseStyle,
@@ -332,7 +335,8 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
                 <img
                   src={resolveHeroImageUrl(local.heroImage, slug)}
                   alt=""
-                  style={{ width: '24px', height: '24px', objectFit: 'cover', borderRadius: '3px', flexShrink: 0 }}
+                  className="rounded-[0.45rem]"
+                  style={{ width: '24px', height: '24px', objectFit: 'cover', borderRadius: '0.45rem', flexShrink: 0 }}
                 />
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {local.heroImage.replace('./assets/', '')}
@@ -411,13 +415,14 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
                       }}>
                         📁 Post Images
                       </div>
-                      <div style={{
+                      <div className="rounded-[1.25rem]" style={{
                         display: 'grid',
                         gridTemplateColumns: 'repeat(auto-fill, minmax(64px, 1fr))',
                         gap: T.spacingSm,
                         padding: T.spacingSm,
                         marginBottom: assets.length > 0 ? T.spacingSm : 0,
-                        borderRadius: T.radiusSm,
+                        borderRadius: '1.25rem',
+                        background: T.lgTrackBg,
                         boxShadow: T.shadowInset,
                       }}>
                         {postImages.map((a, idx) => {
@@ -425,7 +430,7 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
                           const isSelected = local.heroImage === ref;
                           return (
                             <button
-                              className={isSelected ? '' : 'hero-thumb'}
+                              className={`rounded-[0.85rem]${isSelected ? '' : ' hero-thumb'}`}
                               key={`post-${a.name}`}
                               type="button"
                               onClick={() => {
@@ -436,14 +441,12 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
                               style={{
                                 padding: '3px',
                                 border: 'none',
-                                borderRadius: T.radiusSm,
-                                background: isSelected
-                                  ? 'linear-gradient(145deg, var(--neu-gradient-dark), var(--neu-gradient-light))'
-                                  : T.colorBg,
+                                borderRadius: '0.85rem',
+                                background: isSelected ? T.lgPillBg : T.lgInputBg,
                                 cursor: 'pointer',
                                 overflow: 'hidden',
                                 aspectRatio: '1',
-                                boxShadow: isSelected ? T.shadowInset : T.shadowBtn,
+                                boxShadow: isSelected ? `${T.lgPillShadow}, 0 0 0 1.5px var(--skill-highlight)` : T.shadowBtn,
                                 animation: `heroThumbIn 0.2s ease both`,
                                 animationDelay: `${Math.min(idx * 30, 300)}ms`,
                               }}
@@ -452,10 +455,11 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
                                 src={`/api/editor/posts/${slug}/images/${encodeURIComponent(a.name)}`}
                                 alt={a.name}
                                 loading="lazy"
+                                className="rounded-[0.65rem]"
                                 style={{
                                   width: '100%', height: '100%',
                                   objectFit: 'cover',
-                                  borderRadius: '4px',
+                                  borderRadius: '0.65rem',
                                   display: 'block',
                                 }}
                               />
@@ -475,12 +479,13 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
                       }}>
                         🌐 Global Assets
                       </div>
-                      <div style={{
+                      <div className="rounded-[1.25rem]" style={{
                         display: 'grid',
                         gridTemplateColumns: 'repeat(auto-fill, minmax(64px, 1fr))',
                         gap: T.spacingSm,
                         padding: T.spacingSm,
-                        borderRadius: T.radiusSm,
+                        borderRadius: '1.25rem',
+                        background: T.lgTrackBg,
                         boxShadow: T.shadowInset,
                       }}>
                         {assets.map((a, idx) => {
@@ -489,7 +494,7 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
                           const delay = postImages.length * 30 + idx * 30;
                           return (
                             <button
-                              className={isSelected ? '' : 'hero-thumb'}
+                              className={`rounded-[0.85rem]${isSelected ? '' : ' hero-thumb'}`}
                               key={`global-${a.name}`}
                               type="button"
                               onClick={() => {
@@ -500,14 +505,12 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
                               style={{
                                 padding: '3px',
                                 border: 'none',
-                                borderRadius: T.radiusSm,
-                                background: isSelected
-                                  ? 'linear-gradient(145deg, var(--neu-gradient-dark), var(--neu-gradient-light))'
-                                  : T.colorBg,
+                                borderRadius: '0.85rem',
+                                background: isSelected ? T.lgPillBg : T.lgInputBg,
                                 cursor: 'pointer',
                                 overflow: 'hidden',
                                 aspectRatio: '1',
-                                boxShadow: isSelected ? T.shadowInset : T.shadowBtn,
+                                boxShadow: isSelected ? `${T.lgPillShadow}, 0 0 0 1.5px var(--skill-highlight)` : T.shadowBtn,
                                 animation: `heroThumbIn 0.2s ease both`,
                                 animationDelay: `${Math.min(delay, 600)}ms`,
                               }}
@@ -516,10 +519,11 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
                                 src={`/api/editor/assets/${encodeURIComponent(a.name)}`}
                                 alt={a.name}
                                 loading="lazy"
+                                className="rounded-[0.65rem]"
                                 style={{
                                   width: '100%', height: '100%',
                                   objectFit: 'cover',
-                                  borderRadius: '4px',
+                                  borderRadius: '0.65rem',
                                   display: 'block',
                                 }}
                               />
@@ -571,6 +575,7 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
         <div style={{ marginTop: T.spacingXs }}>
           <input
             type="text"
+            className="rounded-[1rem]"
             value={local.series ?? ''}
             onChange={(e) => handleChange('series', e.target.value || undefined)}
             placeholder="e.g. rust-notes"
@@ -594,6 +599,7 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
         <div style={{ marginTop: T.spacingXs }}>
           <input
             type="number"
+            className="rounded-[1rem]"
             min={0}
             value={local.seriesOrder ?? ''}
             onChange={(e) => handleChange('seriesOrder', e.target.value === '' ? undefined : Number(e.target.value))}
@@ -618,6 +624,7 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
         <div style={{ marginTop: T.spacingXs }}>
           <input
             type="text"
+            className="rounded-[1rem]"
             value={local.seriesTitle ?? ''}
             onChange={(e) => handleChange('seriesTitle', e.target.value || undefined)}
             placeholder="Display name (optional)"
@@ -628,22 +635,27 @@ const FrontmatterPanel: FC<FrontmatterPanelProps> = ({ slug, data, onChange, all
     </div>
     </div>
 
-    {/* ImageGen Panel — portal to body */}
+    {/* ImageGen Panel — portaled Apple Liquid Glass G2 modal */}
     {(showImageGen || imageGenClosing) && slug && createPortal(
       <div
         className={`editor-overlay${imageGenClosing ? ' closing' : ''}`}
         onClick={(e) => { if (e.target === e.currentTarget) closeImageGen(); }}
         style={{
           position: 'fixed', inset: 0, zIndex: 2000,
-          background: 'var(--editor-overlay-bg, rgba(0,0,0,0.3))',
+          background: T.overlayBg,
+          backdropFilter: T.backdropBlur,
+          WebkitBackdropFilter: T.backdropBlur,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}
       >
         <div
-          className={`editor-panel${imageGenClosing ? ' closing' : ''}`}
+          className={`editor-panel rounded-[2.25rem]${imageGenClosing ? ' closing' : ''}`}
           style={{
-            background: T.colorBg, borderRadius: T.radiusXl,
-            boxShadow: T.shadowRaised,
+            background: T.lgSurfaceStrong,
+            backdropFilter: T.lgModalBlur,
+            WebkitBackdropFilter: T.lgModalBlur,
+            borderRadius: '2.25rem',
+            boxShadow: T.lgModalShadow,
             width: '480px', maxWidth: '95vw', maxHeight: '90vh',
             overflowY: 'auto',
           }}

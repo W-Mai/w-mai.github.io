@@ -115,36 +115,66 @@ const GitCommitModal: FC<GitCommitModalProps> = ({
 
   return createPortal(
     <div
+      className="editor-overlay"
       onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}
       onKeyDown={handleKeyDown}
       style={{
         position: 'fixed', inset: 0, zIndex: 2000,
-        background: 'rgba(0,0,0,0.3)', display: 'flex',
+        background: T.overlayBg,
+        backdropFilter: T.backdropBlur,
+        WebkitBackdropFilter: T.backdropBlur,
+        display: 'flex',
         alignItems: 'center', justifyContent: 'center',
       }}
     >
-      <div style={{
-        background: T.colorBg, borderRadius: T.radiusLg,
-        boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
-        padding: T.spacingXl, width: '520px', maxHeight: '80vh',
-        fontFamily: T.fontSans, display: 'flex', flexDirection: 'column',
-      }}>
-        <div style={{ fontSize: T.fontSizeBase, fontWeight: 600, color: T.colorText, marginBottom: T.spacingLg }}>
-          📦 Commit {pending.length} post{pending.length > 1 ? 's' : ''}
+      <div
+        className="editor-panel rounded-[2.25rem]"
+        style={{
+          background: T.lgSurfaceStrong,
+          backdropFilter: T.lgModalBlur,
+          WebkitBackdropFilter: T.lgModalBlur,
+          borderRadius: '2.25rem',
+          boxShadow: T.lgModalShadow,
+          padding: T.spacing2xl, width: '540px', maxWidth: '92vw', maxHeight: '82vh',
+          fontFamily: T.fontSans, display: 'flex', flexDirection: 'column',
+        }}
+      >
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          marginBottom: T.spacingLg,
+        }}>
+          <span style={{ fontSize: T.fontSizeBase, fontWeight: 700, color: T.colorAccent }}>
+            📦 Commit {pending.length} post{pending.length > 1 ? 's' : ''}
+          </span>
+          <button
+            type="button"
+            className="editor-btn"
+            onClick={onCancel}
+            aria-label="Close"
+            style={{
+              background: T.lgInputBg, border: 'none', borderRadius: T.radiusPill,
+              cursor: 'pointer', fontSize: T.fontSizeMd, color: T.colorTextMuted,
+              width: '2.15rem', height: '2.15rem',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              boxShadow: T.shadowBtn,
+            }}
+          >✕</button>
         </div>
 
         <div style={{ flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: T.spacingLg }}>
           {pending.map((post) => (
-            <div key={post.slug} style={{
-              border: `1px solid ${T.colorBorder}`, borderRadius: T.radiusMd,
-              padding: T.spacingMd,
+            <div key={post.slug} className="rounded-[1.35rem]" style={{
+              border: 'none', borderRadius: '1.35rem',
+              background: T.lgTrackBg,
+              boxShadow: `${T.shadowInset}, 0 1px 0 var(--lg-rim-top)`,
+              padding: T.spacingLg,
             }}>
               {/* Post header */}
               <div style={{
                 display: 'flex', alignItems: 'center', gap: T.spacingSm,
                 marginBottom: T.spacingSm,
               }}>
-                <span style={{ fontSize: T.fontSizeSm, fontWeight: 600, color: T.colorText, flex: 1 }}>
+                <span style={{ fontSize: T.fontSizeSm, fontWeight: 600, color: T.colorAccent, flex: 1 }}>
                   {post.title}
                 </span>
                 <span style={{ fontSize: T.fontSizeXs, color: T.colorTextMuted, fontFamily: T.fontMono }}>
@@ -152,16 +182,19 @@ const GitCommitModal: FC<GitCommitModalProps> = ({
                 </span>
                 {aiEnabled && (
                   <button
+                    type="button"
+                    className={!aiLoading[post.slug] ? 'editor-btn' : ''}
                     onClick={() => handleAISuggest(post.slug, post.title, post.action)}
                     disabled={!!aiLoading[post.slug]}
                     title="AI-generate commit message"
                     style={{
-                      background: 'none', border: `1px solid ${T.colorBorder}`,
-                      borderRadius: T.radiusSm, padding: '0 0.4rem',
-                      fontSize: T.fontSizeXs,
+                      background: T.lgInputBg, border: 'none',
+                      borderRadius: T.radiusPill, padding: '0.2rem 0.7rem',
+                      fontSize: T.fontSizeXs, fontWeight: 600,
                       color: aiLoading[post.slug] ? T.colorTextMuted : T.colorAccent,
                       cursor: aiLoading[post.slug] ? 'wait' : 'pointer',
-                      lineHeight: '1.6', transition: `all ${T.transitionFast}`,
+                      boxShadow: T.shadowBtn,
+                      transition: `all ${T.transitionFast}`,
                     }}
                   >
                     {aiLoading[post.slug] ? '⏳' : '✨ AI'}
@@ -174,18 +207,20 @@ const GitCommitModal: FC<GitCommitModalProps> = ({
                 value={messages[post.slug] || ''}
                 onChange={(e) => updateMessage(post.slug, e.target.value)}
                 rows={3}
+                className="rounded-[1rem]"
                 style={{
-                  width: '100%', padding: T.spacingSm,
-                  border: `1px solid ${T.colorBorder}`, borderRadius: T.radiusSm,
+                  width: '100%', padding: T.spacingMd,
+                  border: 'none', borderRadius: '1rem',
+                  background: T.lgInputBg, color: T.colorText,
+                  boxShadow: T.shadowInset,
                   fontSize: T.fontSizeSm, fontFamily: T.fontMono,
                   resize: 'vertical', outline: 'none',
                   boxSizing: 'border-box',
-                  transition: `border-color ${T.transitionFast}`,
                 }}
               />
 
               {/* File list */}
-              <div style={{ marginTop: T.spacingXs }}>
+              <div style={{ marginTop: T.spacingSm }}>
                 {post.files.map((f) => (
                   <div key={f} style={{
                     fontSize: T.fontSizeXs, color: T.colorTextMuted,
@@ -202,27 +237,32 @@ const GitCommitModal: FC<GitCommitModalProps> = ({
         {/* Actions */}
         <div style={{
           display: 'flex', justifyContent: 'flex-end', gap: T.spacingMd,
-          marginTop: T.spacingLg, paddingTop: T.spacingMd,
-          borderTop: `1px solid ${T.colorBorder}`,
+          marginTop: T.spacingXl,
         }}>
           <button
+            type="button"
+            className="editor-btn"
             onClick={onCancel}
             style={{
-              padding: `${T.spacingSm} ${T.spacingLg}`, background: 'none',
-              border: `1px solid ${T.colorBorder}`, borderRadius: T.radiusSm,
+              padding: `${T.spacingMd} ${T.spacingXl}`, background: T.lgInputBg,
+              border: 'none', borderRadius: T.radiusPill,
               fontSize: T.fontSizeSm, color: T.colorTextSecondary, cursor: 'pointer',
+              boxShadow: T.shadowBtn,
               transition: `all ${T.transitionFast}`,
             }}
           >
             Cancel
           </button>
           <button
+            type="button"
+            className="editor-btn"
             onClick={handleSubmit}
             style={{
-              padding: `${T.spacingSm} ${T.spacingLg}`,
+              padding: `${T.spacingMd} ${T.spacing2xl}`,
               background: '#059669', color: '#fff',
-              border: 'none', borderRadius: T.radiusSm,
-              fontSize: T.fontSizeSm, fontWeight: 500, cursor: 'pointer',
+              border: 'none', borderRadius: T.radiusPill,
+              fontSize: T.fontSizeSm, fontWeight: 700, cursor: 'pointer',
+              boxShadow: T.shadowBtn,
               transition: `all ${T.transitionFast}`,
             }}
           >
