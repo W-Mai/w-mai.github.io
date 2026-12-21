@@ -87,13 +87,15 @@
 		height: number;
 		radius: number;
 		bezel: number;
+		/** CSS corner-shape superellipse(K): 1 = round circle (p=2), 1.65 = Apple G2 (p=2^1.65) */
+		superellipseK?: number;
 	}
 
 	const LENS_SPECS: LensSpec[] = [
-		{ id: 'pill',   width: 144, height: 48, radius: 24, bezel: 9 },
-		{ id: 'bubble', width: 168, height: 54, radius: 22, bezel: 15 },
-		{ id: 'panel',  width: 240, height: 140, radius: 22, bezel: 15 },
-		{ id: 'chip',   width: 112, height: 34, radius: 17, bezel: 9 },
+		{ id: 'pill',   width: 144, height: 48, radius: 24, bezel: 9,  superellipseK: 1 },
+		{ id: 'bubble', width: 168, height: 54, radius: 22, bezel: 15, superellipseK: 1.65 },
+		{ id: 'panel',  width: 240, height: 140, radius: 24, bezel: 15, superellipseK: 1.65 },
+		{ id: 'chip',   width: 112, height: 34, radius: 17, bezel: 9,  superellipseK: 1 },
 	];
 
 	function supportsSvgBackdropRefraction(): boolean {
@@ -130,11 +132,20 @@
 		const r = Math.min(radius, width * 0.5, height * 0.5);
 		const hx = Math.max(0, cx - r);
 		const hy = Math.max(0, cy - r);
+		const pExp = spec.superellipseK && spec.superellipseK !== 1 ? Math.pow(2, spec.superellipseK) : 2;
 
 		const sdf = (x: number, y: number) => {
 			const qx = Math.abs(x - cx) - hx;
 			const qy = Math.abs(y - cy) - hy;
-			return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+			const ox = Math.max(qx, 0);
+			const oy = Math.max(qy, 0);
+			const cornerDist =
+				ox > 0 || oy > 0
+					? pExp === 2
+						? Math.hypot(ox, oy)
+						: Math.pow(Math.pow(ox, pExp) + Math.pow(oy, pExp), 1 / pExp)
+					: 0;
+			return cornerDist + Math.min(Math.max(qx, qy), 0) - r;
 		};
 
 		// 1D Snell's Law (n=1.50) bezel deflection profile with smooth Apple squircle height h(u)

@@ -208,6 +208,22 @@ html[data-nav-dir="depth-out"]::view-transition-new(root) {
     nav-spring-depth-front 340ms var(--ease-spring-depth) both;
 }
 
+/* Circular Iris Theme Ripple (scoped to html[data-theme-ripple] so route transitions stay intact) */
+html[data-theme-ripple] header {
+  view-transition-name: none !important;
+}
+html[data-theme-ripple]::view-transition-old(root),
+html[data-theme-ripple]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-ripple]::view-transition-old(root) {
+  z-index: 1;
+}
+html[data-theme-ripple]::view-transition-new(root) {
+  z-index: 9999;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html[data-nav-dir]::view-transition-old(root) {
     animation: fade-out 140ms ease both;

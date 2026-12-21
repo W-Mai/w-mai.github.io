@@ -106,8 +106,8 @@ const ogImageUrl = isBlogPost
   // Initialize theme before first paint
   applyTheme(resolveTheme());
 
-  // Global toggle function for ThemeToggle component
-  window.__toggleTheme = function () {
+  // Global toggle function for ThemeToggle & ⌘K (with Circular Iris Theme Ripple)
+  window.__toggleTheme = function (originOrEvent) {
     var isDark = doc.classList.contains('dark');
     var newTheme = isDark ? 'light' : 'dark';
 
@@ -117,10 +117,59 @@ const ogImageUrl = isBlogPost
       window.dispatchEvent(new CustomEvent('theme-change', { detail: { theme: newTheme } }));
     }
 
-    // Use View Transition API for smooth crossfade if available
-    if (document.startViewTransition) {
+    if (typeof window.__playMicroSfx === 'function') {
+      window.__playMicroSfx('theme');
+    }
+
+    var reduced = typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (document.startViewTransition && !reduced) {
+      var x = window.innerWidth - 48;
+      var y = 36;
+      if (originOrEvent && typeof originOrEvent.clientX === 'number' && (originOrEvent.clientX !== 0 || originOrEvent.clientY !== 0)) {
+        x = originOrEvent.clientX;
+        y = originOrEvent.clientY;
+      } else if (originOrEvent && typeof originOrEvent.x === 'number' && typeof originOrEvent.y === 'number') {
+        x = originOrEvent.x;
+        y = originOrEvent.y;
+      } else {
+        var toggleBtn = document.querySelector('.theme-toggle');
+        if (toggleBtn) {
+          var rect = toggleBtn.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            x = rect.left + rect.width * 0.5;
+            y = rect.top + rect.height * 0.5;
+          }
+        }
+      }
+
+      var maxR = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
       delete doc.dataset.navDir;
-      document.startViewTransition(doSwitch);
+      doc.dataset.themeRipple = '1';
+      var vt = document.startViewTransition(doSwitch);
+      vt.ready.then(function () {
+        doc.animate(
+          {
+            clipPath: [
+              'circle(0px at ' + x.toFixed(1) + 'px ' + y.toFixed(1) + 'px)',
+              'circle(' + maxR.toFixed(1) + 'px at ' + x.toFixed(1) + 'px ' + y.toFixed(1) + 'px)'
+            ]
+          },
+          {
+            duration: 540,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)'
+          }
+        );
+      }).catch(function () {});
+      vt.finished.finally(function () {
+        delete doc.dataset.themeRipple;
+      });
     } else {
       doSwitch();
     }
@@ -160,6 +209,8 @@ const ogImageUrl = isBlogPost
 
 <script>
 import '~/components/shared/nav-loading';
+import '~/lib/micro-acoustics';
+import '~/lib/liquid-glass-touch';
 import { installNavTransitions } from '~/lib/nav-transitions';
 import { installAttachmentPreviews } from '~/components/shared/attachment-viewer';
 installNavTransitions();

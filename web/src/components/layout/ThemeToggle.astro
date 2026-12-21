@@ -4,6 +4,7 @@
 <button
   class="theme-toggle neu-btn"
   type="button"
+  data-lg-touch
   aria-label="切换到暗色模式"
 >
   <!-- Sun icon (visible in dark mode) -->
@@ -50,10 +51,10 @@
     if ((btn as HTMLElement).dataset.themeBound === '1') return;
     (btn as HTMLElement).dataset.themeBound = '1';
 
-    // Handle click
-    btn.addEventListener('click', () => {
+    // Handle click — pass pointer coordinates for Circular Iris Theme Ripple
+    btn.addEventListener('click', (e) => {
       if (typeof (window as any).__toggleTheme === 'function') {
-        (window as any).__toggleTheme();
+        (window as any).__toggleTheme(e);
       }
     });
 

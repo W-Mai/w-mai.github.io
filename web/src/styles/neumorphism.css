@@ -13,6 +13,9 @@
 .neu-bg {
   background-color: var(--neu-bg);
 }
+body.neu-bg {
+  background-color: transparent;
+}
 
 /* Shared card hover: lift + refined specular bevel */
 .neu-card-hover {
@@ -105,8 +108,10 @@
   list-style: none;
 }
 
-/* Avatar ring — always true circle */
+/* Avatar ring — always true circle with whisper-soft prismatic optical halo on hover */
 .neu-avatar-ring {
+  position: relative;
+  z-index: 0;
   background: var(--neu-bg);
   corner-shape: round;
   box-shadow:
@@ -114,6 +119,101 @@
     -5px -5px 10px var(--neu-shadow-light),
     inset 1px 1px 0 var(--neu-rim-top);
   padding: 4px;
+  transition: transform 320ms cubic-bezier(0.34, 1.45, 0.64, 1), box-shadow 260ms ease;
+}
+.neu-avatar-ring::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  corner-shape: round;
+  background: conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--scroll-accent) 62%, transparent),
+    rgba(255, 255, 255, 0.85),
+    color-mix(in srgb, var(--nav-proj-text) 55%, transparent),
+    color-mix(in srgb, var(--accent-star) 48%, transparent),
+    color-mix(in srgb, var(--scroll-accent) 62%, transparent)
+  );
+  filter: blur(7px);
+  opacity: 0;
+  z-index: -1;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+  animation: avatar-halo-spin 7s linear infinite;
+}
+.neu-avatar-ring:hover {
+  transform: scale(1.03);
+}
+.neu-avatar-ring:hover::before {
+  opacity: 0.78;
+}
+@keyframes avatar-halo-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neu-avatar-ring::before {
+    animation: none;
+  }
+}
+
+/* Authentic Apple Liquid Glass viscous touch physics (internal volumetric bloom + Fresnel rim + elastic bulge) */
+[data-lg-touch] {
+  --lg-lx: 50%;
+  --lg-ly: 50%;
+  --lg-bloom: 0;
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1.38, 0.36, 1),
+    box-shadow 240ms ease,
+    background 220ms ease;
+}
+[data-lg-touch]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    110px circle at var(--lg-lx, 50%) var(--lg-ly, 50%),
+    color-mix(in srgb, var(--lg-rim-top) 82%, transparent) 0%,
+    color-mix(in srgb, var(--lg-rim-top) 28%, transparent) 42%,
+    transparent 74%
+  );
+  opacity: var(--lg-bloom, 0);
+  transition: opacity 260ms ease;
+  mix-blend-mode: overlay;
+}
+[data-lg-touch]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: radial-gradient(
+    130px circle at var(--lg-lx, 50%) var(--lg-ly, 50%),
+    var(--lg-rim-top) 0%,
+    color-mix(in srgb, var(--scroll-accent) 32%, var(--lg-rim-top)) 40%,
+    transparent 74%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: calc(var(--lg-bloom, 0) * 0.92);
+  transition: opacity 220ms ease;
+}
+[data-lg-touch].lg-pressed {
+  transition: transform 130ms cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 140ms ease;
+  transform: scale3d(1.045, 1.028, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-lg-touch].lg-pressed {
+    transform: none;
+  }
 }
 
 /* Responsive: smaller shadows on small screens */
